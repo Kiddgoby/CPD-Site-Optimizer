@@ -1,0 +1,6 @@
+variable_a,variable_b,spearman
+poblacion,poblacion_2015,0.997
+pct_inundable_t100,pct_inundable_t500,0.98
+poblacion,parados_medios_12m,0.967
+poblacion_2015,parados_medios_12m,0.965
+renta_neta_persona,renta_mediana_uc,0.915
