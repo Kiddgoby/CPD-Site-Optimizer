@@ -107,11 +107,12 @@ Detalle en [docs/02_data_warehouse.md](docs/02_data_warehouse.md).
 ## Documentación
 - [Informe de origen de datos](docs/01_origen_datos.md)
 - [Data Warehouse](docs/02_data_warehouse.md)
+- [Análisis exploratorio y correlaciones](docs/03_analisis_exploratorio.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta
-- [ ] Fase 2: ETL, Data Lake y Data Warehouse (esquema estrella)
-- [ ] Fase 3: EDA y correlaciones
+- [x] Fase 2: ETL, Data Lake y Data Warehouse (esquema estrella)
+- [x] Fase 3: EDA y correlaciones (`notebooks/01_eda_fase3.py`)
 - [ ] Fase 4: modelos de ML (clasificador de viabilidad + índice)
 - [ ] Fase 5: forecasting de la demanda eléctrica a 10 años
 - [ ] Fase 6: simulador y dashboard
