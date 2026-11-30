@@ -20,7 +20,7 @@ dataset es descriptivo (perfil de dónde están los CPD), no de entrenamiento.
 Salidas:
 - data/gold/cpd_caracteristicas.parquet
 - data/gold/cpd_caracteristicas.csv (separador ';' y coma decimal, para Excel en español)
-- docs/05_dataset_cpd.md: diccionario de variables (origen, tipo y % de valores)
+- docs/06_dataset_cpd.md: diccionario de variables (origen, tipo y % de valores)
 
 Uso: python -m src.warehouse.cpd_caracteristicas
 """
@@ -43,7 +43,7 @@ POBLACION = PROCESSED_DIR / "municipio_poblacion_serie.parquet"
 CO2 = PROCESSED_DIR / "ree_co2_ccaa.parquet"
 OUT_PARQUET = WAREHOUSE_DIR / "cpd_caracteristicas.parquet"
 OUT_CSV = WAREHOUSE_DIR / "cpd_caracteristicas.csv"
-OUT_DOC = ROOT_DIR / "docs" / "05_dataset_cpd.md"
+OUT_DOC = ROOT_DIR / "docs" / "06_dataset_cpd.md"
 # Tablas municipales que no se unen tal cual (geografía ya va aparte; la serie de
 # población tiene varias filas por municipio y se resume en una columna).
 EXCLUIDAS = {"municipio_geografia", "municipio_poblacion_serie"}
@@ -168,7 +168,7 @@ def _escribir_atomico(df: pd.DataFrame) -> None:
 
 def diccionario(df: pd.DataFrame, origen: dict[str, str]) -> str:
     lineas = [
-        "# 05 · Dataset de CPD de España (`cpd_caracteristicas`)", "",
+        "# 06 · Dataset de CPD de España (`cpd_caracteristicas`)", "",
         "Una fila por CPD con sus características y las variables de su municipio y su "
         "comunidad autónoma. Lo genera `python -m src.warehouse.cpd_caracteristicas` "
         "(lee solo silver) en `data/gold/cpd_caracteristicas.parquet` y `.csv` "

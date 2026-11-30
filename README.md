@@ -117,7 +117,7 @@ python -m src.warehouse.cpd_caracteristicas  # dataset de CPD: 278 CPD x 170 var
 ```
 Una fila por CPD de España con sus características (operador, tipo, estado,
 MW, CPD cercanos) y todas las variables de su municipio y su CCAA. Diccionario de
-variables en [docs/05_dataset_cpd.md](docs/05_dataset_cpd.md).
+variables en [docs/06_dataset_cpd.md](docs/06_dataset_cpd.md).
 
 ```bash
 python -m src.warehouse.export_gold  # tablas data/gold/dash_*.parquet para el dashboard
@@ -144,7 +144,7 @@ en una barra (o los selectores de la barra lateral) para bajar de nivel.
 - [Data Warehouse](docs/02_data_warehouse.md)
 - [Análisis exploratorio y correlaciones](docs/03_analisis_exploratorio.md)
 - [Calidad de datos y decisiones de limpieza](docs/04_calidad_datos.md)
-- [Dataset de CPD de España: diccionario de variables](docs/05_dataset_cpd.md)
+- [Dataset de CPD de España: diccionario de variables](docs/06_dataset_cpd.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta
