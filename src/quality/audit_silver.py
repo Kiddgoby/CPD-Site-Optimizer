@@ -48,12 +48,16 @@ CLAVES = {
     "ree_precio_hora": ["datetime_utc", "tipo"],
     "ree_demanda_mensual": ["mes"],
     "ree_ccaa_anual": ["ccaa", "anio", "grupo", "indicador"],
+    "ree_co2_ccaa": ["cod_ccaa", "anio"],
 }
 
 # Tablas que el informe espera aunque aún no existan (se listan como pendientes).
 TABLAS_ESPERADAS = [
     "municipio_poblacion_serie", "municipio_clima", "municipio_infra_extra",
     "ree_precio_hora", "ree_demanda_mensual", "ree_ccaa_anual",
+    "municipio_clima_historico", "municipio_estres_hidrico", "municipio_banda_ancha",
+    "municipio_envejecimiento", "municipio_educacion", "municipio_empresas",
+    "ree_co2_ccaa", "municipio_peligrosidad_sismica", "municipio_incendios",
 ]
 
 # Estado de cada carpeta de data/bronze. Verificado con grep sobre src/etl/*.py
@@ -95,6 +99,22 @@ BRONZE = [
      "municipio_entorno, municipio_variables_extra", "limpio en silver", ""),
     ("vivienda", "Valor tasado de vivienda por municipio (Excel)",
      "municipio_variables_extra", "limpio en silver", ""),
+    # Datos del enunciado descargados el 2026-11-30 (python -m src.ingest.run_all --nuevas)
+    ("nasa_power", "Clima diario de 30 años (NASA POWER) en la rejilla de 150 puntos",
+     "municipio_clima_historico", "limpio en silver", "calor extremo, tendencia y sequías (SPI-12)"),
+    ("aqueduct", "Estrés hídrico y riesgo de sequía WRI Aqueduct 4.0 (GeoJSON)",
+     "municipio_estres_hidrico", "limpio en silver", "Canarias sin drr ni riesgo global (-9999 -> nulo)"),
+    ("banda_ancha", "Cobertura de fibra, 1 Gbps, 4G y 5G por municipio (Excel del ministerio)",
+     "municipio_banda_ancha", "limpio en silver", "solo el último año y FTTH del anterior; 3 municipios sin dato"),
+    ("ine_extra", "INE: padrón por edad 2015-2022, nivel educativo (censo) y empresas (DIRCE)",
+     "municipio_envejecimiento, municipio_educacion, municipio_empresas", "limpio en silver",
+     "nivel educativo sin municipios de menos de 50 hab."),
+    ("ree_co2", "REE: emisiones de CO2 nacionales y mix con/sin emisiones por CCAA",
+     "ree_co2_ccaa", "limpio en silver", "factor por CCAA estimado con factores nacionales por tecnología"),
+    ("riesgo_sismico", "IGN: NCSE-02 por municipio y mapa de PGA 2015 (GeoJSON)",
+     "municipio_peligrosidad_sismica", "limpio en silver", "NCSE-02 solo lista ab >= 0,04 g"),
+    ("incendios", "EFFIS: áreas quemadas en España desde 2016 (CSV con WKT)",
+     "municipio_incendios", "limpio en silver", "incendios de ~30 ha o más; 2026 excluido (incompleto)"),
 ]
 
 RE_INE = re.compile(r"\d{5}")
@@ -486,6 +506,15 @@ DECISIONES = [
     "último día de la serie.",
     "- **Municipios sin padrón** (3) y territorios sin población: se conservan con nulos para no "
     "perder ningún código INE.",
+    "- **Datos del enunciado (2026-11-30)**: NASA POWER usa -999 como «sin dato» -> nulo. "
+    "Aqueduct usa -9999 (Canarias, riesgo de sequía y global) -> nulo, sin imputar. La cobertura "
+    "de banda ancha trae ruido de coma flotante (1,000000004): se recorta a 0-1 y se pasa a %. "
+    "En la NCSE-02 los municipios no listados tienen ab < 0,04 g: se guarda 0 con "
+    "`ncse02_listado = False` (no es un vacío). Los 32 municipios sin código en la capa del IGN "
+    "y los centroides fuera de los polígonos (costa) se asignan por punto en polígono o por el "
+    "polígono más cercano (columna `*_asignacion`). Incendios: un registro por `id` (el más "
+    "actualizado) y solo años completos 2016-2025. Las cifras del INE con punto de miles se "
+    "convierten a número; el secreto estadístico queda como nulo.",
 ]
 
 
