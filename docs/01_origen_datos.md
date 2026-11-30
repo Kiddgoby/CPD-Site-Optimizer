@@ -32,6 +32,17 @@ Todas se descargan con `python -m src.ingest.run_all` y se guardan sin modificar
 | 17 | **Directorio de CPD de España** | Observatorio Español de Data Centers | Web (lectura de fichas, 1 s entre peticiones) | HTML → JSON | CPD (~240) | Operador, tipo (hiperescala, colocation…), estado (operativo / construcción / planificado), potencia IT (MW), coordenadas | Competencia / **Etiqueta** |
 | 18 | Valor tasado medio de la vivienda libre | Ministerio de Vivienda (MIVAU) | Descarga directa | XLS | Municipio > 25.000 hab. × trimestre | €/m² → coste del suelo (media provincial para el resto) | Suelo / Económico |
 | 19 | Universidades y parques de bomberos | OpenStreetMap | Overpass API | JSON | Puntos | Talento técnico disponible; seguridad física | Socioeconómico / Riesgos |
+| 20 | **Clima histórico de 30 años** (`clima_historico`) | NASA POWER (reanálisis MERRA-2) | API sin clave, un punto por petición, 6 en paralelo | JSON | Rejilla de clima (150 puntos) × día, últimos 30 años | Temperatura media, máxima y mínima, humedad, viento, precipitación → máxima histórica, días de calor extremo, tendencia y **sequías (índice SPI)** | Climatología / Agua |
+| 21 | **Estrés hídrico** WRI Aqueduct 4.0 (`aqueduct`) | World Resources Institute (copia de Esri Living Atlas) | ArcGIS FeatureServer sin clave, filtro `gid_0='ESP'` | GeoJSON | Subcuenca × CCAA (~300 polígonos) | Estrés hídrico de referencia, riesgo de sequía y riesgo hídrico global (raw, 0-5, categoría) | Agua / Riesgos |
+| 22 | **Cobertura de banda ancha** (`banda_ancha`) | Ministerio para la Transformación Digital (SETID) | Excel en digital.gob.es (el script busca el informe más reciente) | XLSX | Municipio (código INE) × junio 2023-2025 | % de hogares con FTTH, 100 Mbps, 1 Gbps, 4G, 5G y 5G en 3,5 GHz | Telecomunicaciones |
+| 23 | **Envejecimiento** (`ine_extra`) | INE, Estadística del Padrón Continuo | CSV completo por tabla (una por provincia), filtrado al descargar | CSV | Municipio × edad quinquenal × año (2015-2022) | % de 65 y más años, índice de envejecimiento | Demografía |
+| 24 | **Nivel educativo** (`ine_extra`) | INE, Censo de Población (tablas 66620 y 66623) | CSV completo, filtrado al descargar | CSV | Municipio ≥ 50 hab. × nivel × año (2021-2024) | % de población de 15+ años con estudios superiores | Demografía / Talento |
+| 25 | **Empresas por municipio** (`ine_extra`) | INE, DIRCE (tabla 4721) | CSV completo, filtrado al descargar | CSV | Municipio × grupo CNAE × año (2015-2025) | Empresas activas y por sector → atracción empresarial | Socioeconómico |
+| 26 | **Huella de carbono** (`ree_co2`) | Red Eléctrica de España (REData) | API REST sin clave | JSON | Nacional y CCAA × año | t CO2 eq. por tecnología y generación con/sin emisiones → kg CO2/MWh por CCAA | Impacto ambiental |
+| 27 | **Peligrosidad sísmica oficial** (`riesgo_sismico`) | IGN, servicio INSPIRE de geofísica | WFS sin clave | GeoJSON | Municipio (NCSE-02) y bandas de 0,01 g (mapa 2015) | Aceleración sísmica básica ab/g y coeficiente K (NCSE-02); PGA a 475 años (2015) | Riesgo sísmico |
+| 28 | **Incendios forestales** (`incendios`) | EFFIS (Copernicus) | WFS sin clave, filtro `COUNTRY = ES` | CSV (zip, geometría WKT) | Incendio ≥ ~30 ha, desde 2016 | Fecha, superficie quemada (ha), cubierta del suelo afectada | Riesgos |
+
+Las fuentes 20-28 se descargan juntas con `python -m src.ingest.run_all --nuevas` (unos 2-3 minutos): las fuentes van en paralelo y cada una reparte sus ficheros en varios hilos. Las **sequías históricas** de MITECO solo se publican como informes PDF mensuales (sin datos ni geometría reutilizables); se sustituyen por el índice SPI calculado con la precipitación de 30 años de la fuente 20.
 
 ## 2. Fuentes de descarga manual (opcionales)
 
@@ -39,7 +50,6 @@ No tienen API estable, así que se descargan a mano y se dejan en `data/bronze/m
 
 | Fuente | Dónde | Variable | Proxy si falta |
 |---|---|---|---|
-| Informe de Cobertura de Banda Ancha (Excel por municipio) | [conectemos.digital.gob.es](https://conectemos.digital.gob.es) — SETID | % cobertura FTTH ≥ 100 Mbps, % 5G | Distancia al IXP / CPD más cercano |
 | Líneas límite municipales | Centro de Descargas del CNIG (IGN) | Superficie → densidad de población | Sin densidad |
 | Red Natura 2000 (polígonos oficiales) | MITECO, Banco de Datos de la Naturaleza | % del término municipal protegido | Proximidad a espacios protegidos de OSM |
 | Consumo eléctrico por municipio | Solo lo publican algunas CCAA (p. ej. ICAEN en Cataluña) | MWh/año | Demanda de la CCAA (REE) repartida por población |
@@ -93,6 +103,12 @@ No tienen API estable, así que se descargan a mano y se dejan en `data/bronze/m
 - OSM es colaborativo y su cobertura de subestaciones o CPD puede estar incompleta.
 - Las estaciones de AEMET no cubren todos los municipios: se interpola por cercanía.
 - La etiqueta "tiene CPD" está sesgada hacia grandes ciudades (efecto red). Por eso se combina con el índice experto.
+- El clima de 30 años (NASA POWER) tiene una resolución de ~50 km: no capta microclimas de valle o costa.
+- El padrón por edad del INE termina en 2022; el nivel educativo no se publica para municipios de menos de 50 habitantes.
+- La huella de carbono por CCAA es una estimación: aplica factores nacionales por tecnología al mix de cada comunidad.
+- La NCSE-02 solo lista los municipios con ab ≥ 0,04 g; el resto se trata como «por debajo de 0,04 g», no como cero.
+- EFFIS solo detecta incendios de unas 30 ha o más y solo desde 2016; el año en curso está incompleto.
+- Aqueduct no da riesgo de sequía ni riesgo global en Canarias (-9999 = sin dato).
 
 ## Notas de la última ingesta (9/11/2026)
 - OSM: añadidas universidades (1.173) y bomberos (959); aeropuertos descargados correctamente en el segundo intento.

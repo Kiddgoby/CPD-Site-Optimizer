@@ -20,6 +20,53 @@ def municipios() -> pd.DataFrame:
     return pd.DataFrame(filas).drop_duplicates("ine").reset_index(drop=True)
 
 
+def anillos(geometria: dict) -> list[tuple[np.ndarray, list[np.ndarray]]]:
+    """Polígonos de una geometría GeoJSON como [(exterior, [huecos])] en (lon, lat)."""
+    tipo, coords = geometria.get("type"), geometria.get("coordinates") or []
+    poligonos = [coords] if tipo == "Polygon" else coords if tipo == "MultiPolygon" else []
+    return [(np.asarray(p[0], float)[:, :2], [np.asarray(h, float)[:, :2] for h in p[1:]])
+            for p in poligonos if p]
+
+
+def asignar_poligonos(lat, lon, geometrias: list[dict]) -> tuple[np.ndarray, np.ndarray]:
+    """Índice de la geometría que contiene cada punto y método de asignación.
+
+    - "dentro": el punto cae en el polígono (descontando sus huecos).
+    - "cercano": no cae en ninguno (centroides en la costa o en el borde de la
+      capa); se asigna la geometría con el vértice más próximo.
+    Sin geopandas: filtro por caja envolvente + matplotlib.path para cada polígono.
+    """
+    from matplotlib.path import Path
+    from scipy.spatial import cKDTree
+
+    pts = np.column_stack([np.asarray(lon, float), np.asarray(lat, float)])
+    idx = np.full(len(pts), -1, dtype=int)
+    vertices, duenos = [], []
+    for i, geom in enumerate(geometrias):
+        for exterior, huecos in anillos(geom):
+            vertices.append(exterior)
+            duenos.append(np.full(len(exterior), i))
+            (x0, y0), (x1, y1) = exterior.min(axis=0), exterior.max(axis=0)
+            candidatos = np.where((idx < 0) & (pts[:, 0] >= x0) & (pts[:, 0] <= x1)
+                                  & (pts[:, 1] >= y0) & (pts[:, 1] <= y1))[0]
+            if not len(candidatos):
+                continue
+            dentro = Path(exterior).contains_points(pts[candidatos])
+            for hueco in huecos:
+                dentro &= ~Path(hueco).contains_points(pts[candidatos])
+            idx[candidatos[dentro]] = i
+    metodo = np.where(idx >= 0, "dentro", "cercano").astype(object)
+    fuera = np.where(idx < 0)[0]
+    if len(fuera) and vertices:
+        # Distancia en grados con la longitud corregida por la latitud (suficiente a < 50 km)
+        v = np.vstack(vertices)
+        escala = np.cos(np.radians(40.0))
+        arbol = cKDTree(np.column_stack([v[:, 0] * escala, v[:, 1]]))
+        _, cerca = arbol.query(np.column_stack([pts[fuera, 0] * escala, pts[fuera, 1]]))
+        idx[fuera] = np.concatenate(duenos)[cerca]
+    return idx, metodo
+
+
 def distancias_km(lat1, lon1, lat2, lon2) -> np.ndarray:
     """Matriz de distancias haversine (km) entre los puntos 1 (filas) y 2 (columnas)."""
     lat1, lon1 = np.radians(np.asarray(lat1, float))[:, None], np.radians(np.asarray(lon1, float))[:, None]
