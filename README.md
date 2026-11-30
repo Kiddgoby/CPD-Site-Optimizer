@@ -76,11 +76,16 @@ python -m src.etl.socioeconomico     # población, renta y paro
 python -m src.etl.sismicidad         # terremotos cercanos
 python -m src.etl.geografia          # municipio -> provincia -> CCAA
 python -m src.etl.entorno            # altitud, pendiente, agua, suelo industrial y accesos
+python -m src.etl.poblacion_serie    # población 2015-2025 por municipio
+python -m src.etl.clima              # temperatura, calor extremo, humedad, viento (2025)
+python -m src.etl.infra_extra        # subestaciones, centrales, espacios protegidos, IX
+python -m src.etl.electricidad       # precio horario, demanda mensual y mix por CCAA (REE)
+python -m src.quality.audit_silver   # informe de calidad: docs/04_calidad_datos.md
 ```
 
 Las salidas ETL son Parquet (`data/silver/*.parquet`) y conservan los códigos
-INE como texto. Los CSV originales de las fuentes permanecen sin cambios en
-Bronze.
+INE como texto. Bronze nunca se modifica: qué parte está limpia en silver y qué
+decisiones de limpieza se tomaron está en [docs/04_calidad_datos.md](docs/04_calidad_datos.md).
 
 ## 3. Gold (DuckDB + Parquet)
 
@@ -90,6 +95,13 @@ python -m src.warehouse.build        # crea data/gold/cpd_warehouse.duckdb y fea
 Comprueba que no se pierde ningún municipio (8.135), crea la vista
 `vw_features_municipio` y exporta sus columnas a `data/gold/features.parquet`.
 Detalle en [docs/02_data_warehouse.md](docs/02_data_warehouse.md).
+
+```bash
+python -m src.warehouse.export_gold  # tablas data/gold/dash_*.parquet para el dashboard
+streamlit run src/dashboard/app.py   # dashboard (solo lee gold)
+```
+El dashboard tiene drill-down Comunidad autónoma → Provincia → Municipio: clic
+en una barra (o los selectores de la barra lateral) para bajar de nivel.
 
 ## Estructura
 
@@ -108,6 +120,7 @@ Detalle en [docs/02_data_warehouse.md](docs/02_data_warehouse.md).
 - [Informe de origen de datos](docs/01_origen_datos.md)
 - [Data Warehouse](docs/02_data_warehouse.md)
 - [Análisis exploratorio y correlaciones](docs/03_analisis_exploratorio.md)
+- [Calidad de datos y decisiones de limpieza](docs/04_calidad_datos.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta

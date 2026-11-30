@@ -1,83 +1,83 @@
-"""Carga de datos del dashboard desde el Data Warehouse (capa gold).
+"""Carga de datos del dashboard desde la capa gold (Parquet).
 
-Solo lectura: el dashboard abre DuckDB con read_only=True, así que nunca
-escribe en el almacén ni bloquea a src/warehouse/build.py.
+Solo lectura: cada función lee un Parquet de data/gold/ y lo cachea.
+El dashboard no hace ingeniería de datos (ni DuckDB, ni silver, ni bronze).
 """
 from __future__ import annotations
 
 from pathlib import Path
 
-import duckdb
 import pandas as pd
 import streamlit as st
 
 from config.settings import WAREHOUSE_DIR
 
-DB_PATH: Path = WAREHOUSE_DIR / "cpd_warehouse.duckdb"
-
-# Columnas que usa el dashboard de la vista plana vw_features_municipio.
-COLUMNAS_MUNICIPIO = [
-    "ine", "municipio", "provincia", "ccaa", "lat", "lon",
-    "tiene_cpd_operativo", "n_cpd_operativos", "mw_cpd_operativos",
-    "poblacion", "renta_neta_persona", "tasa_paro_aprox_pct",
-    "mw_libres_max_50km", "dist_nudo_ree_km", "dist_universidades_km",
-    "dist_autopista_km", "dist_aeropuerto_km", "n_industrial_10km",
-    "altitud_m", "pct_inundable_t500", "n_sismos_50km",
-    "valor_tasado_eur_m2", "indice_aridez",
-]
+INSTRUCCIONES_GOLD = (
+    "Genera la capa gold con `python -m src.warehouse.build` y "
+    "`python -m src.warehouse.export_gold`, y vuelve a cargar la página."
+)
 
 
-class WarehouseNoDisponible(RuntimeError):
-    """El Data Warehouse todavía no existe: hay que construirlo primero."""
+class DatosNoDisponibles(RuntimeError):
+    """Falta un fichero de la capa gold; el mensaje indica cómo generarlo."""
 
 
-def _consulta(sql: str) -> pd.DataFrame:
-    """Ejecuta una consulta de solo lectura sobre el Data Warehouse."""
-    if not DB_PATH.exists():
-        raise WarehouseNoDisponible(
-            f"No encuentro {DB_PATH}. Construye el almacén con "
-            "`python -m src.warehouse.build` y vuelve a cargar la página."
-        )
-    con = duckdb.connect(str(DB_PATH), read_only=True)
-    try:
-        return con.execute(sql).fetchdf()
-    finally:
-        con.close()
+def _ruta(nombre: str) -> Path:
+    """Ruta absoluta de un Parquet de la capa gold."""
+    return WAREHOUSE_DIR / f"{nombre}.parquet"
 
 
-@st.cache_data(ttl="1h", show_spinner="Leyendo el Data Warehouse...")
-def cargar_municipios() -> pd.DataFrame:
-    """Una fila por municipio (8.135) con las variables del dashboard."""
-    columnas = ", ".join(COLUMNAS_MUNICIPIO)
-    return _consulta(f"SELECT {columnas} FROM vw_features_municipio")
+def _leer(nombre: str) -> pd.DataFrame:
+    """Lee un Parquet de la capa gold o lanza DatosNoDisponibles si no existe."""
+    ruta = _ruta(nombre)
+    if not ruta.exists():
+        raise DatosNoDisponibles(f"No encuentro {ruta}. {INSTRUCCIONES_GOLD}")
+    return pd.read_parquet(ruta)
+
+
+@st.cache_data(ttl="1h", show_spinner="Leyendo municipios...")
+def municipios() -> pd.DataFrame:
+    """Una fila por municipio (8.135) con todas las variables del dashboard."""
+    return _leer("dash_municipios")
 
 
 @st.cache_data(ttl="1h", show_spinner=False)
-def cargar_cpd() -> pd.DataFrame:
-    """Centros de datos de España con su municipio (tabla de hechos fact_cpd)."""
-    return _consulta(
-        """
-        SELECT c.nombre, c.operador, c.estado, c.potencia_it_mw,
-               c.lat, c.lon, c.ine, g.municipio
-        FROM fact_cpd AS c
-        LEFT JOIN dim_geografia AS g ON g.ine = c.ine
-        """
-    )
+def cpd() -> pd.DataFrame:
+    """Centros de datos de España con su municipio, provincia y comunidad."""
+    return _leer("dash_cpd")
 
 
 @st.cache_data(ttl="1h", show_spinner=False)
-def listar_tablas() -> list[str]:
-    """Nombres de todas las tablas y vistas del Data Warehouse."""
-    tablas = _consulta(
-        "SELECT table_name FROM information_schema.tables "
-        "WHERE table_schema = 'main' ORDER BY table_name"
-    )
-    return tablas["table_name"].tolist()
+def nudos() -> pd.DataFrame:
+    """Nudos de la red de transporte eléctrico con capacidad libre."""
+    return _leer("dash_nudos")
 
 
-@st.cache_data(ttl="1h", show_spinner="Leyendo la tabla...")
-def cargar_tabla(nombre: str) -> pd.DataFrame:
-    """Tabla completa. Solo acepta nombres que existen en el almacén."""
-    if nombre not in listar_tablas():
-        raise ValueError(f"La tabla «{nombre}» no existe en el Data Warehouse.")
-    return _consulta(f'SELECT * FROM "{nombre}"')
+@st.cache_data(ttl="1h", show_spinner=False)
+def poblacion_serie() -> pd.DataFrame:
+    """Serie de población por municipio y año."""
+    return _leer("dash_poblacion_serie")
+
+
+@st.cache_data(ttl="1h", show_spinner=False)
+def precio_mensual() -> pd.DataFrame:
+    """Precio mensual de la electricidad."""
+    return _leer("dash_precio_mensual")
+
+
+@st.cache_data(ttl="1h", show_spinner=False)
+def precio_perfil_horario() -> pd.DataFrame:
+    """Perfil horario medio del precio de la electricidad."""
+    return _leer("dash_precio_perfil_horario")
+
+
+@st.cache_data(ttl="1h", show_spinner=False)
+def demanda_mensual() -> pd.DataFrame:
+    """Demanda eléctrica mensual."""
+    return _leer("dash_demanda_mensual")
+
+
+@st.cache_data(ttl="1h", show_spinner=False)
+def ccaa_energia() -> pd.DataFrame:
+    """Resumen energético por comunidad autónoma."""
+    return _leer("dash_ccaa_energia")
