@@ -1,4 +1,4 @@
-# 05 · Dataset de CPD de España (`cpd_caracteristicas`)
+# 06 · Dataset de CPD de España (`cpd_caracteristicas`)
 
 Una fila por CPD con sus características y las variables de su municipio y su comunidad autónoma. Lo genera `python -m src.warehouse.cpd_caracteristicas` (lee solo silver) en `data/gold/cpd_caracteristicas.parquet` y `.csv` (separador `;`, coma decimal).
 
