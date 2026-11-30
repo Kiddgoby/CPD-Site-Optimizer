@@ -24,7 +24,10 @@ CREATE TABLE dim_ccaa (
     plazo_tramitacion_meses    DOUBLE,
     restricciones_agua         VARCHAR,
     fuente_url                 VARCHAR,
-    notas                      VARCHAR
+    notas                      VARCHAR,
+    anio_co2                       INTEGER,   -- último año de REE (ree_co2_ccaa)
+    co2_kg_mwh                     DOUBLE,    -- kg CO2 por MWh generado en la CCAA (estimado)
+    pct_generacion_sin_emisiones   DOUBLE
 );
 
 CREATE TABLE dim_provincia (
@@ -51,7 +54,12 @@ CREATE TABLE dim_red_electrica (
     mw_libres_max_25km        DOUBLE,
     mw_libres_max_50km        DOUBLE,
     dist_nudo_50mw_km         DOUBLE,
-    dist_nudo_100mw_km        DOUBLE
+    dist_nudo_100mw_km        DOUBLE,
+    dist_subestacion_km          DOUBLE,   -- OSM (municipio_infra_extra)
+    n_subestaciones_25km         INTEGER,
+    dist_central_km              DOUBLE,
+    n_centrales_50km             INTEGER,
+    n_centrales_renovables_50km  INTEGER
 );
 
 CREATE TABLE dim_competencia (
@@ -69,7 +77,53 @@ CREATE TABLE dim_competencia (
 CREATE TABLE dim_clima (
     ine                   VARCHAR PRIMARY KEY REFERENCES dim_geografia (ine),
     indice_aridez         DOUBLE,     -- P/ET0; < 0,5 = semiárido o más seco
-    dias_tmedia_menor_18  INTEGER     -- aproximación a días de free cooling
+    dias_tmedia_menor_18  INTEGER,    -- aproximación a días de free cooling
+    -- Último año (Open-Meteo, municipio_clima)
+    temp_media_anual_c    DOUBLE,
+    temp_max_anual_c      DOUBLE,
+    dias_tmax_mayor_30    INTEGER,
+    humedad_media_pct     DOUBLE,
+    viento_medio_kmh      DOUBLE,
+    precipitacion_anual_mm DOUBLE,
+    -- 30 años (NASA POWER, municipio_clima_historico)
+    temp_media_30a_c            DOUBLE,
+    tmax_record_c               DOUBLE,
+    tmin_record_c               DOUBLE,
+    dias_tmax_mayor_30_anual    DOUBLE,
+    dias_tmax_mayor_35_anual    DOUBLE,
+    noches_tropicales_anual     DOUBLE,
+    dias_tmedia_menor_18_anual  DOUBLE,
+    tendencia_temp_c_decada     DOUBLE,
+    precipitacion_media_anual_mm DOUBLE,
+    humedad_media_30a_pct       DOUBLE,
+    viento_medio_30a_ms         DOUBLE,
+    pct_meses_sequia_spi12      DOUBLE,   -- sequías: SPI-12 <= -1
+    max_meses_seguidos_sequia   INTEGER,
+    spi12_minimo                DOUBLE
+);
+
+CREATE TABLE dim_agua (
+    ine                   VARCHAR PRIMARY KEY REFERENCES dim_geografia (ine),
+    bws_raw               DOUBLE,    -- estrés hídrico: demanda / recurso renovable (Aqueduct)
+    bws_score             DOUBLE,    -- 0-5
+    bws_cat               INTEGER,
+    drr_score             DOUBLE,    -- riesgo de sequía 0-5 (nulo en Canarias)
+    drr_cat               INTEGER,
+    riesgo_hidrico_score  DOUBLE,    -- riesgo hídrico global 0-5 (nulo en Canarias)
+    riesgo_hidrico_cat    INTEGER
+);
+
+CREATE TABLE dim_demografia (
+    ine                      VARCHAR PRIMARY KEY REFERENCES dim_geografia (ine),
+    pct_menores_15           DOUBLE,   -- padrón por edad (último año, 2022)
+    pct_65_mas               DOUBLE,
+    pct_80_mas               DOUBLE,
+    indice_envejecimiento    DOUBLE,   -- 65+ / <15 x 100
+    var_pct_65_mas_pp        DOUBLE,   -- puntos desde 2015
+    pct_estudios_superiores  DOUBLE,   -- censo, población de 15+ (nulo < 50 hab.)
+    pct_secundaria_2a_etapa  DOUBLE,
+    pct_secundaria_1a_etapa  DOUBLE,
+    pct_primaria_o_inferior  DOUBLE
 );
 
 CREATE TABLE dim_socioeconomica (
@@ -86,7 +140,14 @@ CREATE TABLE dim_socioeconomica (
     parados_medios_12m         DOUBLE,
     tasa_paro_aprox_pct        DOUBLE,   -- parados / población total
     valor_tasado_eur_m2        DOUBLE,   -- coste del suelo (aprox.)
-    valor_tasado_origen        VARCHAR   -- 'municipio' o 'media_provincia'
+    valor_tasado_origen        VARCHAR,  -- 'municipio' o 'media_provincia'
+    empresas_total             INTEGER,  -- DIRCE (último año)
+    empresas_industria         INTEGER,
+    empresas_tic               INTEGER,
+    pct_empresas_industria     DOUBLE,
+    pct_empresas_tic           DOUBLE,
+    var_empresas_5a_pct        DOUBLE,
+    empresas_por_1000_hab      DOUBLE
 );
 
 CREATE TABLE dim_riesgos (
@@ -96,7 +157,16 @@ CREATE TABLE dim_riesgos (
     n_sismos_50km       INTEGER,
     n_sismos_m4_50km    INTEGER,
     mag_max_50km        DOUBLE,
-    dist_sismo_m4_km    DOUBLE
+    dist_sismo_m4_km    DOUBLE,
+    ab_ncse02_g         DOUBLE,    -- aceleración básica NCSE-02 (0 = no listado, < 0,04 g)
+    k_ncse02            DOUBLE,
+    ncse02_listado      BOOLEAN,
+    pga475_g            DOUBLE,    -- PGA a 475 años, mapa IGN 2015
+    n_incendios             INTEGER,   -- EFFIS 2016-2025, asignados al municipio
+    ha_quemadas             DOUBLE,
+    n_incendios_10km        INTEGER,
+    ha_quemadas_10km        DOUBLE,
+    ha_quemadas_10km_anual  DOUBLE
 );
 
 CREATE TABLE dim_conectividad (
@@ -108,7 +178,17 @@ CREATE TABLE dim_conectividad (
     dist_universidades_km       DOUBLE,
     n_universidades_30km        INTEGER,
     dist_bomberos_km            DOUBLE,
-    n_bomberos_30km             INTEGER
+    n_bomberos_30km             INTEGER,
+    dist_ix_km                  DOUBLE,    -- punto neutro de Internet más cercano
+    n_fac_peeringdb_50km        INTEGER,   -- instalaciones de PeeringDB (son CPD: fuga)
+    pct_ftth                    DOUBLE,    -- % hogares (informe de cobertura, último año)
+    pct_100mbps                 DOUBLE,
+    pct_1gbps                   DOUBLE,
+    pct_4g                      DOUBLE,
+    pct_5g                      DOUBLE,
+    pct_5g_3_5ghz               DOUBLE,
+    pct_inalambrico_fijo        DOUBLE,
+    pct_ftth_anio_anterior      DOUBLE
 );
 
 CREATE TABLE dim_entorno (
@@ -122,7 +202,9 @@ CREATE TABLE dim_entorno (
     n_industrial_10km      INTEGER,
     dist_autopista_km      DOUBLE,
     dist_puerto_km         DOUBLE,
-    dist_aeropuerto_km     DOUBLE
+    dist_aeropuerto_km     DOUBLE,
+    dist_espacio_protegido_km   DOUBLE,
+    n_espacios_protegidos_10km  INTEGER
 );
 
 -- ------------------------------------------------------------ Tabla de hechos
@@ -141,7 +223,9 @@ CREATE TABLE fact_municipio (
     FOREIGN KEY (ine) REFERENCES dim_socioeconomica (ine),
     FOREIGN KEY (ine) REFERENCES dim_riesgos (ine),
     FOREIGN KEY (ine) REFERENCES dim_conectividad (ine),
-    FOREIGN KEY (ine) REFERENCES dim_entorno (ine)
+    FOREIGN KEY (ine) REFERENCES dim_entorno (ine),
+    FOREIGN KEY (ine) REFERENCES dim_agua (ine),
+    FOREIGN KEY (ine) REFERENCES dim_demografia (ine)
 );
 
 -- --------------------------------------------------- Tablas con otro grano
@@ -199,10 +283,13 @@ SELECT
     f.ine, g.municipio, p.provincia, c.ccaa, g.lat, g.lon,
     f.tiene_cpd_operativo, f.n_cpd_operativos, f.mw_cpd_operativos,
     c.puntuacion_regulatoria, c.regulacion_provisional,
+    c.co2_kg_mwh, c.pct_generacion_sin_emisiones,
     r.* EXCLUDE (ine),
     k.* EXCLUDE (ine),
     cl.* EXCLUDE (ine),
+    ag.* EXCLUDE (ine),
     s.* EXCLUDE (ine),
+    dm.* EXCLUDE (ine),
     rg.* EXCLUDE (ine),
     cn.* EXCLUDE (ine),
     en.* EXCLUDE (ine)
@@ -216,4 +303,6 @@ JOIN dim_clima          cl USING (ine)
 JOIN dim_socioeconomica s  USING (ine)
 JOIN dim_riesgos        rg USING (ine)
 JOIN dim_conectividad   cn USING (ine)
-JOIN dim_entorno        en USING (ine);
+JOIN dim_entorno        en USING (ine)
+JOIN dim_agua           ag USING (ine)
+JOIN dim_demografia     dm USING (ine);

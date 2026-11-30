@@ -27,7 +27,9 @@ FUGA = ["n_cpd_operativos", "mw_cpd_operativos", "n_cpd_operativos_50km",
         "mw_cpd_operativos_50km", "dist_cpd_operativo_km", "n_hiperescala_50km",
         # CPD en cartera (planificados o en construcción): casi siempre están donde ya hay CPD,
         # así que delatan la etiqueta (la EDA los marcaba como "revisar").
-        "n_cpd_cartera", "mw_cpd_cartera", "n_cpd_cartera_50km", "mw_cpd_cartera_50km"]
+        "n_cpd_cartera", "mw_cpd_cartera", "n_cpd_cartera_50km", "mw_cpd_cartera_50km",
+        # Las instalaciones de PeeringDB son CPD de colocation
+        "n_fac_peeringdb_50km"]
 # Identificadores y metadatos sin valor predictivo (o que dejarían al modelo memorizar el sitio).
 NO_PREDICTORAS = ["ine", "municipio", "provincia", "ccaa", "lat", "lon", "nudo_ree_cercano",
                   "amarre_cable_cercano",

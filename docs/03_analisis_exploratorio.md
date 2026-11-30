@@ -12,7 +12,7 @@ python notebooks/01_eda_fase3.py
 ## Resumen
 
 - La etiqueta `tiene_cpd_operativo` es **muy desbalanceada**: 84 municipios positivos (1,03 %) frente a 8.051.
-- **Confirmada la fuga** de `n_cpd_operativos` (correlación de Spearman 1,000 con la etiqueta). `src/models/split.py` excluye seis columnas (`FUGA`): cinco se confirman por correlación y `n_hiperescala_50km` se excluye por precaución.
+- **Confirmada la fuga** de `n_cpd_operativos` (correlación de Spearman 1,000 con la etiqueta). `src/models/split.py` excluye siete columnas (`FUGA`): cinco se confirman por correlación, `n_hiperescala_50km` se excluye por precaución y `n_fac_peeringdb_50km` (añadida el 30/11 con el warehouse ampliado) porque cuenta CPD de colocation.
 - Ninguna variable aislada explica bien la viabilidad: la mayor correlación sin fugas es 0,16 en valor absoluto. Las señales son de **tamaño urbano y cercanía a infraestructura**, no de energía disponible.
 - Hay **cinco pares de variables casi redundantes** (|ρ| > 0,9) y cuatro columnas constantes.
 - Las variables de población y paro tienen asimetría muy alta: conviene una transformación logarítmica.

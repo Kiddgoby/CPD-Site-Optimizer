@@ -49,8 +49,17 @@ python -m src.data_migration
 
 ```bash
 python -m src.ingest.run_all                    # todo (~1 h por AEMET y OSM)
+python -m src.ingest.run_all --nuevas           # solo los datos del enunciado añadidos el 30/11 (~2-3 min)
 python -m src.ingest.run_all --only ine sepe    # solo algunas fuentes
 ```
+Las fuentes independientes se descargan a la vez (`--paralelo 4` por defecto;
+`--paralelo 1` para ir de una en una) y cada fuente nueva reparte sus ficheros
+en varios hilos. Las que dependen de OpenStreetMap van en orden en una misma cadena.
+
+`--nuevas` descarga: clima de 30 años (NASA POWER), estrés hídrico (WRI Aqueduct),
+cobertura de fibra y 5G, envejecimiento, nivel educativo y empresas (INE),
+CO2 por MWh (REE), peligrosidad sísmica NCSE-02 (IGN) e incendios (EFFIS).
+Detalle y limitaciones en [docs/01_origen_datos.md](docs/01_origen_datos.md).
 Los scripts reusan ficheros válidos y verifican formatos donde aplica. Las
 descargas se escriben primero a temporales y luego se reemplazan atómicamente.
 `data/bronze/_manifest.jsonl` conserva el historial de descargas y registra
@@ -80,6 +89,13 @@ python -m src.etl.poblacion_serie    # población 2015-2025 por municipio
 python -m src.etl.clima              # temperatura, calor extremo, humedad, viento (2025)
 python -m src.etl.infra_extra        # subestaciones, centrales, espacios protegidos, IX
 python -m src.etl.electricidad       # precio horario, demanda mensual y mix por CCAA (REE)
+python -m src.etl.clima_historico    # 30 años de clima: récords, calor extremo, tendencia y sequías (SPI-12)
+python -m src.etl.estres_hidrico     # estrés hídrico y riesgo de sequía (WRI Aqueduct)
+python -m src.etl.banda_ancha        # % de hogares con FTTH, 100 Mbps, 1 Gbps, 4G y 5G
+python -m src.etl.demografia_empresas  # envejecimiento, nivel educativo y empresas (INE)
+python -m src.etl.co2_electricidad   # kg de CO2 por MWh por CCAA y año (REE)
+python -m src.etl.peligrosidad_sismica  # NCSE-02 (ab, K) y PGA 2015 del IGN
+python -m src.etl.incendios          # incendios y hectáreas quemadas en el municipio y a < 10 km
 python -m src.quality.audit_silver   # informe de calidad: docs/04_calidad_datos.md
 ```
 
@@ -95,6 +111,13 @@ python -m src.warehouse.build        # crea data/gold/cpd_warehouse.duckdb y fea
 Comprueba que no se pierde ningún municipio (8.135), crea la vista
 `vw_features_municipio` y exporta sus columnas a `data/gold/features.parquet`.
 Detalle en [docs/02_data_warehouse.md](docs/02_data_warehouse.md).
+
+```bash
+python -m src.warehouse.cpd_caracteristicas  # dataset de CPD: 278 CPD x 170 variables (Parquet + CSV)
+```
+Una fila por CPD de España con sus características (operador, tipo, estado,
+MW, CPD cercanos) y todas las variables de su municipio y su CCAA. Diccionario de
+variables en [docs/06_dataset_cpd.md](docs/06_dataset_cpd.md).
 
 ```bash
 python -m src.warehouse.export_gold  # tablas data/gold/dash_*.parquet para el dashboard
@@ -132,6 +155,7 @@ variables nuevas. Detalle en [docs/05_limpieza_modelo.md](docs/05_limpieza_model
 - [Análisis exploratorio y correlaciones](docs/03_analisis_exploratorio.md)
 - [Calidad de datos y decisiones de limpieza](docs/04_calidad_datos.md)
 - [Limpieza de los datos para el modelo](docs/05_limpieza_modelo.md)
+- [Dataset de CPD de España: diccionario de variables](docs/06_dataset_cpd.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta

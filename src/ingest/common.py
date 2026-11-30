@@ -12,6 +12,7 @@ import hashlib
 import json
 import logging
 import os
+import threading
 import time
 from contextlib import contextmanager
 from datetime import datetime, timezone
@@ -28,6 +29,9 @@ log = logging.getLogger("ingest")
 
 MANIFEST = RAW_DIR / "_manifest.jsonl"
 WATERMARKS = RAW_DIR / "_watermarks.json"
+# Las descargas en paralelo (hilos) comparten el manifiesto y los watermarks:
+# este cerrojo evita líneas mezcladas y escrituras perdidas.
+_LOCK = threading.RLock()
 
 
 class DataIngestionError(RuntimeError):
@@ -48,8 +52,9 @@ class DataValidationError(DataIngestionError):
 
 def _append_manifest(record: dict[str, Any]) -> None:
     MANIFEST.parent.mkdir(parents=True, exist_ok=True)
-    with MANIFEST.open("a", encoding="utf-8", newline="\n") as f:
-        f.write(json.dumps(record, ensure_ascii=False, default=str) + "\n")
+    line = json.dumps(record, ensure_ascii=False, default=str) + "\n"
+    with _LOCK, MANIFEST.open("a", encoding="utf-8", newline="\n") as f:
+        f.write(line)
 
 
 def _retry_after(response: requests.Response) -> float | None:
@@ -162,6 +167,11 @@ def cache_is_fresh(path: Path, max_age_seconds: float | None = None,
 
 def write_watermark(source: str, position: str, **metadata: Any) -> None:
     """Atomically update one source watermark without replacing other sources."""
+    with _LOCK:
+        _write_watermark(source, position, **metadata)
+
+
+def _write_watermark(source: str, position: str, **metadata: Any) -> None:
     WATERMARKS.parent.mkdir(parents=True, exist_ok=True)
     existing: dict[str, Any] = {}
     if WATERMARKS.exists():
@@ -186,7 +196,8 @@ def read_watermark(source: str) -> dict[str, Any] | None:
     if not WATERMARKS.exists():
         return None
     try:
-        values = json.loads(WATERMARKS.read_text(encoding="utf-8"))
+        with _LOCK:
+            values = json.loads(WATERMARKS.read_text(encoding="utf-8"))
     except json.JSONDecodeError as exc:
         raise DataValidationError(f"Watermark file is invalid: {WATERMARKS}") from exc
     if not isinstance(values, dict):
@@ -286,3 +297,61 @@ def file_sha256(path: Path) -> str:
         for chunk in iter(lambda: f.read(1024 * 1024), b""):
             digest.update(chunk)
     return digest.hexdigest()
+
+
+def run_parallel(fn, items, workers: int = 6, label: str = "descargas") -> list:
+    """Run ``fn(item)`` for every item in a thread pool and return the failed items.
+
+    Downloads are I/O bound, so threads give a near-linear speed-up up to the
+    limit each server tolerates. A failure is logged and does not stop the rest.
+    """
+    from concurrent.futures import ThreadPoolExecutor, as_completed
+
+    items = list(items)
+    failed = []
+    with ThreadPoolExecutor(max_workers=max(1, workers)) as pool:
+        futures = {pool.submit(fn, item): item for item in items}
+        for done, future in enumerate(as_completed(futures), 1):
+            item = futures[future]
+            try:
+                future.result()
+            except Exception as exc:  # una descarga fallida no para las demás
+                failed.append(item)
+                log.error("%s: %s falló: %s", label, item, exc)
+            if done % 25 == 0 or done == len(items):
+                log.info("%s: %d/%d", label, done, len(items))
+    return failed
+
+
+def download_filtered_lines(url: str, keep, encoding: str = "utf-8",
+                            retries: int = HTTP_RETRIES) -> list[str]:
+    """Stream a large text file and return its header plus the lines where ``keep(line)``.
+
+    The file is never held in memory in full: only the kept lines are. A broken
+    connection restarts the whole download (bounded retries with backoff).
+    """
+    for attempt in range(1, retries + 1):
+        kept: list[str] = []
+        try:
+            with requests.get(url, headers={"User-Agent": USER_AGENT},
+                              timeout=HTTP_TIMEOUT, stream=True) as response:
+                status = response.status_code
+                if 400 <= status < 500 and status != 429:
+                    raise APIRequestError(f"Error HTTP permanente {status}: {url}",
+                                          status_code=status)
+                response.raise_for_status()
+                for n, raw in enumerate(response.iter_lines(chunk_size=1 << 20)):
+                    line = raw.decode(encoding, errors="replace").lstrip("﻿")
+                    if n == 0 or keep(line):
+                        kept.append(line)
+            return kept
+        except APIRequestError:
+            raise
+        except (requests.RequestException, OSError) as exc:
+            if attempt == retries:
+                raise APIRequestError(f"No se pudo descargar {url}: {exc}") from exc
+            wait = min(5 * 2 ** (attempt - 1), 60)
+            log.warning("Descarga %s, intento %d/%d: %s. Reintento en %ds",
+                        url, attempt, retries, exc, wait)
+            time.sleep(wait)
+    raise APIRequestError(f"No se pudo descargar {url}")
