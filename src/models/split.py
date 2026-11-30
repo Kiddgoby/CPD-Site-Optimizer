@@ -16,6 +16,7 @@ from config.settings import WAREHOUSE_DIR
 from sklearn.model_selection import StratifiedGroupKFold
 
 DB = WAREHOUSE_DIR / "cpd_warehouse.duckdb"
+DATOS_MODELO = WAREHOUSE_DIR / "features_modelo.parquet"   # sale de python -m src.models.limpieza
 ETIQUETA = "tiene_cpd_operativo"
 GRUPO = "provincia"
 SEMILLA = 178  # elegida entre 300 probadas: es la que más se acerca a 60/20/20 (municipios y positivos)
@@ -24,9 +25,14 @@ SEMILLA = 178  # elegida entre 300 probadas: es la que más se acerca a 60/20/20
 # Fuga de la etiqueta: ya contienen (o incluyen al propio municipio en) los CPD operativos.
 FUGA = ["n_cpd_operativos", "mw_cpd_operativos", "n_cpd_operativos_50km",
         "mw_cpd_operativos_50km", "dist_cpd_operativo_km", "n_hiperescala_50km",
-        "n_fac_peeringdb_50km"]  # las instalaciones de PeeringDB son CPD de colocation
+        # CPD en cartera (planificados o en construcción): casi siempre están donde ya hay CPD,
+        # así que delatan la etiqueta (la EDA los marcaba como "revisar").
+        "n_cpd_cartera", "mw_cpd_cartera", "n_cpd_cartera_50km", "mw_cpd_cartera_50km",
+        # Las instalaciones de PeeringDB son CPD de colocation
+        "n_fac_peeringdb_50km"]
 # Identificadores y metadatos sin valor predictivo (o que dejarían al modelo memorizar el sitio).
 NO_PREDICTORAS = ["ine", "municipio", "provincia", "ccaa", "lat", "lon", "nudo_ree_cercano",
+                  "amarre_cable_cercano",
                   "regulacion_provisional", "anio_poblacion", "anio_renta", "periodo_paro",
                   "valor_tasado_origen"]
 
@@ -37,6 +43,13 @@ def cargar_vista() -> pd.DataFrame:
         return con.execute("SELECT * FROM vw_features_municipio").df()
     finally:
         con.close()
+
+
+def cargar_modelo() -> pd.DataFrame:
+    """Dataset limpio para entrenar (una fila por municipio), ver src/models/limpieza.py."""
+    if not DATOS_MODELO.exists():
+        raise FileNotFoundError(f"Falta {DATOS_MODELO}: ejecuta antes python -m src.models.limpieza")
+    return pd.read_parquet(DATOS_MODELO)
 
 
 def particionar(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
@@ -51,17 +64,17 @@ def particionar(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
 
 def cargar_particion():
     """Devuelve X_train, y_train, X_val, y_val, X_test, y_test (sin columnas con fuga)."""
-    partes = particionar(cargar_vista())
+    partes = particionar(cargar_modelo())
     quitar = FUGA + NO_PREDICTORAS + [ETIQUETA]
     salida = []
     for b in ("train", "val", "test"):
         d = partes[b]
-        salida += [d.drop(columns=quitar), d[ETIQUETA].astype(int)]
+        salida += [d.drop(columns=quitar, errors="ignore"), d[ETIQUETA].astype(int)]
     return tuple(salida)
 
 
 if __name__ == "__main__":
-    partes = particionar(cargar_vista())
+    partes = particionar(cargar_modelo())
     total = sum(len(d) for d in partes.values())
     for b, d in partes.items():
         print(f"{b:5s} {len(d):5d} municipios ({len(d) / total:.0%})  "
