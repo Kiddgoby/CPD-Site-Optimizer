@@ -42,6 +42,8 @@ erDiagram
     dim_riesgos ||--|| fact_municipio : ine
     dim_conectividad ||--|| fact_municipio : ine
     dim_entorno ||--|| fact_municipio : ine
+    dim_agua ||--|| fact_municipio : ine
+    dim_demografia ||--|| fact_municipio : ine
     dim_geografia ||--o{ fact_cpd : ine
 
     fact_municipio {
@@ -54,7 +56,7 @@ erDiagram
     }
 ```
 
-Las dimensiones temáticas tienen una fila por municipio (relación 1:1 con el hecho). Es una decisión de diseño: hay ~60 variables por municipio y agruparlas por tema hace el modelo más legible. La geografía es la única dimensión con jerarquía (municipio → provincia → CCAA).
+Las dimensiones temáticas tienen una fila por municipio (relación 1:1 con el hecho). Es una decisión de diseño: hay ~130 variables por municipio y agruparlas por tema hace el modelo más legible. La geografía es la única dimensión con jerarquía (municipio → provincia → CCAA).
 
 ## 3. Tablas
 
@@ -63,18 +65,22 @@ Las dimensiones temáticas tienen una fila por municipio (relación 1:1 con el h
 | `fact_municipio` | 8.135 | municipio | Claves de todas las dimensiones + **etiqueta del modelo** (`tiene_cpd_operativo`), nº y MW de CPD operativos | geografía, competencia |
 | `dim_geografia` | 8.135 | municipio | Nombre, provincia, centroide (lat/lon) | `municipio_geografia.parquet` |
 | `dim_provincia` | 52 | provincia | Nombre y CCAA | `municipio_geografia.parquet` |
-| `dim_ccaa` | 19 | CCAA | Puntuación regulatoria 1-5 y notas | `regulacion_ccaa.csv` |
-| `dim_red_electrica` | 8.135 | municipio | Nudo de REE más cercano, MW libres en 25/50 km, distancia a nudos de 50/100 MW | `municipio_capacidad_red.parquet` |
+| `dim_ccaa` | 19 | CCAA | Puntuación regulatoria 1-5 y notas; kg CO2/MWh y % de generación sin emisiones (último año) | `regulacion_ccaa.csv`, `ree_co2_ccaa.parquet` |
+| `dim_red_electrica` | 8.135 | municipio | Nudo de REE más cercano, MW libres en 25/50 km, distancia a nudos de 50/100 MW; subestaciones y centrales de OSM | `municipio_capacidad_red.parquet`, `municipio_infra_extra.parquet` |
 | `dim_competencia` | 8.135 | municipio | CPD operativos y en cartera en 50 km, hiperescala, distancia al CPD más cercano | `municipio_competencia_cpd.parquet` |
-| `dim_clima` | 8.135 | municipio | Índice de aridez, días con temperatura media < 18 ºC | `municipio_variables_extra.parquet` |
-| `dim_socioeconomica` | 8.135 | municipio | Población (2015 y 2025), crecimiento, renta 2024, paro (12 meses), valor tasado €/m² | `municipio_socioeconomico.parquet`, `municipio_variables_extra.parquet` |
-| `dim_riesgos` | 8.135 | municipio | % inundable (100 y 500 años), terremotos en 50 km, magnitud máxima | `municipio_variables_extra.parquet`, `municipio_sismicidad.parquet` |
-| `dim_conectividad` | 8.135 | municipio | Cables submarinos, universidades, bomberos | `municipio_variables_extra.parquet` |
-| `dim_entorno` | 8.135 | municipio | Altitud y pendiente media, distancia a embalse (y nº en 30 km), a río principal, a suelo industrial (y nº en 10 km), a autopista, puerto y aeropuerto | `municipio_entorno.parquet` |
+| `dim_clima` | 8.135 | municipio | Índice de aridez, días < 18 ºC; clima del último año (Open-Meteo); 30 años (NASA POWER): récords, calor extremo, noches tropicales, tendencia y sequías SPI-12 | `municipio_variables_extra.parquet`, `municipio_clima.parquet`, `municipio_clima_historico.parquet` |
+| `dim_agua` | 8.135 | municipio | Estrés hídrico, riesgo de sequía y riesgo hídrico global (WRI Aqueduct 4.0) | `municipio_estres_hidrico.parquet` |
+| `dim_socioeconomica` | 8.135 | municipio | Población (2015 y 2025), crecimiento, renta 2024, paro (12 meses), valor tasado €/m²; empresas (DIRCE) por sector y por 1.000 hab. | `municipio_socioeconomico.parquet`, `municipio_variables_extra.parquet`, `municipio_empresas.parquet` |
+| `dim_demografia` | 8.135 | municipio | Envejecimiento (padrón 2022) y nivel educativo (censo 2024) | `municipio_envejecimiento.parquet`, `municipio_educacion.parquet` |
+| `dim_riesgos` | 8.135 | municipio | % inundable (100 y 500 años), terremotos en 50 km, magnitud máxima; NCSE-02 (ab, K) y PGA 2015 del IGN; incendios EFFIS 2016-2025 | `municipio_variables_extra.parquet`, `municipio_sismicidad.parquet`, `municipio_peligrosidad_sismica.parquet`, `municipio_incendios.parquet` |
+| `dim_conectividad` | 8.135 | municipio | Cables submarinos, universidades, bomberos; IXP y PeeringDB; % de hogares con FTTH, 100 Mbps, 1 Gbps, 4G y 5G | `municipio_variables_extra.parquet`, `municipio_infra_extra.parquet`, `municipio_banda_ancha.parquet` |
+| `dim_entorno` | 8.135 | municipio | Altitud y pendiente media, distancia a embalse (y nº en 30 km), a río principal, a suelo industrial (y nº en 10 km), a autopista, puerto y aeropuerto; espacios protegidos | `municipio_entorno.parquet`, `municipio_infra_extra.parquet` |
 | `fact_cpd` | 278 | CPD | Cada CPD: operador, estado, MW, coordenadas, municipio | `cpd_espana.parquet` |
 | `nudo_ree` | 937 | nudo de REE | Capacidad de acceso para demanda de cada nudo | `ree_nudos_capacidad.parquet` |
-| `meta_carga` | 12 | tabla | Trazabilidad: fuente, filas y fecha de carga | — |
-| `vw_features_municipio` (vista) | 8.135 | municipio | Todo unido en una tabla plana (66 columnas) para el modelo y el dashboard | exportada como `features.parquet` |
+| `meta_carga` | 15 | tabla | Trazabilidad: fuente, filas y fecha de carga | — |
+| `vw_features_municipio` (vista) | 8.135 | municipio | Todo unido en una tabla plana (137 columnas) para el modelo y el dashboard | exportada como `features.parquet` |
+
+Los metadatos de silver (año del dato, periodo, distancia al punto de la rejilla, método de asignación por polígono) no pasan al warehouse. `n_fac_peeringdb_50km` está en la vista pero `src/models/split.py` lo excluye como fuga (las instalaciones de PeeringDB son CPD).
 
 ## 4. Comprobaciones de calidad
 

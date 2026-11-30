@@ -23,7 +23,8 @@ SEMILLA = 178  # elegida entre 300 probadas: es la que más se acerca a 60/20/20
 # Columnas que NO pueden entrar al modelo.
 # Fuga de la etiqueta: ya contienen (o incluyen al propio municipio en) los CPD operativos.
 FUGA = ["n_cpd_operativos", "mw_cpd_operativos", "n_cpd_operativos_50km",
-        "mw_cpd_operativos_50km", "dist_cpd_operativo_km", "n_hiperescala_50km"]
+        "mw_cpd_operativos_50km", "dist_cpd_operativo_km", "n_hiperescala_50km",
+        "n_fac_peeringdb_50km"]  # las instalaciones de PeeringDB son CPD de colocation
 # Identificadores y metadatos sin valor predictivo (o que dejarían al modelo memorizar el sitio).
 NO_PREDICTORAS = ["ine", "municipio", "provincia", "ccaa", "lat", "lon", "nudo_ree_cercano",
                   "regulacion_provisional", "anio_poblacion", "anio_renta", "periodo_paro",
