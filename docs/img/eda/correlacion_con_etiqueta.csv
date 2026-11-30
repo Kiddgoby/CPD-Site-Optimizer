@@ -1,0 +1,58 @@
+,pearson,spearman,pct_faltantes,abs_spearman,nota
+n_cpd_operativos,0.514,1.0,0.0,1.0,fuga (excluida en split.py)
+mw_cpd_operativos,0.295,0.544,0.0,0.544,fuga (excluida en split.py)
+n_cpd_cartera,0.342,0.301,0.0,0.301,revisar: cartera de CPD
+mw_cpd_cartera,0.104,0.286,0.0,0.286,revisar: cartera de CPD
+dist_cpd_operativo_km,-0.152,-0.172,0.0,0.172,fuga (excluida en split.py)
+poblacion_2015,0.383,0.159,0.221,0.159,
+poblacion,0.374,0.159,0.037,0.159,
+parados_medios_12m,0.403,0.157,0.049,0.157,
+dist_universidades_km,-0.133,-0.143,0.0,0.143,
+n_industrial_10km,0.21,0.135,0.0,0.135,
+dist_bomberos_km,-0.109,-0.131,0.0,0.131,
+dist_nudo_ree_km,-0.095,-0.127,0.025,0.127,
+dist_aeropuerto_km,-0.12,-0.127,0.0,0.127,
+n_universidades_30km,0.2,0.123,0.0,0.123,
+dist_autopista_km,-0.077,-0.121,0.0,0.121,
+n_cpd_operativos_50km,0.129,0.121,0.0,0.121,fuga (excluida en split.py)
+dist_industrial_km,-0.082,-0.109,0.0,0.109,
+renta_neta_hogar,0.126,0.099,1.02,0.099,
+n_bomberos_30km,0.183,0.098,0.0,0.098,
+altitud_m,-0.095,-0.096,0.0,0.096,
+valor_tasado_eur_m2,0.128,0.086,0.012,0.086,
+crecimiento_poblacion_pct,0.059,0.08,0.221,0.08,
+pct_inundable_t500,0.061,0.08,0.0,0.08,
+pct_inundable_t100,0.056,0.076,0.0,0.076,
+mw_cpd_operativos_50km,0.095,0.076,0.0,0.076,fuga (excluida en split.py)
+n_cpd_cartera_50km,0.115,0.067,0.0,0.067,revisar: cartera de CPD
+renta_mediana_uc,0.074,0.066,17.48,0.066,
+dist_nudo_50mw_km,-0.05,-0.063,0.025,0.063,
+mw_cpd_cartera_50km,0.062,0.061,0.0,0.061,revisar: cartera de CPD
+dias_tmedia_menor_18,-0.061,-0.059,0.0,0.059,
+mw_libres_max_25km,0.047,0.056,0.0,0.056,
+amarres_cable_100km,0.061,0.056,0.0,0.056,
+dist_puerto_km,-0.044,-0.055,0.0,0.055,
+n_hiperescala_50km,0.11,0.052,0.0,0.052,fuga (excluida en split.py)
+dist_nudo_100mw_km,-0.029,-0.048,1.106,0.048,
+pendiente_media_pct,-0.038,-0.047,0.0,0.047,
+tasa_paro_aprox_pct,0.038,0.046,0.049,0.046,
+dist_embalse_km,-0.022,-0.046,0.0,0.046,
+renta_neta_persona,0.057,0.041,1.02,0.041,
+dist_amarre_cable_km,-0.036,-0.041,0.0,0.041,
+mw_libres_max_50km,0.037,0.038,0.0,0.038,
+n_embalses_30km,0.026,0.036,0.0,0.036,
+indice_aridez,-0.001,-0.026,0.0,0.026,
+n_sismos_50km,0.005,0.023,0.0,0.023,
+lat,-0.034,-0.016,0.0,0.016,identificador/metadato
+dist_sismo_m4_km,-0.014,-0.014,0.0,0.014,
+mw_libres_nudo_cercano,-0.015,-0.013,0.0,0.013,
+cables_intl_amarre_cercano,-0.013,-0.013,0.0,0.013,
+lon,0.0,0.012,0.0,0.012,identificador/metadato
+mag_max_50km,0.015,0.012,6.368,0.012,
+dist_rio_principal_km,0.038,0.009,0.0,0.009,
+nudo_cercano_en_concurso,0.003,0.003,0.0,0.003,
+n_sismos_m4_50km,0.014,0.002,0.0,0.002,
+puntuacion_regulatoria,-0.003,-0.0,0.0,0.0,
+anio_poblacion,,,0.037,,identificador/metadato
+anio_renta,,,1.02,,identificador/metadato
+regulacion_provisional,,,0.0,,identificador/metadato

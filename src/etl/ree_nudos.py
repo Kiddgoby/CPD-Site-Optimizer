@@ -55,6 +55,7 @@ COLS = {
     100: "nudo_concurso",
 }
 CAP = "cap_disp_cep_ch_mw"
+ALIAS_CCAA = {"Comunidad Valenciana": "Comunitat Valenciana", "Islas Baleares": "Illes Balears"}
 _STOP = re.compile(r"\b(SUBESTACION(ES)?|SUBESTACIO|ELECTRICA|SET|ST|SE|STR|DE|DEL|DA|DO|LA|EL|"
                    r"LOS|LAS|L|D|KV|REE|RED|ESPANA|CN|ET|E|T|B)\b")
 
@@ -199,6 +200,9 @@ def por_municipio(nudos: pd.DataFrame) -> pd.DataFrame:
 def run() -> None:
     PROCESSED_DIR.mkdir(parents=True, exist_ok=True)
     nudos = geolocalizar(leer_excel())
+    # El Excel de REE usa nombres de CCAA distintos de la geografía (INE):
+    # se normalizan para poder unir por nombre (docs/04_calidad_datos.md)
+    nudos["ccaa"] = nudos["ccaa"].replace(ALIAS_CCAA)
     write_parquet_atomic(nudos, OUTPUT_NUDOS)
     muni = por_municipio(nudos)
     write_parquet_atomic(muni, OUTPUT_MUNICIPIOS)
