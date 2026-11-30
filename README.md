@@ -136,6 +136,20 @@ Quita columnas constantes, de texto y redundantes, rellena los vacíos con
 significado, recorta extremos, pasa a logaritmo las variables sesgadas y crea
 variables nuevas. Detalle en [docs/05_limpieza_modelo.md](docs/05_limpieza_modelo.md).
 
+## 5. Modelo de viabilidad (fase 4)
+
+```bash
+python -m src.models.clasificador    # ~8 min: entrena, evalúa y genera el ranking
+```
+Compara regresión logística, Random Forest y gradient boosting con la
+partición 60/20/20 por provincia (elige en validación con PR-AUC, mide en prueba
+una sola vez), calcula la importancia de las variables y puntúa los 8.135
+municipios con predicciones fuera de muestra. Aplica una regla de saturación
+(capacidad eléctrica a 50 km ya ocupada por CPD) y da un `indice_viabilidad`
+de 0 a 100. Salidas: `data/gold/ranking_municipios.parquet`,
+`data/gold/modelo_viabilidad.joblib` e informe en
+[docs/07_modelo_viabilidad.md](docs/07_modelo_viabilidad.md).
+
 ## Estructura
 
 | Carpeta | Contenido |
@@ -156,12 +170,13 @@ variables nuevas. Detalle en [docs/05_limpieza_modelo.md](docs/05_limpieza_model
 - [Calidad de datos y decisiones de limpieza](docs/04_calidad_datos.md)
 - [Limpieza de los datos para el modelo](docs/05_limpieza_modelo.md)
 - [Dataset de CPD de España: diccionario de variables](docs/06_dataset_cpd.md)
+- [Modelo de viabilidad: resultados, importancia y ranking](docs/07_modelo_viabilidad.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta
 - [x] Fase 2: ETL, Data Lake y Data Warehouse (esquema estrella)
 - [x] Fase 3: EDA y correlaciones (`notebooks/01_eda_fase3.py`)
-- [ ] Fase 4: modelos de ML (clasificador de viabilidad + índice)
+- [x] Fase 4: clasificador de viabilidad y ranking (`src/models/clasificador.py`); falta el índice experto por temas
 - [ ] Fase 5: forecasting de la demanda eléctrica a 10 años
 - [ ] Fase 6: simulador y dashboard
 - [ ] Fase 7: manuales, vídeo y documento de especificación
