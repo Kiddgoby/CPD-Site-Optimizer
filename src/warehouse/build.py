@@ -5,8 +5,10 @@ Esquema en estrella (ver schema.sql y docs/02_data_warehouse.md):
 - fact_municipio: una fila por municipio (código INE de 5 dígitos), con la
   etiqueta del modelo (tiene_cpd_operativo).
 - Dimensiones: geografía (municipio -> provincia -> CCAA, con la regulación
-  de cada CCAA), red eléctrica, competencia, clima, socioeconómica, riesgos
-  y conectividad.
+  y el CO2 por MWh de cada CCAA), red eléctrica, competencia, clima (último
+  año y 30 años), agua, socioeconómica (con empresas), demografía, riesgos
+  (sismicidad, NCSE-02, inundaciones, incendios), conectividad (con fibra y 5G)
+  y entorno.
 - Tablas con otro grano: fact_cpd (cada CPD) y nudo_ree (cada nudo de REE).
 - Vista vw_features_municipio: todo unido en una tabla plana para el modelo.
 
@@ -17,7 +19,9 @@ Comprobaciones antes de dar por buena la carga (si alguna falla, el
 - Las claves foráneas las valida DuckDB al insertar.
 
 Requisitos: haber ejecutado la ETL (python -m src.etl.<script>) para
-geografia, socioeconomico, sismicidad, ree_nudos, cpd_espana, variables_extra y entorno.
+geografia, socioeconomico, sismicidad, ree_nudos, cpd_espana, variables_extra,
+entorno, clima, infra_extra, clima_historico, estres_hidrico, banda_ancha,
+demografia_empresas, co2_electricidad, peligrosidad_sismica e incendios.
 
 Salida: data/gold/cpd_warehouse.duckdb y data/gold/features.parquet
 Uso: python -m src.warehouse.build
@@ -51,6 +55,17 @@ FUENTES = {
     "src_extra": (PROCESSED_DIR / "municipio_variables_extra.parquet", "variables_extra"),
     "src_entorno": (PROCESSED_DIR / "municipio_entorno.parquet", "entorno"),
     "src_reg": (DATA_DIR / "reference" / "regulacion_ccaa.csv", None),
+    "src_clima": (PROCESSED_DIR / "municipio_clima.parquet", "clima"),
+    "src_infra": (PROCESSED_DIR / "municipio_infra_extra.parquet", "infra_extra"),
+    "src_clima30": (PROCESSED_DIR / "municipio_clima_historico.parquet", "clima_historico"),
+    "src_agua": (PROCESSED_DIR / "municipio_estres_hidrico.parquet", "estres_hidrico"),
+    "src_banda": (PROCESSED_DIR / "municipio_banda_ancha.parquet", "banda_ancha"),
+    "src_edad": (PROCESSED_DIR / "municipio_envejecimiento.parquet", "demografia_empresas"),
+    "src_edu": (PROCESSED_DIR / "municipio_educacion.parquet", "demografia_empresas"),
+    "src_emp": (PROCESSED_DIR / "municipio_empresas.parquet", "demografia_empresas"),
+    "src_sismo_of": (PROCESSED_DIR / "municipio_peligrosidad_sismica.parquet", "peligrosidad_sismica"),
+    "src_fuego": (PROCESSED_DIR / "municipio_incendios.parquet", "incendios"),
+    "src_co2": (PROCESSED_DIR / "ree_co2_ccaa.parquet", "co2_electricidad"),
 }
 # Tabla -> SELECT que la alimenta (se inserta por nombre de columna)
 CARGAS = {
@@ -62,28 +77,75 @@ CARGAS = {
                CAST(r.incentivos_fiscales_cpd AS VARCHAR) AS incentivos_fiscales_cpd,
                r.plazo_tramitacion_meses,
                CAST(r.restricciones_agua AS VARCHAR) AS restricciones_agua,
-               r.fuente_url, r.notas
+               r.fuente_url, r.notas,
+               co.anio AS anio_co2, co.factor_kgco2_mwh AS co2_kg_mwh,
+               co.pct_generacion_sin_emisiones
         FROM (SELECT DISTINCT cod_ccaa, ccaa FROM src_geo) g
-        LEFT JOIN src_reg r ON r.ccaa = g.ccaa""",
+        LEFT JOIN src_reg r ON r.ccaa = g.ccaa
+        LEFT JOIN (SELECT * FROM src_co2 WHERE anio = (SELECT max(anio) FROM src_co2)) co
+               ON co.cod_ccaa = g.cod_ccaa""",
     "dim_provincia": "SELECT DISTINCT cod_provincia, provincia, cod_ccaa FROM src_geo",
     "dim_geografia": "SELECT ine, municipio, cod_provincia, lat, lon FROM src_geo",
-    "dim_red_electrica": "SELECT * EXCLUDE (municipio) FROM src_red",
+    "dim_red_electrica": """
+        SELECT r.* EXCLUDE (municipio), i.dist_subestacion_km, i.n_subestaciones_25km,
+               i.dist_central_km, i.n_centrales_50km, i.n_centrales_renovables_50km
+        FROM src_red r LEFT JOIN src_infra i USING (ine)""",
     "dim_competencia": """
         SELECT * EXCLUDE (municipio, n_cpd_operativos, mw_cpd_operativos, tiene_cpd_operativo)
         FROM src_comp""",
-    "dim_clima": "SELECT ine, indice_aridez, dias_tmedia_menor_18 FROM src_extra",
+    # Los metadatos (año, periodo, distancia al punto de la rejilla) se quedan en silver
+    "dim_clima": """
+        SELECT e.ine, e.indice_aridez, e.dias_tmedia_menor_18,
+               c.temp_media_anual_c, c.temp_max_anual_c, c.dias_tmax_mayor_30,
+               c.humedad_media_pct, c.viento_medio_kmh, c.precipitacion_anual_mm,
+               h.temp_media_30a_c, h.tmax_record_c, h.tmin_record_c,
+               h.dias_tmax_mayor_30_anual, h.dias_tmax_mayor_35_anual, h.noches_tropicales_anual,
+               h.dias_tmedia_menor_18_anual, h.tendencia_temp_c_decada,
+               h.precipitacion_media_anual_mm, h.humedad_media_pct AS humedad_media_30a_pct,
+               h.viento_medio_ms AS viento_medio_30a_ms, h.pct_meses_sequia_spi12,
+               h.max_meses_seguidos_sequia, h.spi12_minimo
+        FROM src_extra e
+        LEFT JOIN src_clima c USING (ine)
+        LEFT JOIN src_clima30 h USING (ine)""",
+    "dim_agua": """
+        SELECT ine, bws_raw, bws_score, bws_cat, drr_score, drr_cat,
+               riesgo_hidrico_score, riesgo_hidrico_cat
+        FROM src_agua""",
+    "dim_demografia": """
+        SELECT g.ine, a.pct_menores_15, a.pct_65_mas, a.pct_80_mas, a.indice_envejecimiento,
+               a.var_pct_65_mas_pp, d.pct_estudios_superiores, d.pct_secundaria_2a_etapa,
+               d.pct_secundaria_1a_etapa, d.pct_primaria_o_inferior
+        FROM src_geo g
+        LEFT JOIN src_edad a USING (ine)
+        LEFT JOIN src_edu d USING (ine)""",
     "dim_socioeconomica": """
-        SELECT s.* EXCLUDE (municipio), e.valor_tasado_eur_m2, e.valor_tasado_origen
-        FROM src_socio s JOIN src_extra e USING (ine)""",
+        SELECT s.* EXCLUDE (municipio), e.valor_tasado_eur_m2, e.valor_tasado_origen,
+               m.empresas_total, m.empresas_industria, m.empresas_tic,
+               m.pct_empresas_industria, m.pct_empresas_tic, m.var_empresas_5a_pct,
+               m.empresas_por_1000_hab
+        FROM src_socio s JOIN src_extra e USING (ine)
+        LEFT JOIN src_emp m USING (ine)""",
     "dim_riesgos": """
-        SELECT e.ine, e.pct_inundable_t100, e.pct_inundable_t500, s.* EXCLUDE (ine, municipio)
-        FROM src_extra e JOIN src_sismo s USING (ine)""",
+        SELECT e.ine, e.pct_inundable_t100, e.pct_inundable_t500, s.* EXCLUDE (ine, municipio),
+               o.ab_ncse02_g, o.k_ncse02, o.ncse02_listado, o.pga475_g,
+               f.n_incendios, f.ha_quemadas, f.n_incendios_10km, f.ha_quemadas_10km,
+               f.ha_quemadas_10km_anual
+        FROM src_extra e JOIN src_sismo s USING (ine)
+        LEFT JOIN src_sismo_of o USING (ine)
+        LEFT JOIN src_fuego f USING (ine)""",
     "dim_conectividad": """
-        SELECT ine, amarre_cable_cercano, dist_amarre_cable_km, cables_intl_amarre_cercano,
-               amarres_cable_100km, dist_universidades_km, n_universidades_30km,
-               dist_bomberos_km, n_bomberos_30km
-        FROM src_extra""",
-    "dim_entorno": "SELECT * EXCLUDE (municipio) FROM src_entorno",
+        SELECT e.ine, e.amarre_cable_cercano, e.dist_amarre_cable_km, e.cables_intl_amarre_cercano,
+               e.amarres_cable_100km, e.dist_universidades_km, e.n_universidades_30km,
+               e.dist_bomberos_km, e.n_bomberos_30km,
+               i.dist_ix_km, i.n_fac_peeringdb_50km,
+               b.pct_ftth, b.pct_100mbps, b.pct_1gbps, b.pct_4g, b.pct_5g, b.pct_5g_3_5ghz,
+               b.pct_inalambrico_fijo, b.pct_ftth_anio_anterior
+        FROM src_extra e
+        LEFT JOIN src_infra i USING (ine)
+        LEFT JOIN src_banda b USING (ine)""",
+    "dim_entorno": """
+        SELECT n.* EXCLUDE (municipio), i.dist_espacio_protegido_km, i.n_espacios_protegidos_10km
+        FROM src_entorno n LEFT JOIN src_infra i USING (ine)""",
     "fact_municipio": """
         SELECT g.ine, g.cod_provincia, g.cod_ccaa,
                c.tiene_cpd_operativo::BOOLEAN AS tiene_cpd_operativo,
@@ -98,7 +160,8 @@ CARGAS = {
     "nudo_ree": "SELECT row_number() OVER () AS id_nudo, * FROM src_nudos",
 }
 TABLAS_MUNICIPIO = ["dim_geografia", "dim_red_electrica", "dim_competencia", "dim_clima",
-                    "dim_socioeconomica", "dim_riesgos", "dim_conectividad", "dim_entorno", "fact_municipio"]
+                    "dim_agua", "dim_socioeconomica", "dim_demografia", "dim_riesgos",
+                    "dim_conectividad", "dim_entorno", "fact_municipio"]
 
 
 def _sql_texto(s: str) -> str:
