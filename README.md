@@ -103,6 +103,16 @@ streamlit run src/dashboard/app.py   # dashboard (solo lee gold)
 El dashboard tiene drill-down Comunidad autónoma → Provincia → Municipio: clic
 en una barra (o los selectores de la barra lateral) para bajar de nivel.
 
+## 4. Limpieza para el modelo
+
+```bash
+python -m src.models.limpieza        # data/gold/features_modelo.parquet
+python -m src.models.split           # comprueba la partición 60/20/20
+```
+Quita columnas constantes, de texto y redundantes, rellena los vacíos con
+significado, recorta extremos, pasa a logaritmo las variables sesgadas y crea
+variables nuevas. Detalle en [docs/05_limpieza_modelo.md](docs/05_limpieza_modelo.md).
+
 ## Estructura
 
 | Carpeta | Contenido |
@@ -121,6 +131,7 @@ en una barra (o los selectores de la barra lateral) para bajar de nivel.
 - [Data Warehouse](docs/02_data_warehouse.md)
 - [Análisis exploratorio y correlaciones](docs/03_analisis_exploratorio.md)
 - [Calidad de datos y decisiones de limpieza](docs/04_calidad_datos.md)
+- [Limpieza de los datos para el modelo](docs/05_limpieza_modelo.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta
