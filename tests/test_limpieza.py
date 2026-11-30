@@ -31,7 +31,8 @@ def _datos(n: int = 6) -> pd.DataFrame:
         "nudo_cercano_en_concurso": [False] * n,
     }
     for col in REDUNDANTES:
-        base.setdefault(col, range(n))
+        if col != "dias_tmedia_menor_18_anual":   # si está, manda en pct_free_cooling
+            base.setdefault(col, range(n))
     for col in LOGARITMO:
         if col not in base and col != "poblacion_50km":
             base[col] = [100.0, 50.0, 10.0, 0.0, 5.0, 20.0]
@@ -77,3 +78,30 @@ def test_rechaza_valores_negativos_en_logaritmo():
     datos.loc[0, "n_sismos_50km"] = -1
     with pytest.raises(DataValidationError):
         limpiar(datos)
+
+
+def test_columnas_del_enunciado():
+    datos = _datos()
+    datos["dias_tmedia_menor_18_anual"] = [219.0] * 6            # media de 30 años
+    datos["empresas_total"] = [10, 0, 5, 0, 8, 3]
+    datos["pct_empresas_industria"] = [10.0, np.nan, 20.0, np.nan, 0.0, 33.3]
+    datos["pct_empresas_tic"] = [1.0, np.nan, 0.0, np.nan, 2.0, 0.0]
+    datos["k_ncse02"] = [1.0, np.nan, 1.3, np.nan, np.nan, 1.1]
+    datos["ncse02_listado"] = [True, False, True, False, False, True]
+    datos["pct_ftth"] = [90.0, 80.0, np.nan, 50.0, 100.0, 70.0]
+    datos["pct_5g"] = [99.0, 98.0, np.nan, 90.0, 100.0, 95.0]
+    datos["pct_ftth_anio_anterior"] = [85.0, 80.0, np.nan, 40.0, 100.0, 60.0]
+    df, resumen = limpiar(datos)
+    # El free cooling usa la media de 30 años si está.
+    assert df["pct_free_cooling"].iloc[0] == pytest.approx(219 / 365, abs=1e-3)
+    # Sin empresas, el % de empresas es 0 (no un vacío); empresas_total se quita.
+    assert df["pct_empresas_industria"].tolist() == [10.0, 0.0, 20.0, 0.0, 0.0, 33.3]
+    assert "empresas_total" not in df and "falta_pct_empresas_industria" not in df
+    # Municipios no listados en la norma sísmica: k = 1.
+    assert df["k_ncse02"].tolist() == [1.0, 1.0, 1.3, 1.0, 1.0, 1.1]
+    assert "ncse02_listado" not in df
+    # Variación de fibra en puntos y una sola marca para las columnas que faltan juntas.
+    assert df["var_ftth_pp"].iloc[3] == 10.0 and "pct_ftth_anio_anterior" not in df
+    assert "falta_pct_ftth" in df and "falta_pct_5g" not in df and "falta_var_ftth_pp" not in df
+    assert df["falta_pct_ftth"].tolist() == [0, 0, 1, 0, 0, 0]
+
