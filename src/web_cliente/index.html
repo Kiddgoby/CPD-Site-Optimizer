@@ -1,0 +1,130 @@
+<!doctype html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CPD Site Optimizer · Dónde construir tu centro de datos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,300..800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="css/estilos.css">
+</head>
+<body data-fase="proyecto">
+
+  <!-- Fase 1: proyecto. Imágenes de CPD a la izquierda y formulario a la derecha. -->
+  <section class="portada" aria-label="Describe tu proyecto">
+    <div class="escenas" id="escenas">
+      <h1 class="portada__titulo">Dónde construir tu centro de datos en España</h1>
+      <p class="portada__entrada">Analizamos los 8.135 municipios con datos públicos de energía, clima, agua, conectividad y riesgo.</p>
+      <div class="escenas__lienzo" id="escenas-lienzo" aria-hidden="true"></div>
+      <div class="escenas__pie">
+        <p class="escenas__texto" id="escenas-texto" aria-live="polite"></p>
+        <div class="escenas__pasos" id="escenas-pasos" role="tablist" aria-label="Imágenes"></div>
+      </div>
+    </div>
+
+    <form class="proyecto" id="proyecto" novalidate>
+      <div class="proyecto__cabecera">
+        <h2>Describe tu proyecto</h2>
+        <button type="button" class="proyecto__plegar" id="plegar" aria-expanded="true" aria-controls="proyecto-campos" title="Minimizar el formulario">
+          <span class="visualmente-oculto">Minimizar el formulario</span>
+          <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M12.5 4.5 7 10l5.5 5.5" /></svg>
+        </button>
+      </div>
+      <p class="proyecto__resumen" id="resumen" hidden></p>
+
+      <div class="proyecto__campos" id="proyecto-campos">
+        <div class="campo">
+          <label for="mw">Potencia IT</label>
+          <div class="campo__doble">
+            <input type="range" id="mw-rango" min="1" max="300" step="1" value="40" aria-label="Potencia IT en megavatios">
+            <div class="campo__unidad"><input type="number" id="mw" name="mw" min="1" max="1000" value="40" inputmode="numeric"><span>MW</span></div>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="presupuesto">Presupuesto de construcción</label>
+          <div class="campo__unidad campo__unidad--ancho"><input type="number" id="presupuesto" name="presupuesto" min="1" value="350" inputmode="numeric"><span>millones de €</span></div>
+        </div>
+
+        <fieldset class="campo">
+          <legend>Tipo de centro</legend>
+          <div class="segmentos">
+            <label><input type="radio" name="tipo" value="edge"><span>Edge</span></label>
+            <label><input type="radio" name="tipo" value="empresa"><span>Empresa</span></label>
+            <label><input type="radio" name="tipo" value="colocation" checked><span>Colocation</span></label>
+            <label><input type="radio" name="tipo" value="hiperescala"><span>Hiperescala</span></label>
+          </div>
+        </fieldset>
+
+        <fieldset class="campo">
+          <legend>Refrigeración</legend>
+          <div class="segmentos">
+            <label><input type="radio" name="refrigeracion" value="aire" checked><span>Aire exterior</span></label>
+            <label><input type="radio" name="refrigeracion" value="agua"><span>Evaporativa</span></label>
+            <label><input type="radio" name="refrigeracion" value="liquida"><span>Líquida</span></label>
+          </div>
+        </fieldset>
+
+        <div class="campo campo--fila">
+          <div>
+            <label for="pue">PUE objetivo</label>
+            <input type="number" id="pue" name="pue" min="1.05" max="2" step="0.05" value="1.3">
+          </div>
+          <div>
+            <label for="renovable">Electricidad sin emisiones, mínimo</label>
+            <div class="campo__unidad"><input type="number" id="renovable" name="renovable" min="0" max="100" step="5" value="0"><span>%</span></div>
+          </div>
+        </div>
+
+        <div class="campo">
+          <label for="prioridad">Qué pesa más</label>
+          <select id="prioridad" name="prioridad">
+            <option value="equilibrado">Equilibrado</option>
+            <option value="energia">Energía disponible</option>
+            <option value="conectividad">Conectividad y latencia</option>
+            <option value="agua">Agua</option>
+            <option value="suelo">Coste del suelo</option>
+            <option value="riesgo">Bajo riesgo natural</option>
+          </select>
+        </div>
+
+        <div class="campo">
+          <label for="ambito">Dónde buscar</label>
+          <select id="ambito" name="ambito">
+            <option value="">Toda España</option>
+            <option>Andalucía</option><option>Aragón</option><option>Canarias</option>
+            <option>Castilla y León</option><option>Castilla-La Mancha</option><option>Cataluña</option>
+            <option>Comunidad de Madrid</option><option>Comunitat Valenciana</option><option>Galicia</option>
+            <option>País Vasco</option><option>Región de Murcia</option>
+          </select>
+        </div>
+
+        <button type="submit" class="boton" id="buscar">Buscar ubicación</button>
+        <p class="proyecto__nota">Versión de prueba: el resultado es siempre Barcelona y las cifras son de ejemplo.</p>
+      </div>
+    </form>
+  </section>
+
+  <!-- Fase 2: resultado. Mapa grande y columna de razones a la derecha. -->
+  <section class="resultado" aria-label="Ubicación recomendada">
+    <div class="mapa" id="mapa" role="region" aria-label="Mapa de España con la zona recomendada"></div>
+
+    <div class="mapa__capa mapa__capa--arriba">
+      <div class="conmutador" role="radiogroup" aria-label="Zona pintada">
+        <button type="button" role="radio" aria-checked="true" data-zona="ccaa">Comunidad</button>
+        <button type="button" role="radio" aria-checked="false" data-zona="municipio">Municipio</button>
+      </div>
+      <p class="mapa__pista" id="pista">Pasa el ratón por la zona verde para verla a pie de calle</p>
+    </div>
+    <div class="mapa__capa mapa__capa--abajo">
+      <button type="button" class="boton boton--claro" id="vista3d">Ver a pie de calle</button>
+      <p class="mapa__leyenda" id="leyenda"></p>
+    </div>
+
+    <aside class="porque" id="porque" aria-label="Por qué esta ubicación" tabindex="-1"></aside>
+  </section>
+
+  <script type="module" src="js/app.js"></script>
+</body>
+</html>

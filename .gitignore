@@ -19,3 +19,6 @@ venv/
 # Sistema
 .DS_Store
 Thumbs.db
+
+# Vista de cliente: token de Mapbox local
+src/web_cliente/js/config.local.js
