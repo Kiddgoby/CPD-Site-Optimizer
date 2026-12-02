@@ -188,7 +188,7 @@ input[type="range"] { width: 100%; accent-color: var(--apto); }
 .segmentos label { flex: 1 1 auto; margin: 0; font-weight: 500; }
 .segmentos input { position: absolute; opacity: 0; pointer-events: none; }
 .segmentos span {
-  display: block; text-align: center; padding: 9px 10px; cursor: pointer;
+  display: block; text-align: center; padding: 10px 12px; cursor: pointer;
   font-size: var(--t-s); border-right: 1px solid var(--linea); background: var(--plano);
 }
 .segmentos label:last-child span { border-right: 0; }
@@ -215,13 +215,13 @@ input[type="range"] { width: 100%; accent-color: var(--apto); }
 .mapa__capa--arriba { align-self: start; justify-content: flex-start; padding-right: 64px; }
 .mapa__capa--abajo { align-self: end; align-items: end; }
 .conmutador { display: inline-flex; background: #fff; border: 1px solid var(--linea); border-radius: 6px; padding: 3px; }
-.conmutador button { border: 0; background: none; padding: 6px 12px; border-radius: 4px; cursor: pointer; font-size: var(--t-s); }
+.conmutador button { border: 0; background: none; padding: 8px 14px; border-radius: 4px; cursor: pointer; font-size: var(--t-s); }
 .conmutador button[aria-checked="true"] { background: var(--apto); color: #fff; }
 .mapa__pista {
   background: rgba(255, 255, 255, .94); border: 1px solid var(--linea); border-radius: 6px;
-  padding: 7px 12px; font-size: var(--t-s); transition: opacity .4s ease;
+  padding: 8px 14px; font-size: var(--t-s); transition: opacity .4s ease;
 }
-.mapa__leyenda { background: rgba(255, 255, 255, .94); border-radius: 6px; padding: 6px 10px; font-size: var(--t-xs); color: var(--cota); }
+.mapa__leyenda { background: rgba(255, 255, 255, .94); border-radius: 6px; padding: 8px 12px; font-size: var(--t-xs); color: var(--cota); }
 .mapa__leyenda:empty { display: none; }
 body[data-vista="3d"] .mapa__pista { opacity: 0; }
 .mapa__aviso { position: absolute; inset: 0; display: grid; place-items: center; padding: 40px; text-align: center; color: var(--cota); }
