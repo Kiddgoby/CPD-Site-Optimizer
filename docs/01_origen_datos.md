@@ -97,6 +97,7 @@ No tienen API estable, así que se descargan a mano y se dejan en `data/bronze/m
 
 - La demanda y el mix de REE están a nivel de CCAA, pero la **capacidad de acceso** ya es por nudo. Unos 170 de los ~940 nudos no se han podido geolocalizar por nombre (sobre todo de 66-132 kV en las islas); solo cuentan a nivel de CCAA. La capacidad de las redes de **distribución** (i-DE, e-distribución, UFD…) no está incluida.
 - La capacidad de acceso cambia cada mes: el dato es una foto del momento de la descarga.
+- La ejecución local del 01/12/2026 usa `GRT_demanda_2026_11_03.xlsx` como referencia histórica. Red Eléctrica retiró la vigencia de las capacidades calculadas con el horizonte 2026 y está recalculándolas con el plan horizonte 2030. Los MW de esta ejecución describen la foto de noviembre. [Anuncio de Red Eléctrica](https://www.ree.es/es/clientes/consumidor/acceso-conexion/conoce-la-capacidad-de-acceso)
 - El SNCZI solo cartografía los tramos con riesgo significativo: 0 % = "sin zona inundable cartografiada", no "riesgo nulo".
 - El valor tasado solo existe para municipios > 25.000 hab.; en el resto se usa la media provincial, que sobreestima el coste en municipios rurales.
 - El directorio del Observatorio no da la potencia IT de todos los CPD (≈ 40 % la tienen).
