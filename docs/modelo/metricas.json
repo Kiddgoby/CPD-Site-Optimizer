@@ -1,0 +1,519 @@
+{
+  "fecha": "2026-11-30 19:45",
+  "datos": {
+    "municipios": 8135,
+    "positivos": 84,
+    "variables": 104,
+    "bloques": {
+      "train": {
+        "municipios": 4985,
+        "positivos": 51
+      },
+      "val": {
+        "municipios": 1599,
+        "positivos": 16
+      },
+      "test": {
+        "municipios": 1551,
+        "positivos": 17
+      }
+    }
+  },
+  "seleccion": {
+    "candidatos": [
+      {
+        "familia": "logistica",
+        "parametros": "{\"C\": 0.01}",
+        "pr_auc": 0.3871,
+        "roc_auc": 0.9609,
+        "positivos": 16,
+        "municipios": 1599,
+        "pr_auc_azar": 0.01,
+        "precision@10": 0.4,
+        "recall@10": 0.25,
+        "precision@25": 0.24,
+        "recall@25": 0.375,
+        "precision@50": 0.22,
+        "recall@50": 0.6875,
+        "precision@100": 0.13,
+        "recall@100": 0.8125
+      },
+      {
+        "familia": "logistica",
+        "parametros": "{\"C\": 0.1}",
+        "pr_auc": 0.3395,
+        "roc_auc": 0.9429,
+        "positivos": 16,
+        "municipios": 1599,
+        "pr_auc_azar": 0.01,
+        "precision@10": 0.4,
+        "recall@10": 0.25,
+        "precision@25": 0.28,
+        "recall@25": 0.4375,
+        "precision@50": 0.18,
+        "recall@50": 0.5625,
+        "precision@100": 0.1,
+        "recall@100": 0.625
+      },
+      {
+        "familia": "logistica",
+        "parametros": "{\"C\": 1.0}",
+        "pr_auc": 0.2516,
+        "roc_auc": 0.9147,
+        "positivos": 16,
+        "municipios": 1599,
+        "pr_auc_azar": 0.01,
+        "precision@10": 0.3,
+        "recall@10": 0.1875,
+        "precision@25": 0.28,
+        "recall@25": 0.4375,
+        "precision@50": 0.14,
+        "recall@50": 0.4375,
+        "precision@100": 0.09,
+        "recall@100": 0.5625
+      },
+      {
+        "familia": "random_forest",
+        "parametros": "{\"min_samples_leaf\": 3, \"max_depth\": null}",
+        "pr_auc": 0.3745,
+        "roc_auc": 0.9604,
+        "positivos": 16,
+        "municipios": 1599,
+        "pr_auc_azar": 0.01,
+        "precision@10": 0.4,
+        "recall@10": 0.25,
+        "precision@25": 0.28,
+        "recall@25": 0.4375,
+        "precision@50": 0.16,
+        "recall@50": 0.5,
+        "precision@100": 0.13,
+        "recall@100": 0.8125
+      },
+      {
+        "familia": "random_forest",
+        "parametros": "{\"min_samples_leaf\": 3, \"max_depth\": 12}",
+        "pr_auc": 0.3649,
+        "roc_auc": 0.9651,
+        "positivos": 16,
+        "municipios": 1599,
+        "pr_auc_azar": 0.01,
+        "precision@10": 0.4,
+        "recall@10": 0.25,
+        "precision@25": 0.2,
+        "recall@25": 0.3125,
+        "precision@50": 0.18,
+        "recall@50": 0.5625,
+        "precision@100": 0.13,
+        "recall@100": 0.8125
+      },
+      {
+        "familia": "random_forest",
+        "parametros": "{\"min_samples_leaf\": 10, \"max_depth\": null}",
+        "pr_auc": 0.3746,
+        "roc_auc": 0.9699,
+        "positivos": 16,
+        "municipios": 1599,
+        "pr_auc_azar": 0.01,
+        "precision@10": 0.4,
+        "recall@10": 0.25,
+        "precision@25": 0.24,
+        "recall@25": 0.375,
+        "precision@50": 0.2,
+        "recall@50": 0.625,
+        "precision@100": 0.12,
+        "recall@100": 0.75
+      },
+      {
+        "familia": "random_forest",
+        "parametros": "{\"min_samples_leaf\": 10, \"max_depth\": 12}",
+        "pr_auc": 0.3715,
+        "roc_auc": 0.9699,
+        "positivos": 16,
+        "municipios": 1599,
+        "pr_auc_azar": 0.01,
+        "precision@10": 0.4,
+        "recall@10": 0.25,
+        "precision@25": 0.24,
+        "recall@25": 0.375,
+        "precision@50": 0.2,
+        "recall@50": 0.625,
+        "precision@100": 0.12,
+        "recall@100": 0.75
+      },
+      {
+        "familia": "gradient_boosting",
+        "parametros": "{\"learning_rate\": 0.03, \"min_samples_leaf\": 20}",
+        "pr_auc": 0.3986,
+        "roc_auc": 0.9641,
+        "positivos": 16,
+        "municipios": 1599,
+        "pr_auc_azar": 0.01,
+        "precision@10": 0.4,
+        "recall@10": 0.25,
+        "precision@25": 0.28,
+        "recall@25": 0.4375,
+        "precision@50": 0.24,
+        "recall@50": 0.75,
+        "precision@100": 0.13,
+        "recall@100": 0.8125
+      },
+      {
+        "familia": "gradient_boosting",
+        "parametros": "{\"learning_rate\": 0.03, \"min_samples_leaf\": 50}",
+        "pr_auc": 0.4364,
+        "roc_auc": 0.9559,
+        "positivos": 16,
+        "municipios": 1599,
+        "pr_auc_azar": 0.01,
+        "precision@10": 0.5,
+        "recall@10": 0.3125,
+        "precision@25": 0.28,
+        "recall@25": 0.4375,
+        "precision@50": 0.22,
+        "recall@50": 0.6875,
+        "precision@100": 0.12,
+        "recall@100": 0.75
+      },
+      {
+        "familia": "gradient_boosting",
+        "parametros": "{\"learning_rate\": 0.1, \"min_samples_leaf\": 20}",
+        "pr_auc": 0.3843,
+        "roc_auc": 0.9692,
+        "positivos": 16,
+        "municipios": 1599,
+        "pr_auc_azar": 0.01,
+        "precision@10": 0.4,
+        "recall@10": 0.25,
+        "precision@25": 0.28,
+        "recall@25": 0.4375,
+        "precision@50": 0.22,
+        "recall@50": 0.6875,
+        "precision@100": 0.13,
+        "recall@100": 0.8125
+      },
+      {
+        "familia": "gradient_boosting",
+        "parametros": "{\"learning_rate\": 0.1, \"min_samples_leaf\": 50}",
+        "pr_auc": 0.4376,
+        "roc_auc": 0.9508,
+        "positivos": 16,
+        "municipios": 1599,
+        "pr_auc_azar": 0.01,
+        "precision@10": 0.6,
+        "recall@10": 0.375,
+        "precision@25": 0.28,
+        "recall@25": 0.4375,
+        "precision@50": 0.22,
+        "recall@50": 0.6875,
+        "precision@100": 0.13,
+        "recall@100": 0.8125
+      }
+    ],
+    "elegido": {
+      "familia": "gradient_boosting",
+      "parametros": "{\"learning_rate\": 0.1, \"min_samples_leaf\": 50}",
+      "pr_auc": 0.43759607241175213
+    },
+    "azar": 0.010006253908692933,
+    "referencia_poblacion": 0.48122762999968666
+  },
+  "validacion_cruzada": {
+    "media": 0.4310858840398941,
+    "desv": 0.10933662737099059,
+    "pliegues": [
+      0.3481,
+      0.4245,
+      0.3141,
+      0.4399,
+      0.6288
+    ],
+    "poblacion_media": 0.45542504708387394,
+    "poblacion_desv": 0.04359424171633963,
+    "pliegues_gana_modelo": 1
+  },
+  "ablacion": {
+    "sin_cartera": 0.43759607241175213,
+    "con_cartera": 0.4160967652925293
+  },
+  "prueba": {
+    "modelo": {
+      "pr_auc": 0.5271330490200472,
+      "roc_auc": 0.9886877828054299,
+      "positivos": 17,
+      "municipios": 1551,
+      "pr_auc_azar": 0.01096067053513862,
+      "precision@10": 0.5,
+      "recall@10": 0.2941,
+      "precision@25": 0.48,
+      "recall@25": 0.7059,
+      "precision@50": 0.3,
+      "recall@50": 0.8824,
+      "precision@100": 0.16,
+      "recall@100": 0.9412
+    },
+    "referencia_poblacion": {
+      "pr_auc": 0.45032268913873597,
+      "roc_auc": 0.9823222639772989,
+      "positivos": 17,
+      "municipios": 1551,
+      "pr_auc_azar": 0.01096067053513862,
+      "precision@10": 0.4,
+      "recall@10": 0.2353,
+      "precision@25": 0.44,
+      "recall@25": 0.6471,
+      "precision@50": 0.28,
+      "recall@50": 0.8235,
+      "precision@100": 0.16,
+      "recall@100": 0.9412
+    }
+  },
+  "validacion_temporal": {
+    "candidatos": 8051,
+    "con_cpd_futuro": 31,
+    "modelo": {
+      "pr_auc": 0.02302353886429342,
+      "roc_auc": 0.6691979728099107,
+      "positivos": 31,
+      "municipios": 8051,
+      "pr_auc_azar": 0.003850453359831077,
+      "precision@10": 0.0,
+      "recall@10": 0.0,
+      "precision@25": 0.0,
+      "recall@25": 0.0,
+      "precision@50": 0.08,
+      "recall@50": 0.129,
+      "precision@100": 0.05,
+      "recall@100": 0.1613
+    },
+    "referencia_poblacion": {
+      "pr_auc": 0.0453207489127173,
+      "roc_auc": 0.811585954468667,
+      "positivos": 31,
+      "municipios": 8051,
+      "pr_auc_azar": 0.003850453359831077,
+      "precision@10": 0.1,
+      "recall@10": 0.0323,
+      "precision@25": 0.16,
+      "recall@25": 0.129,
+      "precision@50": 0.12,
+      "recall@50": 0.1935,
+      "precision@100": 0.07,
+      "recall@100": 0.2258
+    },
+    "puesto_mediano": 2555.0,
+    "en_top_100": 5
+  },
+  "ranking_fuera_de_muestra": {
+    "pr_auc": 0.38284199330810537,
+    "roc_auc": 0.9304678212112071,
+    "positivos": 84,
+    "municipios": 8135,
+    "pr_auc_azar": 0.010325752919483712,
+    "precision@10": 0.9,
+    "recall@10": 0.1071,
+    "precision@25": 0.64,
+    "recall@25": 0.1905,
+    "precision@50": 0.52,
+    "recall@50": 0.3095,
+    "precision@100": 0.36,
+    "recall@100": 0.4286
+  },
+  "importancia_top": [
+    {
+      "variable": "log_poblacion",
+      "caida_pr_auc": 0.21274,
+      "desv": 0.03489,
+      "tema": "Población y talento"
+    },
+    {
+      "variable": "pct_5g_3_5ghz",
+      "caida_pr_auc": 0.14319,
+      "desv": 0.06457,
+      "tema": "Conectividad"
+    },
+    {
+      "variable": "log_pct_empresas_tic",
+      "caida_pr_auc": 0.08571,
+      "desv": 0.03092,
+      "tema": "Economía"
+    },
+    {
+      "variable": "empresas_por_1000_hab",
+      "caida_pr_auc": 0.04824,
+      "desv": 0.03812,
+      "tema": "Economía"
+    },
+    {
+      "variable": "log_n_industrial_10km",
+      "caida_pr_auc": 0.0418,
+      "desv": 0.0272,
+      "tema": "Territorio y accesos"
+    },
+    {
+      "variable": "dist_aeropuerto_km",
+      "caida_pr_auc": 0.03704,
+      "desv": 0.02218,
+      "tema": "Territorio y accesos"
+    },
+    {
+      "variable": "renta_neta_hogar",
+      "caida_pr_auc": 0.01681,
+      "desv": 0.01136,
+      "tema": "Economía"
+    },
+    {
+      "variable": "pct_secundaria_2a_etapa",
+      "caida_pr_auc": 0.0156,
+      "desv": 0.01317,
+      "tema": "Población y talento"
+    },
+    {
+      "variable": "log_valor_tasado_eur_m2",
+      "caida_pr_auc": 0.01169,
+      "desv": 0.00956,
+      "tema": "Economía"
+    },
+    {
+      "variable": "log_n_universidades_30km",
+      "caida_pr_auc": 0.01007,
+      "desv": 0.00579,
+      "tema": "Población y talento"
+    },
+    {
+      "variable": "pct_secundaria_1a_etapa",
+      "caida_pr_auc": 0.00824,
+      "desv": 0.01503,
+      "tema": "Población y talento"
+    },
+    {
+      "variable": "log_n_espacios_protegidos_10km",
+      "caida_pr_auc": 0.00773,
+      "desv": 0.00551,
+      "tema": "Territorio y accesos"
+    },
+    {
+      "variable": "pct_primaria_o_inferior",
+      "caida_pr_auc": 0.00742,
+      "desv": 0.00745,
+      "tema": "Agua y sequía"
+    },
+    {
+      "variable": "pct_estudios_superiores",
+      "caida_pr_auc": 0.00736,
+      "desv": 0.00739,
+      "tema": "Agua y sequía"
+    },
+    {
+      "variable": "valor_tasado_provincial",
+      "caida_pr_auc": 0.00728,
+      "desv": 0.00356,
+      "tema": "Economía"
+    },
+    {
+      "variable": "pct_inalambrico_fijo",
+      "caida_pr_auc": 0.00635,
+      "desv": 0.00473,
+      "tema": "Conectividad"
+    },
+    {
+      "variable": "tasa_paro_aprox_pct",
+      "caida_pr_auc": 0.00629,
+      "desv": 0.00236,
+      "tema": "Economía"
+    },
+    {
+      "variable": "dist_espacio_protegido_km",
+      "caida_pr_auc": 0.00582,
+      "desv": 0.00743,
+      "tema": "Territorio y accesos"
+    },
+    {
+      "variable": "var_empresas_5a_pct",
+      "caida_pr_auc": 0.00571,
+      "desv": 0.01186,
+      "tema": "Economía"
+    },
+    {
+      "variable": "drr_score",
+      "caida_pr_auc": 0.00381,
+      "desv": 0.00077,
+      "tema": "Agua y sequía"
+    },
+    {
+      "variable": "log_poblacion_50km",
+      "caida_pr_auc": 0.00374,
+      "desv": 0.00562,
+      "tema": "Población y talento"
+    },
+    {
+      "variable": "tmin_record_c",
+      "caida_pr_auc": 0.00301,
+      "desv": 0.00145,
+      "tema": "Clima"
+    },
+    {
+      "variable": "dias_tmax_mayor_30",
+      "caida_pr_auc": 0.00278,
+      "desv": 0.00331,
+      "tema": "Clima"
+    },
+    {
+      "variable": "log_n_bomberos_30km",
+      "caida_pr_auc": 0.00273,
+      "desv": 0.00159,
+      "tema": "Riesgos"
+    },
+    {
+      "variable": "viento_medio_30a_ms",
+      "caida_pr_auc": 0.00271,
+      "desv": 0.0034,
+      "tema": "Clima"
+    }
+  ],
+  "importancia_temas": [
+    {
+      "tema": "Población y talento",
+      "caida_pr_auc": 0.2529,
+      "variables": 13
+    },
+    {
+      "tema": "Economía",
+      "caida_pr_auc": 0.1836,
+      "variables": 14
+    },
+    {
+      "tema": "Conectividad",
+      "caida_pr_auc": 0.1499,
+      "variables": 13
+    },
+    {
+      "tema": "Territorio y accesos",
+      "caida_pr_auc": 0.0948,
+      "variables": 10
+    },
+    {
+      "tema": "Agua y sequía",
+      "caida_pr_auc": 0.0186,
+      "variables": 13
+    },
+    {
+      "tema": "Clima",
+      "caida_pr_auc": 0.0131,
+      "variables": 14
+    },
+    {
+      "tema": "Riesgos",
+      "caida_pr_auc": 0.008,
+      "variables": 12
+    },
+    {
+      "tema": "Energía",
+      "caida_pr_auc": 0.0067,
+      "variables": 15
+    }
+  ],
+  "saturacion": {
+    "peso": 0.5,
+    "formula": "mw_cpd_50km / (mw_cpd_50km + mw_libres_max_50km)"
+  }
+}

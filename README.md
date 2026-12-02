@@ -152,6 +152,20 @@ Quita columnas constantes, de texto y redundantes, rellena los vacíos con
 significado, recorta extremos, pasa a logaritmo las variables sesgadas y crea
 variables nuevas. Detalle en [docs/05_limpieza_modelo.md](docs/05_limpieza_modelo.md).
 
+## 5. Modelo de viabilidad (fase 4)
+
+```bash
+python -m src.models.clasificador    # ~8 min: entrena, evalúa y genera el ranking
+```
+Compara regresión logística, Random Forest y gradient boosting con la
+partición 60/20/20 por provincia (elige en validación con PR-AUC, mide en prueba
+una sola vez), calcula la importancia de las variables y puntúa los 8.135
+municipios con predicciones fuera de muestra. Aplica una regla de saturación
+(capacidad eléctrica a 50 km ya ocupada por CPD) y da un `indice_viabilidad`
+de 0 a 100. Salidas: `data/gold/ranking_municipios.parquet`,
+`data/gold/modelo_viabilidad.joblib` e informe en
+[docs/07_modelo_viabilidad.md](docs/07_modelo_viabilidad.md).
+
 ## Estructura
 
 | Carpeta | Contenido |
@@ -172,12 +186,14 @@ variables nuevas. Detalle en [docs/05_limpieza_modelo.md](docs/05_limpieza_model
 - [Calidad de datos y decisiones de limpieza](docs/04_calidad_datos.md)
 - [Limpieza de los datos para el modelo](docs/05_limpieza_modelo.md)
 - [Dataset de CPD de España: diccionario de variables](docs/06_dataset_cpd.md)
+- [Modelo de viabilidad: resultados, importancia y ranking](docs/07_modelo_viabilidad.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta
 - [x] Fase 2: ETL, Data Lake y Data Warehouse (esquema estrella)
 - [x] Fase 3: EDA y correlaciones (`notebooks/01_eda_fase3.py`)
-- [ ] Fase 4: integrar el clasificador y ranking de `arnau-fase4-modelo` tras reproducir su evaluación, y definir el índice global con criterios energéticos, hídricos, ambientales y territoriales.
+- [x] Fase 4 (parte 1): clasificador de viabilidad, validación temporal y ranking de municipios (`src/models/clasificador.py`, ver `docs/07_modelo_viabilidad.md`)
+- [ ] Fase 4 (parte 2): definir el índice global con criterios energéticos, hídricos, ambientales y territoriales.
 - [ ] Fase 5: proyectar la demanda eléctrica a 10 años y validar la proyección con la serie histórica de REE.
 - [ ] Fase 6: integrar en el dashboard el ranking, las proyecciones y el simulador de escenarios. Comparar el impacto energético e hídrico, el coste operativo, el retorno estimado y los riesgos.
 - [ ] Fase 7: reunir en la especificación los informes de fuentes, cuadro de mandos, análisis, visualización y almacenamiento. Completar los manuales de instalación, despliegue y usuario, y grabar el prototipo con varios casos de prueba.
