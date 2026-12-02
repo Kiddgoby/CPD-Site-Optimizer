@@ -60,6 +60,6 @@ Además de las columnas de CPD operativos que ya excluía la partición, `src/mo
 
 Con los datos del enunciado entra también `n_fac_peeringdb_50km`: las instalaciones de PeeringDB son CPD de colocation, así que también delatan la etiqueta.
 
-Con todo esto quedan **104 variables predictoras**, todas numéricas. La partición no cambia: 4.977 / 1.562 / 1.596 municipios (51 / 15 / 18 con CPD) y ninguna provincia compartida entre entrenamiento y prueba.
+Con todo esto quedan **104 variables predictoras**, todas numéricas. En la ejecución del 01/12/2026, la partición de entrenamiento, validación y prueba da 4.985 / 1.599 / 1.551 municipios (51 / 16 / 17 con CPD) y ninguna provincia compartida entre entrenamiento y prueba.
 
 Tests: `tests/test_limpieza.py`.

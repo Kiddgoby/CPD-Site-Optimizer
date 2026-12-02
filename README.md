@@ -1,6 +1,6 @@
 # CPD-Site-Optimizer
 
-Plataforma Big Data que predice la **viabilidad de instalar un Centro de Procesamiento de Datos (CPD)** en cualquier municipio español, a partir de variables energéticas, climáticas, hídricas, demográficas, económicas y de infraestructuras.
+Proyecto de plataforma Big Data para evaluar la **viabilidad de instalar un Centro de Procesamiento de Datos (CPD)** en un municipio español, a partir de variables energéticas, climáticas, hídricas, demográficas, económicas y de infraestructuras. La rama `main` integra la preparación de datos y el dashboard exploratorio.
 
 Proyecto 3, Máster FP en Inteligencia Artificial y Big Data (Stucom). Entrega: 15/12/2026.
 
@@ -15,26 +15,31 @@ Fuentes públicas ──► INGESTA ──► Data Lake ────────
 
 ## Puesta en marcha
 
-```bash
+```powershell
 git clone https://github.com/Kiddgoby/CPD-Site-Optimizer.git
 cd CPD-Site-Optimizer
-git checkout marc
 python -m venv .venv
-.venv\Scripts\activate        # Windows  (Linux/Mac: source .venv/bin/activate)
-pip install -r requirements.txt
+.\.venv\Scripts\Activate.ps1
+python -m pip install -r requirements.txt
 ```
 
-**Clave de AEMET** (gratuita, llega por email): https://opendata.aemet.es/centrodedescargas/altaUsuario
-Crea un fichero `.env` en la raíz con:
+En Linux o macOS, activa el entorno con `source .venv/bin/activate`. En VS Code,
+selecciona el intérprete de `.venv` y abre una terminal en la raíz del proyecto.
+
+Si quieres descargar datos de AEMET, [solicita una clave gratuita](https://opendata.aemet.es/centrodedescargas/altaUsuario)
+y guárdala en un fichero `.env` en la raíz. Sin clave, la ingesta omite AEMET y
+la ETL del clima anual utiliza Open-Meteo.
 ```
 AEMET_API_KEY=tu_clave
 ```
 
 ## Migración de datos existentes
 
-Los ficheros locales se conservan. Antes de ejecutar la nueva ingesta/ETL, migra
-las carpetas antiguas una sola vez (el comando falla sin mover nada si ya existe
-alguna carpeta destino):
+Si tienes datos en `data/raw`, `data/processed` o `data/warehouse`, comprueba si
+se pueden migrar antes de ejecutar la ingesta o la ETL. Ejecuta primero el
+modo de comprobación. Si una carpeta de destino ya existe, el comando indica
+el conflicto antes de mover ficheros. Una instalación nueva puede pasar
+directamente a la ingesta.
 
 ```bash
 python -m src.data_migration --dry-run
@@ -77,13 +82,16 @@ solo finaliza el fichero y watermark si todas las páginas llegan correctamente.
 
 ## 2. ETL (capa Silver)
 
+Ejecuta estos módulos desde la raíz después de completar la ingesta. Genera
+primero la geografía y, antes de demografía y empresas, la serie de población.
+
 ```bash
+python -m src.etl.geografia          # municipio -> provincia -> CCAA
 python -m src.etl.ree_nudos          # capacidad de red por municipio
 python -m src.etl.cpd_espana         # BBDD de CPD + competencia por municipio
 python -m src.etl.variables_extra    # cables, inundaciones, suelo, aridez...
 python -m src.etl.socioeconomico     # población, renta y paro
 python -m src.etl.sismicidad         # terremotos cercanos
-python -m src.etl.geografia          # municipio -> provincia -> CCAA
 python -m src.etl.entorno            # altitud, pendiente, agua, suelo industrial y accesos
 python -m src.etl.poblacion_serie    # población 2015-2025 por municipio
 python -m src.etl.clima              # temperatura, calor extremo, humedad, viento (2025)
@@ -123,8 +131,16 @@ variables en [docs/06_dataset_cpd.md](docs/06_dataset_cpd.md).
 python -m src.warehouse.export_gold  # tablas data/gold/dash_*.parquet para el dashboard
 streamlit run src/dashboard/app.py   # dashboard (solo lee gold)
 ```
-El dashboard tiene drill-down Comunidad autónoma → Provincia → Municipio: clic
-en una barra (o los selectores de la barra lateral) para bajar de nivel.
+Los datos de Silver y Gold se generan en cada instalación. Para abrir el
+dashboard con datos, completa las ETL, construye el warehouse y exporta los
+Parquet `dash_*.parquet` antes de iniciar Streamlit. Usa los selectores de la
+barra lateral o pulsa una barra para navegar de comunidad autónoma a provincia
+y municipio. Las pestañas cubren CPD, electricidad, clima y riesgos, población
+y economía, infraestructuras y tabla de datos.
+
+Ejecuta `python -m pytest -q` desde la raíz después de generar los datos. Las
+pruebas de navegación y de columnas del dashboard necesitan
+`data/gold/dash_municipios.parquet`.
 
 ## 4. Limpieza para el modelo
 
@@ -158,8 +174,8 @@ de 0 a 100. Salidas: `data/gold/ranking_municipios.parquet`,
 | `src/ingest/` | Un script por fuente de datos |
 | `src/etl/` | Limpieza y transformación (Bronze -> Silver Parquet) |
 | `src/warehouse/` | Esquema y carga del Data Warehouse (Silver -> Gold) |
-| `src/models/` | Modelos de ML y series temporales |
-| `src/dashboard/` | Simulador y cuadro de mando (Streamlit) |
+| `src/models/` | Preparación de variables y partición para el entrenamiento en `main` |
+| `src/dashboard/` | Cuadro de mando exploratorio (Streamlit) |
 | `docs/` | Documentación del proyecto (informes del entregable) |
 | `notebooks/` | Análisis exploratorio |
 
@@ -176,10 +192,11 @@ de 0 a 100. Salidas: `data/gold/ranking_municipios.parquet`,
 - [x] Fase 1: fuentes de datos e ingesta
 - [x] Fase 2: ETL, Data Lake y Data Warehouse (esquema estrella)
 - [x] Fase 3: EDA y correlaciones (`notebooks/01_eda_fase3.py`)
-- [x] Fase 4: clasificador de viabilidad y ranking (`src/models/clasificador.py`); falta el índice experto por temas
-- [ ] Fase 5: forecasting de la demanda eléctrica a 10 años
-- [ ] Fase 6: simulador y dashboard
-- [ ] Fase 7: manuales, vídeo y documento de especificación
+- [x] Fase 4 (parte 1): clasificador de viabilidad, validación temporal y ranking de municipios (`src/models/clasificador.py`, ver `docs/07_modelo_viabilidad.md`)
+- [ ] Fase 4 (parte 2): definir el índice global con criterios energéticos, hídricos, ambientales y territoriales.
+- [ ] Fase 5: proyectar la demanda eléctrica a 10 años y validar la proyección con la serie histórica de REE.
+- [ ] Fase 6: integrar en el dashboard el ranking, las proyecciones y el simulador de escenarios. Comparar el impacto energético e hídrico, el coste operativo, el retorno estimado y los riesgos.
+- [ ] Fase 7: reunir en la especificación los informes de fuentes, cuadro de mandos, análisis, visualización y almacenamiento. Completar los manuales de instalación, despliegue y usuario, y grabar el prototipo con varios casos de prueba.
 
 ## Autores
 
