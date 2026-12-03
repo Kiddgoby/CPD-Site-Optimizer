@@ -166,6 +166,19 @@ de 0 a 100. Salidas: `data/gold/ranking_municipios.parquet`,
 `data/gold/modelo_viabilidad.joblib` e informe en
 [docs/07_modelo_viabilidad.md](docs/07_modelo_viabilidad.md).
 
+## 6. Forecasting (fase 5)
+
+```bash
+python -m src.etl.series_temporales   # clima mensual (NASA POWER) y precio diario (REE) en silver
+python -m src.models.forecasting       # temperatura, precio y demanda: 60/20/20 temporal y métricas
+```
+Para cada serie compara referencias sin modelo con modelos de series temporales
+(regresión, Holt-Winters, SARIMA) y solo usa un modelo si mejora el RMSE de la
+referencia en validación al menos un 5 %. Mide MAE, MSE, RMSE, MAPE y R² en
+validación y una sola vez en prueba. Proyecta a 10 años la temperatura (con el
+free cooling por municipio) y la demanda (con un escenario de los CPD en cartera),
+y da escenarios de precio. Informe en [docs/08_forecasting.md](docs/08_forecasting.md).
+
 ## Estructura
 
 | Carpeta | Contenido |
@@ -187,6 +200,7 @@ de 0 a 100. Salidas: `data/gold/ranking_municipios.parquet`,
 - [Limpieza de los datos para el modelo](docs/05_limpieza_modelo.md)
 - [Dataset de CPD de España: diccionario de variables](docs/06_dataset_cpd.md)
 - [Modelo de viabilidad: resultados, importancia y ranking](docs/07_modelo_viabilidad.md)
+- [Forecasting: temperatura, precio de la electricidad y demanda](docs/08_forecasting.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta

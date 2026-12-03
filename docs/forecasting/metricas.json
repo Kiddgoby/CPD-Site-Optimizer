@@ -1,0 +1,394 @@
+{
+  "fecha": "2026-12-03 16:54",
+  "regla": {
+    "mejora_minima_rmse": 0.05,
+    "reparto": [
+      0.6,
+      0.2,
+      0.2
+    ]
+  },
+  "temperatura": {
+    "bloques": {
+      "entrenamiento": {
+        "desde": "1996-01-01",
+        "hasta": "2013-12-01",
+        "n": 216
+      },
+      "validacion": {
+        "desde": "2014-01-01",
+        "hasta": "2019-12-01",
+        "n": 72
+      },
+      "prueba": {
+        "desde": "2020-01-01",
+        "hasta": "2025-12-01",
+        "n": 72
+      }
+    },
+    "candidatos": [
+      {
+        "metodo": "ingenuo_estacional",
+        "sin_modelo": true,
+        "descripcion": "Repite los 12 últimos meses",
+        "val": {
+          "mae": 1.19957037037037,
+          "mse": 2.292433695628394,
+          "rmse": 1.5140784971818317,
+          "mape": 8.650768371221144,
+          "r2": 0.9261886907681467
+        }
+      },
+      {
+        "metodo": "media_mensual",
+        "sin_modelo": true,
+        "descripcion": "Media histórica de cada mes",
+        "val": {
+          "mae": 0.8687526748971195,
+          "mse": 1.1804194422098424,
+          "rmse": 1.0864710958924966,
+          "mape": 6.483918857551275,
+          "r2": 0.9619930972754441
+        }
+      },
+      {
+        "metodo": "media_mensual_3a",
+        "sin_modelo": true,
+        "descripcion": "Media de cada mes en los 3 últimos años",
+        "val": {
+          "mae": 0.8377282716049379,
+          "mse": 1.1052263625411518,
+          "rmse": 1.0512974662488024,
+          "mape": 6.364105623022093,
+          "r2": 0.9644141486088393
+        }
+      },
+      {
+        "metodo": "regresion_tendencia",
+        "sin_modelo": false,
+        "descripcion": "Regresión lineal: tendencia + mes",
+        "val": {
+          "mae": 0.8549574968865243,
+          "mse": 1.1333476788056025,
+          "rmse": 1.064588032435835,
+          "mape": 6.410424806900148,
+          "r2": 0.9635087042442932
+        }
+      },
+      {
+        "metodo": "holt_winters",
+        "sin_modelo": false,
+        "descripcion": "Holt-Winters aditivo con tendencia amortiguada",
+        "val": {
+          "mae": 0.8646896261748116,
+          "mse": 1.1661686590017284,
+          "rmse": 1.079892892374854,
+          "mape": 6.4646542554445965,
+          "r2": 0.9624519410658561
+        }
+      },
+      {
+        "metodo": "sarima",
+        "sin_modelo": false,
+        "descripcion": "SARIMA (0,1,1)(0,1,1)12",
+        "val": {
+          "mae": 0.8467054105711587,
+          "mse": 1.111283813512102,
+          "rmse": 1.0541744701481353,
+          "mape": 6.3704138576543015,
+          "r2": 0.9642191120467672
+        }
+      }
+    ],
+    "eleccion": {
+      "elegido": "media_mensual_3a",
+      "referencia": "media_mensual_3a",
+      "mejor_modelo": "sarima",
+      "mejora_pct": -0.27,
+      "es_modelo": false
+    },
+    "prueba": {
+      "media_mensual_3a": {
+        "mae": 0.9706364814814816,
+        "mse": 1.4487028928271606,
+        "rmse": 1.2036207429365617,
+        "mape": 6.746818939414423,
+        "r2": 0.9531506166794095
+      }
+    },
+    "proyeccion": {
+      "media_2016_2025": 15.7472255,
+      "media_2026_2035": 16.22708407407407,
+      "calentamiento": 0.4798585740740702
+    }
+  },
+  "precio": {
+    "bloques": {
+      "entrenamiento": {
+        "desde": "2024-01-01",
+        "hasta": "2025-09-18",
+        "n": 627
+      },
+      "validacion": {
+        "desde": "2025-09-19",
+        "hasta": "2026-04-15",
+        "n": 209
+      },
+      "prueba": {
+        "desde": "2026-04-16",
+        "hasta": "2026-11-10",
+        "n": 209
+      }
+    },
+    "candidatos": [
+      {
+        "metodo": "ultimo_valor",
+        "sin_modelo": true,
+        "descripcion": "El precio del último día",
+        "val": {
+          "mae": 43.95978468899522,
+          "mse": 2807.622845813397,
+          "rmse": 52.98700638659819,
+          "mape": 566.5665320116627,
+          "r2": -1.4833549755671274
+        }
+      },
+      {
+        "metodo": "media_30_dias",
+        "sin_modelo": true,
+        "descripcion": "Media de los últimos 30 días",
+        "val": {
+          "mae": 29.580890909090915,
+          "mse": 1153.8220013915789,
+          "rmse": 33.9679555079722,
+          "mape": 342.678362464557,
+          "r2": -0.020560725364975996
+        }
+      },
+      {
+        "metodo": "ingenuo_semanal",
+        "sin_modelo": true,
+        "descripcion": "Repite la última semana",
+        "val": {
+          "mae": 31.766655502392343,
+          "mse": 1461.3837849617223,
+          "rmse": 38.228049714335704,
+          "mape": 338.8814908557765,
+          "r2": -0.2926004997464027
+        }
+      },
+      {
+        "metodo": "media_historica",
+        "sin_modelo": true,
+        "descripcion": "Media de todo el histórico",
+        "val": {
+          "mae": 29.792029837534248,
+          "mse": 1181.182755488682,
+          "rmse": 34.368339434553455,
+          "mape": 355.92779651854,
+          "r2": -0.044761434845463466
+        }
+      },
+      {
+        "metodo": "regresion_calendario",
+        "sin_modelo": false,
+        "descripcion": "Regresión lineal: tendencia + mes + día de la semana",
+        "val": {
+          "mae": 39.722216774678174,
+          "mse": 2311.073864538845,
+          "rmse": 48.073629616857986,
+          "mape": 336.6482503690883,
+          "r2": -1.0441551788067822
+        }
+      },
+      {
+        "metodo": "holt_winters_semanal",
+        "sin_modelo": false,
+        "descripcion": "Holt-Winters semanal con tendencia amortiguada",
+        "val": {
+          "mae": 38.58522559588702,
+          "mse": 2297.836944857868,
+          "rmse": 47.935758519688285,
+          "mape": 468.58911275898885,
+          "r2": -1.0324470640933137
+        }
+      }
+    ],
+    "eleccion": {
+      "elegido": "media_30_dias",
+      "referencia": "media_30_dias",
+      "mejor_modelo": "holt_winters_semanal",
+      "mejora_pct": -41.12,
+      "es_modelo": false
+    },
+    "prueba": {
+      "media_30_dias": {
+        "mae": 83.22480542264753,
+        "mse": 9573.58652383679,
+        "rmse": 97.84470616153328,
+        "mape": 68.45535743828955,
+        "r2": -2.6020407574063933
+      }
+    },
+    "escenarios_eur_mwh": {
+      "precio_bajo": 22.89,
+      "precio_medio": 70.01,
+      "precio_alto": 115.44
+    }
+  },
+  "demanda": {
+    "bloques": {
+      "entrenamiento": {
+        "desde": "2014-01-01",
+        "hasta": "2021-08-01",
+        "n": 92
+      },
+      "validacion": {
+        "desde": "2021-09-01",
+        "hasta": "2024-03-01",
+        "n": 31
+      },
+      "prueba": {
+        "desde": "2024-04-01",
+        "hasta": "2026-10-01",
+        "n": 31
+      }
+    },
+    "candidatos": [
+      {
+        "metodo": "ingenuo_estacional",
+        "sin_modelo": true,
+        "descripcion": "Repite los 12 últimos meses",
+        "val": {
+          "mae": 763.4400147096769,
+          "mse": 893374.0046317709,
+          "rmse": 945.1846404971734,
+          "mape": 3.7063407230476693,
+          "r2": 0.37870614194078045
+        }
+      },
+      {
+        "metodo": "media_mensual",
+        "sin_modelo": true,
+        "descripcion": "Media histórica de cada mes",
+        "val": {
+          "mae": 1056.1501213162433,
+          "mse": 1449181.925153786,
+          "rmse": 1203.819722862932,
+          "mape": 5.1719209150407,
+          "r2": -0.007828551805237227
+        }
+      },
+      {
+        "metodo": "media_mensual_3a",
+        "sin_modelo": true,
+        "descripcion": "Media de cada mes en los 3 últimos años",
+        "val": {
+          "mae": 898.3280978494616,
+          "mse": 1185600.030195526,
+          "rmse": 1088.8526209710506,
+          "mape": 4.372083968794395,
+          "r2": 0.17547856434560305
+        }
+      },
+      {
+        "metodo": "regresion_tendencia",
+        "sin_modelo": false,
+        "descripcion": "Regresión lineal: tendencia + mes + meses atípicos",
+        "val": {
+          "mae": 1015.7885791640534,
+          "mse": 1337207.029702871,
+          "rmse": 1156.3766815803885,
+          "mape": 4.983206728565869,
+          "r2": 0.07004400150366696
+        }
+      },
+      {
+        "metodo": "holt_winters",
+        "sin_modelo": false,
+        "descripcion": "Holt-Winters aditivo con tendencia amortiguada",
+        "val": {
+          "mae": 631.3338531303493,
+          "mse": 553903.267276395,
+          "rmse": 744.246778479017,
+          "mape": 3.0888750461644303,
+          "r2": 0.6147898907584578
+        }
+      },
+      {
+        "metodo": "sarima",
+        "sin_modelo": false,
+        "descripcion": "SARIMA (0,1,1)(0,1,1)12",
+        "val": {
+          "mae": 515.8192759810441,
+          "mse": 433201.11779637076,
+          "rmse": 658.1801560335671,
+          "mape": 2.484575672842958,
+          "r2": 0.6987317826622801
+        }
+      }
+    ],
+    "eleccion": {
+      "elegido": "sarima",
+      "referencia": "ingenuo_estacional",
+      "mejor_modelo": "sarima",
+      "mejora_pct": 30.36,
+      "es_modelo": true
+    },
+    "prueba": {
+      "ingenuo_estacional": {
+        "mae": 857.7527799677418,
+        "mse": 1199520.796195664,
+        "rmse": 1095.2263675586266,
+        "mape": 3.912229849581314,
+        "r2": 0.5257410888919267
+      },
+      "sarima": {
+        "mae": 1102.1452358622994,
+        "mse": 1814345.4141246816,
+        "rmse": 1346.9763970184042,
+        "mape": 5.028818696369437,
+        "r2": 0.2826556378132695
+      }
+    },
+    "resumen": {
+      "mw_cpd_cartera": 7459.1,
+      "mw_cpd_operativos": 927.7,
+      "gwh_anuales_cartera": 45739.0,
+      "demanda_ultimo_anio_completo_gwh": 256257.0,
+      "anual_base_gwh": {
+        "2026": 43746.0,
+        "2027": 264083.0,
+        "2028": 267159.0,
+        "2029": 270235.0,
+        "2030": 273311.0,
+        "2031": 276387.0,
+        "2032": 279463.0,
+        "2033": 282539.0,
+        "2034": 285615.0,
+        "2035": 288691.0,
+        "2036": 291767.0
+      },
+      "anual_escenario_gwh": {
+        "2026": 43746.0,
+        "2027": 273231.0,
+        "2028": 285505.0,
+        "2029": 297679.0,
+        "2030": 309902.0,
+        "2031": 322126.0,
+        "2032": 325327.0,
+        "2033": 328278.0,
+        "2034": 331354.0,
+        "2035": 334430.0,
+        "2036": 337631.0
+      }
+    },
+    "supuestos": {
+      "factor_carga_cpd": 0.7,
+      "rampa": [
+        2027,
+        2031
+      ]
+    }
+  }
+}
