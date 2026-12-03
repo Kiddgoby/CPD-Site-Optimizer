@@ -3,8 +3,11 @@ Series temporales para el forecasting (fase 5): bronze/silver -> silver.
 
 1. clima_mensual_puntos.parquet: los 150 puntos de la rejilla de NASA POWER
    (30 años de datos diarios en data/bronze/nasa_power/) pasados a meses:
-   temperatura media, máxima media, lluvia del mes y días con temperatura
-   media por debajo de 18 ºC (días de free cooling).
+   temperatura media, máxima media, lluvia del mes, humedad media, días de
+   calor extremo (máxima > 35 ºC) y días con temperatura media por debajo de
+   18 ºC (días de free cooling). También cuenta cuántos días quedarían por
+   debajo de 18 ºC si hiciera 1, 2 o 3 ºC más, para que el forecasting pase el
+   calentamiento previsto a días de free cooling sin necesitar otro modelo.
 2. precio_diario.parquet: el precio horario de REE (ree_precio_hora.parquet)
    pasado a días: media, mínimo y máximo por tipo de precio (spot y PVPC).
 
@@ -28,6 +31,7 @@ NASA_SALIDA = PROCESSED_DIR / "clima_mensual_puntos.parquet"
 PRECIO_HORA = PROCESSED_DIR / "ree_precio_hora.parquet"
 PRECIO_SALIDA = PROCESSED_DIR / "precio_diario.parquet"
 UMBRAL_FREE_COOLING_C = 18.0
+UMBRAL_CALOR_C = 35.0
 CALENTAMIENTOS = (1, 2, 3)  # ºC
 MIN_DIAS_MES = 25  # un mes con menos días con dato no se usa
 
@@ -40,6 +44,9 @@ def clima_mensual(d: pd.DataFrame) -> pd.DataFrame:
         "temp_max_media_c": g["T2M_MAX"].mean() if "T2M_MAX" in d else float("nan"),
         "precipitacion_mm": g["PRECTOTCORR"].sum(min_count=MIN_DIAS_MES) if "PRECTOTCORR" in d
         else float("nan"),
+        "humedad_media_pct": g["RH2M"].mean() if "RH2M" in d else float("nan"),
+        "dias_calor_extremo": g["T2M_MAX"].apply(lambda s: int((s > UMBRAL_CALOR_C).sum()))
+        if "T2M_MAX" in d else float("nan"),
         "dias_free_cooling": g["T2M"].apply(lambda s: int((s < UMBRAL_FREE_COOLING_C).sum())),
         **{f"dias_free_cooling_mas_{k}c": g["T2M"].apply(
             lambda s, k=k: int((s + k < UMBRAL_FREE_COOLING_C).sum())) for k in CALENTAMIENTOS},
