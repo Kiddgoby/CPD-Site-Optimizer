@@ -30,9 +30,15 @@ Series:
 3. Demanda eléctrica mensual de España (REE, desde 2014). Proyección a 10
    años y escenario con los CPD en cartera (planificados y en construcción)
    funcionando, total y por comunidad.
+4. Lluvia, días de calor extremo (máxima > 35 ºC) y humedad media mensual de
+   España, igual que la temperatura, con su valor anual proyectado por municipio.
+5. Población de cada municipio (8.135 series anuales, 2015-2025): 60/20/20 en
+   años (7/2/2) y proyección a 2035. Métodos sin modelo (último valor,
+   crecimiento medio) frente a tendencias por municipio y una regresión común.
 
 Salidas:
-- data/gold/forecast_temperatura_mensual.parquet
+- data/gold/forecast_clima_mensual.parquet (temperatura, lluvia, calor y humedad)
+- data/gold/forecast_poblacion_municipio.parquet
 - data/gold/forecast_clima_municipio.parquet
 - data/gold/forecast_precio.parquet
 - data/gold/forecast_demanda_mensual.parquet
@@ -70,11 +76,14 @@ DEMANDA_CCAA = PROCESSED_DIR / "ree_ccaa_anual.parquet"
 GEOGRAFIA = PROCESSED_DIR / "municipio_geografia.parquet"
 FEATURES = WAREHOUSE_DIR / "features.parquet"
 
-SALIDA_TEMP = WAREHOUSE_DIR / "forecast_temperatura_mensual.parquet"
+POBLACION = PROCESSED_DIR / "municipio_poblacion_serie.parquet"
+
+SALIDA_CLIMA = WAREHOUSE_DIR / "forecast_clima_mensual.parquet"
 SALIDA_CLIMA_MUN = WAREHOUSE_DIR / "forecast_clima_municipio.parquet"
 SALIDA_PRECIO = WAREHOUSE_DIR / "forecast_precio.parquet"
 SALIDA_DEMANDA = WAREHOUSE_DIR / "forecast_demanda_mensual.parquet"
 SALIDA_DEMANDA_CCAA = WAREHOUSE_DIR / "forecast_demanda_ccaa.parquet"
+SALIDA_POBLACION = WAREHOUSE_DIR / "forecast_poblacion_municipio.parquet"
 METRICAS = ROOT_DIR / "docs" / "forecasting" / "metricas.json"
 INFORME = ROOT_DIR / "docs" / "08_forecasting.md"
 FIGURAS = ROOT_DIR / "docs" / "img" / "forecasting"
@@ -86,6 +95,14 @@ FACTOR_CARGA_CPD = 0.7        # supuesto: un CPD consume de media el 70 % de su 
 RAMPA_CPD = (2027, 2031)      # supuesto: la cartera entra en servicio poco a poco entre estos años
 TIPO_PRECIO = "spot"
 CONFINAMIENTO = ("2020-03-01", "2020-05-01")  # meses atípicos de demanda
+# Variables de clima que se pronostican además de la temperatura:
+# columna -> (título, unidad, cómo se resume el año por municipio, no puede ser negativa)
+CLIMA_EXTRA = {
+    "precipitacion_mm": ("Lluvia mensual de España", "mm", "sum", True),
+    "dias_calor_extremo": ("Días de calor extremo (máxima > 35 °C) al mes", "días", "sum", True),
+    "humedad_media_pct": ("Humedad relativa media mensual", "%", "mean", False),
+}
+AMORTIGUACION = 0.8           # tendencia amortiguada de la población (cada año pesa un 80 % del anterior)
 
 
 def _redondear(df: pd.DataFrame, d: int) -> pd.DataFrame:
@@ -94,7 +111,7 @@ def _redondear(df: pd.DataFrame, d: int) -> pd.DataFrame:
 
 # ------------------------------------------------------------------ métricas y partición
 def metricas(y, yhat) -> dict:
-    """MAE, MSE, RMSE, MAPE (%) y R² de una predicción."""
+    """MAE, MSE, RMSE, MAPE (%) y R² de una predicción, y el sesgo (error medio, predicho - real)."""
     y, yhat = np.asarray(y, float), np.asarray(yhat, float)
     e = y - yhat
     mse = float(np.mean(e ** 2))
@@ -102,7 +119,8 @@ def metricas(y, yhat) -> dict:
     ss_tot = float(np.sum((y - y.mean()) ** 2))
     return {"mae": float(np.mean(np.abs(e))), "mse": mse, "rmse": float(np.sqrt(mse)),
             "mape": float(100 * np.mean(np.abs(e[no_cero] / y[no_cero]))) if no_cero.any() else float("nan"),
-            "r2": float(1 - np.sum(e ** 2) / ss_tot) if ss_tot > 0 else float("nan")}
+            "r2": float(1 - np.sum(e ** 2) / ss_tot) if ss_tot > 0 else float("nan"),
+            "sesgo": float(np.mean(-e))}
 
 
 def particion_temporal(n: int, reparto=REPARTO) -> tuple[slice, slice, slice]:
@@ -248,10 +266,21 @@ def proyectar(s: pd.Series, metodo: Metodo, h: int, rmse_prueba: float) -> pd.Da
 
 
 # ------------------------------------------------------------------ series
-def serie_temperatura(clima: pd.DataFrame) -> pd.Series:
-    s = clima.groupby("mes")["temp_media_c"].mean()
+def serie_clima(clima: pd.DataFrame, col: str = "temp_media_c") -> pd.Series:
+    """Media mensual de los puntos de la rejilla (España)."""
+    s = clima.groupby("mes")[col].mean()
     s.index = pd.DatetimeIndex(pd.to_datetime(s.index), freq="MS")
-    return s.rename("temp_media_c")
+    return s.rename(col)
+
+
+def serie_temperatura(clima: pd.DataFrame) -> pd.Series:
+    return serie_clima(clima, "temp_media_c")
+
+
+def no_negativos(metodos: list[Metodo]) -> list[Metodo]:
+    """Recorta a 0 las predicciones de variables que no pueden ser negativas (lluvia, días)."""
+    return [Metodo(m.nombre, m.sin_modelo, lambda s, h, f=m.predecir: np.clip(f(s, h), 0, None), m.descripcion)
+            for m in metodos]
 
 
 def metodos_mensuales(atipicos=None) -> list[Metodo]:
@@ -335,8 +364,13 @@ def figura_serie(s: pd.Series, ev: dict, proy: pd.DataFrame | None, titulo: str,
 
 
 def figura_metodos(evs: dict, ruta) -> None:
-    fig, axes = plt.subplots(1, len(evs), figsize=(4 * len(evs), 3.6))
-    for ax, (titulo, ev) in zip(np.atleast_1d(axes), evs.items()):
+    cols = min(4, len(evs))
+    filas_fig = int(np.ceil(len(evs) / cols))
+    fig, axes = plt.subplots(filas_fig, cols, figsize=(4.2 * cols, 3.4 * filas_fig))
+    axes = np.atleast_1d(axes).ravel()
+    for ax in axes[len(evs):]:
+        ax.axis("off")
+    for ax, (titulo, ev) in zip(axes, evs.items()):
         filas = sorted(ev["candidatos"], key=lambda f: f["val"]["rmse"])
         nombres = [f["metodo"] for f in filas]
         ax.barh(nombres[::-1], [f["val"]["rmse"] for f in filas][::-1],
@@ -359,6 +393,19 @@ def figura_ccaa(ccaa: pd.DataFrame, ruta) -> None:
     plt.close(fig)
 
 
+def figura_poblacion(totales: pd.DataFrame, ruta) -> None:
+    fig, ax = plt.subplots(figsize=(8, 3.6))
+    for tipo, col in (("real", "#333"), ("proyeccion", "#2a9d8f")):
+        d = totales[totales["tipo"] == tipo]
+        ax.plot(d["anio"], d["poblacion"] / 1e6, marker="o", ms=3, color=col, label=tipo)
+    ax.set_ylabel("millones de habitantes")
+    ax.set_title("Población de los municipios (suma) y proyección")
+    ax.legend(fontsize=8)
+    fig.tight_layout()
+    fig.savefig(ruta, dpi=120)
+    plt.close(fig)
+
+
 # ------------------------------------------------------------------ partes
 def parte_temperatura(clima: pd.DataFrame) -> tuple[dict, pd.DataFrame, pd.DataFrame, Metodo]:
     s = serie_temperatura(clima)
@@ -374,8 +421,39 @@ def parte_temperatura(clima: pd.DataFrame) -> tuple[dict, pd.DataFrame, pd.DataF
     return ev, tabla, proy, metodo
 
 
-def clima_por_municipio(clima: pd.DataFrame, metodo: Metodo, geo: pd.DataFrame) -> pd.DataFrame:
-    """Calentamiento previsto en cada punto y días de free cooling que se pierden (sin otro modelo)."""
+def parte_clima(clima: pd.DataFrame, col: str) -> tuple[dict, pd.Series, pd.DataFrame, Metodo]:
+    """Una variable de clima: evaluación 60/20/20 y proyección a 10 años."""
+    s = serie_clima(clima, col)
+    metodos = metodos_mensuales()
+    if CLIMA_EXTRA.get(col, (None, None, None, False))[3]:
+        metodos = no_negativos(metodos)
+    ev = evaluar(s, metodos)
+    metodo = {m.nombre: m for m in metodos}[ev["eleccion"]["elegido"]]
+    proy = proyectar(s, metodo, 12 * ANIOS_PROYECCION, ev["prueba"][metodo.nombre]["rmse"])
+    if CLIMA_EXTRA.get(col, (None, None, None, False))[3]:
+        proy[["prediccion", "inferior"]] = proy[["prediccion", "inferior"]].clip(lower=0)
+    return ev, s, proy, metodo
+
+
+def proyeccion_puntos(clima: pd.DataFrame, col: str, metodo: Metodo, resumen: str) -> pd.DataFrame:
+    """Valor anual actual (últimos 10 años) y proyectado (10 próximos) de una variable en cada punto."""
+    filas = []
+    for (lat, lon), d in clima.groupby(["lat", "lon"]):
+        s = d.set_index(pd.DatetimeIndex(pd.to_datetime(d["mes"])))[col].asfreq("MS").interpolate(limit=2)
+        if s.isna().any() or len(s) < 120:
+            continue
+        p = pd.Series(metodo.predecir(s, 12 * ANIOS_PROYECCION))
+        ultimos = s.iloc[-12 * ANIOS_PROYECCION:]
+        anual = (lambda v: v.sum() / ANIOS_PROYECCION) if resumen == "sum" else (lambda v: v.mean())
+        filas.append({"lat": lat, "lon": lon, f"{col}_actual": float(anual(ultimos)),
+                      f"{col}_proyectado": float(anual(p))})
+    return pd.DataFrame(filas)
+
+
+def clima_por_municipio(clima: pd.DataFrame, metodo: Metodo, geo: pd.DataFrame,
+                        extra: dict[str, Metodo] | None = None) -> pd.DataFrame:
+    """Calentamiento previsto en cada punto y días de free cooling que se pierden (sin otro modelo).
+    Con `extra` añade el valor anual actual y proyectado de otras variables (lluvia, calor, humedad)."""
     filas = []
     for (lat, lon), d in clima.groupby(["lat", "lon"]):
         s = d.set_index(pd.DatetimeIndex(pd.to_datetime(d["mes"])))["temp_media_c"].asfreq("MS")
@@ -395,6 +473,8 @@ def clima_por_municipio(clima: pd.DataFrame, metodo: Metodo, geo: pd.DataFrame) 
                       "temp_media_proyectada_c": float(np.mean(p)), "calentamiento_c": delta,
                       "dias_free_cooling_actual": dias[0], "dias_free_cooling_proyectados": futuro})
     puntos = pd.DataFrame(filas)
+    for col, m in (extra or {}).items():
+        puntos = puntos.merge(proyeccion_puntos(clima, col, m, CLIMA_EXTRA[col][2]), on=["lat", "lon"], how="left")
     lat_m, lon_m = np.radians(geo["lat"].to_numpy())[:, None], np.radians(geo["lon"].to_numpy())[:, None]
     lat_p, lon_p = np.radians(puntos["lat"].to_numpy())[None, :], np.radians(puntos["lon"].to_numpy())[None, :]
     a = np.sin((lat_p - lat_m) / 2) ** 2 + np.cos(lat_m) * np.cos(lat_p) * np.sin((lon_p - lon_m) / 2) ** 2
@@ -404,6 +484,137 @@ def clima_por_municipio(clima: pd.DataFrame, metodo: Metodo, geo: pd.DataFrame) 
     out["pct_free_cooling_actual"] = 100 * out["dias_free_cooling_actual"] / 365
     out["pct_free_cooling_proyectado"] = 100 * out["dias_free_cooling_proyectados"] / 365
     return out.round(3)
+
+
+# ------------------------------------------------------------------ población (8.135 series anuales)
+@dataclass
+class MetodoPanel:
+    nombre: str
+    sin_modelo: bool
+    predecir: Callable[[np.ndarray, int], np.ndarray]   # (historia [municipios x años], horizonte) -> [m x h]
+    descripcion: str
+
+
+def _cagr(H: np.ndarray, anios: int) -> np.ndarray:
+    ini, fin = H[:, -anios - 1], H[:, -1]
+    g = np.where(ini > 0, (fin / np.where(ini > 0, ini, 1)) ** (1 / anios), 1.0)
+    return np.nan_to_num(g, nan=1.0, posinf=1.0)
+
+
+def pob_ultimo(H, h):
+    return np.repeat(H[:, -1:], h, axis=1)
+
+
+def pob_crecimiento(anios: int | None):
+    def f(H, h):
+        g = _cagr(H, (H.shape[1] - 1) if anios is None else anios)
+        return H[:, -1:] * g[:, None] ** np.arange(1, h + 1)[None, :]
+    return f
+
+
+def _pendiente(H: np.ndarray) -> tuple[np.ndarray, np.ndarray]:
+    t = np.arange(H.shape[1], dtype=float)
+    tc = t - t.mean()
+    b = (H - H.mean(axis=1, keepdims=True)) @ tc / (tc @ tc)
+    return H.mean(axis=1) - b * t.mean(), b
+
+
+def pob_tendencia_lineal(H, h):
+    a, b = _pendiente(H)
+    t = np.arange(H.shape[1], H.shape[1] + h, dtype=float)
+    return np.clip(a[:, None] + b[:, None] * t[None, :], 0, None)
+
+
+def pob_tendencia_amortiguada(H, h):
+    _, b = _pendiente(H[:, -5:])
+    pesos = np.cumsum(AMORTIGUACION ** np.arange(1, h + 1))
+    return np.clip(H[:, -1:] + b[:, None] * pesos[None, :], 0, None)
+
+
+def pob_regresion_global(H, h):
+    """Un solo modelo para todos los municipios: crecimiento del año siguiente a partir de los 3 anteriores."""
+    L = np.log(np.clip(H, 1, None))
+    g = np.diff(L, axis=1)                                 # crecimientos anuales (log)
+    if g.shape[1] < 4:
+        return pob_ultimo(H, h)
+    X = np.concatenate([g[:, k:k + 3] for k in range(g.shape[1] - 3)])
+    y = np.concatenate([g[:, k + 3] for k in range(g.shape[1] - 3)])
+    reg = LinearRegression().fit(X, y)
+    ult, ventana, out = L[:, -1].copy(), g[:, -3:].copy(), []
+    for _ in range(h):
+        sig = reg.predict(ventana)
+        ult = ult + sig
+        out.append(np.exp(ult))
+        ventana = np.column_stack([ventana[:, 1:], sig])
+    return np.column_stack(out)
+
+
+def metodos_poblacion() -> list[MetodoPanel]:
+    return [
+        MetodoPanel("ultimo_valor", True, pob_ultimo, "La población del último año"),
+        MetodoPanel("crecimiento_medio", True, pob_crecimiento(None), "Crecimiento anual medio de todo el histórico"),
+        MetodoPanel("crecimiento_3a", True, pob_crecimiento(3), "Crecimiento anual medio de los 3 últimos años"),
+        MetodoPanel("tendencia_lineal", False, pob_tendencia_lineal, "Recta por mínimos cuadrados en cada municipio"),
+        MetodoPanel("tendencia_amortiguada", False, pob_tendencia_amortiguada,
+                    f"Pendiente de los 5 últimos años, amortiguada (φ = {AMORTIGUACION})"),
+        MetodoPanel("regresion_global", False, pob_regresion_global,
+                    "Regresión común a todos los municipios: crecimiento según los 3 años anteriores"),
+    ]
+
+
+def cargar_poblacion() -> pd.DataFrame:
+    p = pd.read_parquet(POBLACION)
+    w = p.pivot_table(index="ine", columns="anio", values="poblacion").astype(float)
+    w = w.interpolate(axis=1, limit_area="inside").bfill(axis=1, limit=2)
+    fuera = int(w.isna().any(axis=1).sum())
+    if fuera:
+        log.info("Población: %d municipios sin serie completa se quedan fuera del forecasting", fuera)
+    w = w.dropna()
+    w.index = w.index.astype(str)
+    return w
+
+
+def evaluar_panel(P: pd.DataFrame, metodos: list[MetodoPanel]) -> dict:
+    """60/20/20 en años: se entrena con los primeros, se valida con los siguientes y se prueba con los últimos."""
+    anios = list(P.columns)
+    tr, va, te = particion_temporal(len(anios))
+    H = P.to_numpy()
+    filas, por_nombre = [], {m.nombre: m for m in metodos}
+    for m in metodos:
+        pred = m.predecir(H[:, tr], va.stop - va.start)
+        filas.append({"metodo": m.nombre, "sin_modelo": m.sin_modelo, "descripcion": m.descripcion,
+                      "val": metricas(H[:, va].ravel(), pred.ravel())})
+    eleccion = elegir(filas)
+    prueba = {}
+    for n in {eleccion["elegido"], eleccion["referencia"]}:
+        pred = por_nombre[n].predecir(H[:, : va.stop], te.stop - te.start)
+        prueba[n] = metricas(H[:, te].ravel(), pred.ravel())
+        prueba[n]["total_real"] = float(H[:, te].sum(axis=0)[-1])
+        prueba[n]["total_predicho"] = float(pred.sum(axis=0)[-1])
+    return {"bloques": {b: {"desde": str(anios[x][0]), "hasta": str(anios[x][-1]), "n": len(anios[x])}
+                        for b, x in (("entrenamiento", tr), ("validacion", va), ("prueba", te))},
+            "municipios": int(len(P)), "candidatos": filas, "eleccion": eleccion, "prueba": prueba}
+
+
+def parte_poblacion() -> tuple[dict, pd.DataFrame, pd.DataFrame]:
+    P = cargar_poblacion()
+    metodos = metodos_poblacion()
+    ev = evaluar_panel(P, metodos)
+    metodo = {m.nombre: m for m in metodos}[ev["eleccion"]["elegido"]]
+    fut = metodo.predecir(P.to_numpy(), ANIOS_PROYECCION)
+    ultimo = int(P.columns[-1])
+    anios_fut = list(range(ultimo + 1, ultimo + ANIOS_PROYECCION + 1))
+    F = pd.DataFrame(fut, index=P.index, columns=anios_fut)
+    out = pd.DataFrame({"ine": P.index, f"poblacion_{ultimo}": P[ultimo].to_numpy(),
+                        f"poblacion_{ultimo + 5}": F[ultimo + 5].to_numpy(),
+                        f"poblacion_{anios_fut[-1]}": F[anios_fut[-1]].to_numpy()})
+    out["variacion_pct"] = 100 * (out[f"poblacion_{anios_fut[-1]}"] / out[f"poblacion_{ultimo}"].replace(0, np.nan) - 1)
+    out["metodo"] = metodo.nombre
+    totales = pd.DataFrame({"anio": list(P.columns) + anios_fut,
+                            "poblacion": list(P.sum().to_numpy()) + list(F.sum().to_numpy()),
+                            "tipo": ["real"] * P.shape[1] + ["proyeccion"] * len(anios_fut)})
+    ev["totales"] = {int(a): round(float(v)) for a, v in zip(totales["anio"], totales["poblacion"])}
+    return ev, out.round(2), totales
 
 
 def parte_precio() -> tuple[dict, pd.DataFrame, pd.DataFrame]:
@@ -508,6 +719,18 @@ def _decision(ev: dict) -> str:
 
 
 def _lectura_prueba(ev: dict) -> str:
+    texto = _lectura_prueba_base(ev)
+    m = ev["prueba"][ev["eleccion"]["elegido"]]
+    if abs(m.get("sesgo", 0)) >= 0.3 * m["mae"] and m["mae"] > 0:
+        lado = "por debajo" if m["sesgo"] < 0 else "por encima"
+        texto = (texto + " " if texto else "") + (
+            f"**Sesgo:** en prueba el método se queda {lado} de forma sistemática (error medio {_f(m['sesgo'])}). "
+            f"La serie ha cambiado de nivel y el método no lo recoge, así que la proyección probablemente queda "
+            f"{'baja' if m['sesgo'] < 0 else 'alta'}.")
+    return texto
+
+
+def _lectura_prueba_base(ev: dict) -> str:
     e = ev["eleccion"]
     if e["elegido"] == e["referencia"] or e["referencia"] not in ev["prueba"]:
         r2 = ev["prueba"][e["elegido"]]["r2"]
@@ -527,7 +750,59 @@ def _bloques(ev: dict) -> str:
         f"{k} {v['desde']} a {v['hasta']} ({v['n']})" for k, v in b.items()) + ".")
 
 
-def informe(res: dict, ccaa: pd.DataFrame, mun: pd.DataFrame, esc_precio: pd.DataFrame) -> str:
+def _seccion_clima_extra(res: dict, mun: pd.DataFrame) -> list[str]:
+    L = ["## 5. Lluvia, calor extremo y humedad", "",
+         "Mismo método que la temperatura: media mensual de los 150 puntos, partición 60/20/20, referencias sin modelo "
+         "frente a modelos y la regla del 5 %. La lluvia y los días de calor no pueden ser negativos, así que las "
+         "predicciones se recortan a 0. Para cada municipio se da el valor anual de 2016-2025 y el proyectado para "
+         "2026-2035 con el método elegido aplicado a su punto de la rejilla.", ""]
+    nombres = {"precipitacion_mm": ("5.1", "Lluvia", "mm al año", 0), "dias_calor_extremo":
+               ("5.2", "Días de calor extremo", "días al año", 1), "humedad_media_pct": ("5.3", "Humedad", "%", 1)}
+    for col, ev in res["clima_extra"].items():
+        num, titulo, unidad, d = nombres[col]
+        pr = ev["proyeccion"]
+        L += [f"### {num} {titulo}", "", _bloques(ev), "", f"Validación ({CLIMA_EXTRA[col][1]}):", "",
+              *_tabla_metodos(ev, 2), "", _decision(ev), "", "Prueba (una sola vez):", "", *_tabla_prueba(ev, 2), "",
+              _lectura_prueba(ev), "", f"![{titulo}](img/forecasting/{col}.png)", "",
+              f"**España:** {_f(pr['anual_2016_2025'], d)} {unidad} en 2016-2025 y {_f(pr['anual_2026_2035'], d)} "
+              f"{unidad} proyectados para 2026-2035.", ""]
+        if f"{col}_actual" in mun:
+            dif = mun[f"{col}_proyectado"] - mun[f"{col}_actual"]
+            L += [f"Por municipio, el cambio va de {_f(dif.min(), d)} a {_f(dif.max(), d)} {unidad} "
+                  f"(media {_f(dif.mean(), d)}).", ""]
+    return L
+
+
+def _seccion_poblacion(ev: dict, pob: pd.DataFrame) -> list[str]:
+    e = ev["eleccion"]
+    col_ini = [c for c in pob.columns if c.startswith("poblacion_")][0]
+    col_fin = [c for c in pob.columns if c.startswith("poblacion_")][-1]
+    tot = ev["totales"]
+    a0, a1 = int(col_ini.split("_")[1]), int(col_fin.split("_")[1])
+    sube = pob.nlargest(5, "variacion_pct")
+    lin = ["## 6. Población de cada municipio", "",
+           f"{ev['municipios']} series anuales (una por municipio) de 2015 a 2025. Con 11 años, el 60/20/20 queda en "
+           "7 años para entrenar, 2 para validar y 2 para la prueba. " + _bloques(ev) + " Las métricas se calculan "
+           "sobre todos los municipios y años del bloque a la vez.", "",
+           "Validación (habitantes):", "", *_tabla_metodos(ev, 1), "", _decision(ev), "",
+           "Prueba (una sola vez, habitantes):", "", *_tabla_prueba(ev, 1), "", _lectura_prueba(ev), "",
+           f"Ojo con el R²: sale casi 1 porque las diferencias de tamaño entre municipios (de unos pocos vecinos a "
+           "Madrid) son enormes comparadas con el error. Por eso se mira sobre todo el MAE y el MAPE.", "",
+           f"En la prueba, la suma de todos los municipios en {ev['bloques']['prueba']['hasta']} sale "
+           f"{_f(ev['prueba'][e['elegido']]['total_predicho'] / 1e6, 2)} millones frente a "
+           f"{_f(ev['prueba'][e['elegido']]['total_real'] / 1e6, 2)} reales: los métodos basados en la tendencia "
+           "de cada municipio se quedan cortos cuando la población crece de golpe (inmigración de 2023-2025), así "
+           "que la proyección a 2035 es prudente.", "",
+           "![Población](img/forecasting/poblacion.png)", "",
+           f"**Proyección con {e['elegido']}:** {_f(tot[a0] / 1e6, 2)} millones en {a0} y "
+           f"{_f(tot[a1] / 1e6, 2)} millones en {a1} ({_f(100 * (tot[a1] / tot[a0] - 1), 1)} %). "
+           f"Municipios que más crecen en porcentaje: " + ", ".join(
+               f"{r['ine']} ({_f(r['variacion_pct'], 1)} %)" for _, r in sube.iterrows()) + ".", ""]
+    return lin
+
+
+def informe(res: dict, ccaa: pd.DataFrame, mun: pd.DataFrame, esc_precio: pd.DataFrame,
+            pob: pd.DataFrame | None = None) -> str:
     t, p, d = res["temperatura"], res["precio"], res["demanda"]
     dr = d["resumen"]
     L = [
@@ -599,9 +874,13 @@ def informe(res: dict, ccaa: pd.DataFrame, mun: pd.DataFrame, esc_precio: pd.Dat
     for _, r in ccaa[ccaa["mw_cpd_cartera"] > 0].iterrows():
         L.append(f"| {r['ccaa']} | {_f(r['mw_cpd_cartera'], 0)} | {_f(r['demanda_base_gwh'], 0)} | "
                  f"{_f(r['demanda_cpd_gwh'], 0)} | {_f(r['aumento_escenario_pct'], 1)} % |")
-    L += ["", "![Escenario por comunidad](img/forecasting/demanda_ccaa.png)", "",
-          "## 5. Comparación de métodos", "", "![Métodos](img/forecasting/metodos.png)", "",
-          "## 6. Limitaciones", "",
+    L += ["", "![Escenario por comunidad](img/forecasting/demanda_ccaa.png)", ""]
+    if res.get("clima_extra"):
+        L += _seccion_clima_extra(res, mun)
+    if pob is not None and res.get("poblacion"):
+        L += _seccion_poblacion(res["poblacion"], pob)
+    L += ["## 7. Comparación de métodos", "", "![Métodos](img/forecasting/metodos.png)", "",
+          "## 8. Limitaciones", "",
           "- La banda de las proyecciones (±1,96 × RMSE de prueba) supone que el error no crece con el horizonte: "
           "a 10 años es optimista.",
           "- La temperatura es la de la rejilla de NASA POWER (reanálisis), no la de estaciones; sirve para comparar "
@@ -610,9 +889,18 @@ def informe(res: dict, ccaa: pd.DataFrame, mun: pd.DataFrame, esc_precio: pd.Dat
           "anunciada se construya entera.",
           "- Por comunidad solo hay demanda de 2021 a 2025 y los primeros años tienen saltos (Galicia); se usa el peso "
           "medio de 2023-2025.",
-          "", "Salidas en `data/gold/`: `forecast_temperatura_mensual`, `forecast_clima_municipio`, "
-          "`forecast_precio`, `forecast_demanda_mensual` y `forecast_demanda_ccaa` (Parquet)."]
+          "- La población se proyecta con la tendencia de cada municipio; no tiene en cuenta saltos por "
+          "migraciones ni las proyecciones oficiales del INE.",
+          "", "Salidas en `data/gold/` (Parquet): `forecast_clima_mensual` (temperatura, lluvia, calor y humedad), "
+          "`forecast_clima_municipio`, `forecast_precio`, `forecast_demanda_mensual`, `forecast_demanda_ccaa` y "
+          "`forecast_poblacion_municipio`."]
     return "\n".join(L) + "\n"
+
+
+def _anual(s: pd.Series, resumen: str) -> float:
+    """Media anual de una serie mensual: suma de cada año (lluvia, días) o media (humedad)."""
+    g = s.groupby(s.index.year)
+    return float((g.sum() if resumen == "sum" else g.mean()).mean())
 
 
 def _limpiar(ev: dict) -> dict:
@@ -620,8 +908,8 @@ def _limpiar(ev: dict) -> dict:
 
 
 # ------------------------------------------------------------------ run
-@logged_etl("forecasting", "gold", [CLIMA, PRECIO, DEMANDA, DEMANDA_CCAA],
-            [SALIDA_TEMP, SALIDA_CLIMA_MUN, SALIDA_PRECIO, SALIDA_DEMANDA, SALIDA_DEMANDA_CCAA])
+@logged_etl("forecasting", "gold", [CLIMA, PRECIO, DEMANDA, DEMANDA_CCAA, POBLACION],
+            [SALIDA_CLIMA, SALIDA_CLIMA_MUN, SALIDA_PRECIO, SALIDA_DEMANDA, SALIDA_DEMANDA_CCAA, SALIDA_POBLACION])
 def run() -> dict:
     for ruta in (CLIMA, PRECIO):
         if not ruta.exists():
@@ -632,8 +920,23 @@ def run() -> dict:
     ev_t, tabla_t, proy_t, metodo_t = parte_temperatura(clima)
     hist_t = serie_temperatura(clima)
     geo = pd.read_parquet(GEOGRAFIA, columns=["ine", "lat", "lon"]).assign(ine=lambda g: g["ine"].astype(str))
-    mun = clima_por_municipio(clima, metodo_t, geo)
     log.info("Temperatura: elegido %s; prueba RMSE %.3f °C", metodo_t.nombre, ev_t["prueba"][metodo_t.nombre]["rmse"])
+    extra = {}
+    for col in CLIMA_EXTRA:
+        if col in clima.columns:
+            extra[col] = parte_clima(clima, col)
+            log.info("%s: elegido %s; prueba RMSE %.3f", col, extra[col][3].nombre,
+                     extra[col][0]["prueba"][extra[col][3].nombre]["rmse"])
+    mun = clima_por_municipio(clima, metodo_t, geo, {c: v[3] for c, v in extra.items()})
+    tabla_clima = [tabla_t.rename(columns={"temp_media_c": "valor"}).assign(variable="temp_media_c")]
+    for col, (_, s_c, proy_c, _) in extra.items():
+        tabla_clima += [pd.DataFrame({"fecha": s_c.index, "valor": s_c.to_numpy(), "tipo": "real", "variable": col}),
+                        proy_c.rename(columns={"prediccion": "valor"}).assign(tipo="proyeccion", variable=col)]
+    tabla_clima = pd.concat(tabla_clima, ignore_index=True).pipe(_redondear, 3)
+
+    ev_pob, pob, totales_pob = parte_poblacion()
+    log.info("Población: elegido %s; prueba MAPE %.2f %%", ev_pob["eleccion"]["elegido"],
+             ev_pob["prueba"][ev_pob["eleccion"]["elegido"]]["mape"])
 
     ev_p, tabla_p, esc_p = parte_precio()
     log.info("Precio: elegido %s; prueba RMSE %.2f €/MWh", ev_p["eleccion"]["elegido"],
@@ -654,9 +957,15 @@ def run() -> dict:
                                                                          "precio_alto"]].to_dict()},
         "demanda": {**_limpiar(ev_d), "resumen": resumen_d,
                     "supuestos": {"factor_carga_cpd": FACTOR_CARGA_CPD, "rampa": list(RAMPA_CPD)}},
+        "clima_extra": {col: {**_limpiar(ev), "proyeccion": {
+            "anual_2016_2025": _anual(s_c[s_c.index.year >= 2016], CLIMA_EXTRA[col][2]),
+            "anual_2026_2035": _anual(proy_c.set_index("fecha")["prediccion"], CLIMA_EXTRA[col][2])}}
+            for col, (ev, s_c, proy_c, _) in extra.items()},
+        "poblacion": ev_pob,
     }
 
-    write_parquet_atomic(tabla_t, SALIDA_TEMP)
+    write_parquet_atomic(tabla_clima, SALIDA_CLIMA)
+    write_parquet_atomic(pob, SALIDA_POBLACION)
     write_parquet_atomic(mun, SALIDA_CLIMA_MUN)
     write_parquet_atomic(tabla_p.merge(esc_p.assign(tipo="escenario_anual"), how="outer"), SALIDA_PRECIO)
     write_parquet_atomic(tabla_d, SALIDA_DEMANDA)
@@ -669,12 +978,18 @@ def run() -> dict:
     dem = cargar_demanda()
     proy_d = tabla_d[tabla_d["tipo"] == "proyeccion"].rename(columns={"demanda_gwh": "prediccion"})
     figura_serie(dem, ev_d, proy_d, "Demanda eléctrica mensual de España", "GWh", FIGURAS / "demanda.png")
-    figura_metodos({"Temperatura": ev_t, "Precio": ev_p, "Demanda": ev_d}, FIGURAS / "metodos.png")
+    for col, (ev, s_c, proy_c, _) in extra.items():
+        figura_serie(s_c, ev, proy_c, CLIMA_EXTRA[col][0], CLIMA_EXTRA[col][1], FIGURAS / f"{col}.png",
+                     desde="2008-01-01")
+    figura_poblacion(totales_pob, FIGURAS / "poblacion.png")
+    figura_metodos({"Temperatura": ev_t, "Lluvia": extra["precipitacion_mm"][0],
+                    "Calor extremo": extra["dias_calor_extremo"][0], "Humedad": extra["humedad_media_pct"][0],
+                    "Precio": ev_p, "Demanda": ev_d, "Población": ev_pob}, FIGURAS / "metodos.png")
     figura_ccaa(ccaa[ccaa["mw_cpd_cartera"] > 0], FIGURAS / "demanda_ccaa.png")
 
     METRICAS.parent.mkdir(parents=True, exist_ok=True)
     METRICAS.write_text(json.dumps(res, ensure_ascii=False, indent=2, default=float) + "\n", encoding="utf-8")
-    INFORME.write_text(informe(res, ccaa, mun, esc_p), encoding="utf-8")
+    INFORME.write_text(informe(res, ccaa, mun, esc_p, pob), encoding="utf-8")
     return res
 
 

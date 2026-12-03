@@ -76,3 +76,29 @@ def test_precio_diario_quita_dias_incompletos():
     p = precio_diario(horas)
     assert len(p) == 1 and p["precio_medio"].iloc[0] == pytest.approx(11.5)
     assert p["precio_min"].iloc[0] == 0 and p["precio_max"].iloc[0] == 23
+
+
+def test_no_negativos_recorta_a_cero():
+    s = pd.Series(np.r_[np.zeros(30), -np.ones(6)], index=pd.date_range("2020-01-01", periods=36, freq="MS"))
+    for m in fc.no_negativos(fc.metodos_mensuales()[:2]):
+        assert (m.predecir(s, 12) >= 0).all()
+
+
+def test_poblacion_metodos_y_particion_7_2_2():
+    anios = list(range(2015, 2026))
+    crece = 1000 * 1.02 ** np.arange(11)                      # municipio que crece un 2 % al año
+    baja = np.linspace(500, 400, 11)                          # municipio que pierde población
+    P = pd.DataFrame([crece, baja, np.full(11, 50.0)], columns=anios, index=["1", "2", "3"])
+    ev = fc.evaluar_panel(P, fc.metodos_poblacion())
+    b = ev["bloques"]
+    assert (b["entrenamiento"]["n"], b["validacion"]["n"], b["prueba"]["n"]) == (7, 2, 2)
+    assert b["prueba"]["hasta"] == "2025"
+    H = P.to_numpy()
+    assert fc.pob_crecimiento(None)(H, 1)[0, 0] == pytest.approx(crece[-1] * 1.02)   # crecimiento medio exacto
+    assert fc.pob_ultimo(H, 3)[2].tolist() == [50, 50, 50]
+    assert (fc.pob_tendencia_lineal(H, 10) >= 0).all()
+    assert fc.pob_regresion_global(H, 5).shape == (3, 5)
+
+
+def test_sesgo_en_las_metricas():
+    assert fc.metricas([10, 10, 10], [8, 8, 8])["sesgo"] == pytest.approx(-2)

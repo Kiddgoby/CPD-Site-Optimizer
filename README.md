@@ -176,7 +176,8 @@ Para cada serie compara referencias sin modelo con modelos de series temporales
 (regresión, Holt-Winters, SARIMA) y solo usa un modelo si mejora el RMSE de la
 referencia en validación al menos un 5 %. Mide MAE, MSE, RMSE, MAPE y R² en
 validación y una sola vez en prueba. Proyecta a 10 años la temperatura (con el
-free cooling por municipio) y la demanda (con un escenario de los CPD en cartera),
+free cooling por municipio), la lluvia, los días de calor extremo, la humedad, la
+población de cada municipio y la demanda (con un escenario de los CPD en cartera),
 y da escenarios de precio. Informe en [docs/08_forecasting.md](docs/08_forecasting.md).
 
 ## Estructura
