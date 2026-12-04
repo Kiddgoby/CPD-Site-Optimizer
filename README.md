@@ -155,11 +155,12 @@ variables nuevas. Detalle en [docs/05_limpieza_modelo.md](docs/05_limpieza_model
 ## 5. Modelo de viabilidad (fase 4)
 
 ```bash
-python -m src.models.clasificador    # ~8 min: entrena, evalúa y genera el ranking
+python -m src.models.clasificador    # ~9 min: entrena, evalúa y genera el ranking
 ```
 Compara regresión logística, Random Forest y gradient boosting con la
-partición 60/20/20 por provincia (elige en validación con PR-AUC, mide en prueba
-una sola vez), calcula la importancia de las variables y puntúa los 8.135
+partición 60/20/20 por provincia (elige en validación con PR-AUC), hace un ajuste
+fino de gradient boosting con validación cruzada por provincia dentro del 60 % y
+mide en prueba una sola vez con el modelo entrenado solo con el 60 %. Calcula la importancia de las variables y puntúa los 8.135
 municipios con predicciones fuera de muestra. Aplica una regla de saturación
 (capacidad eléctrica a 50 km ya ocupada por CPD) y da un `indice_viabilidad`
 de 0 a 100. Salidas: `data/gold/ranking_municipios.parquet`,
@@ -179,6 +180,26 @@ validación y una sola vez en prueba. Proyecta a 10 años la temperatura (con el
 free cooling por municipio), la lluvia, los días de calor extremo, la humedad, la
 población de cada municipio y la demanda (con un escenario de los CPD en cartera),
 y da escenarios de precio. Informe en [docs/08_forecasting.md](docs/08_forecasting.md).
+
+## 7. Modelos de previsión con gradient boosting (F1-F6)
+
+```bash
+python -m src.ingest.run_all --only ree ree_co2 mibgas eurostat_precios ine_ipc
+python -m src.etl.electricidad         # precio horario desde 2014
+python -m src.etl.series_modelos       # series mensuales de precio, CO2, gas, agua, Eurostat y clima de refrigeración
+python -m src.models.prevision         # ~1,5 min: F1-F6, calendario de refrigeración e informe
+python -m src.models.graficos_prevision  # gráficos de docs/11 (real en azul, previsto en rojo)
+```
+Un solo algoritmo (`HistGradientBoostingRegressor`) para la demanda, el precio
+de la electricidad, las emisiones por MWh, el precio del agua, el precio del gas
+y el clima mensual de 150 puntos. Entrena **solo con el 60 %** más antiguo,
+decide en validación si la aplicación usa el modelo o la referencia sin modelo
+(regla del 5 %) y mide la prueba una vez. Prevé hasta 2036 con bandas p10-p90
+calibradas y, con reglas ASHRAE sobre el clima, dice en qué meses se puede
+refrigerar con aire exterior, adiabática o enfriadoras en cada punto. Salidas en
+`data/gold/prevision_*.parquet` y `calendario_refrigeracion.parquet`; informe en
+[docs/10_modelos_prevision.md](docs/10_modelos_prevision.md) y plan en
+[docs/09_plan_modelos.md](docs/09_plan_modelos.md).
 
 ## Estructura
 
@@ -202,6 +223,9 @@ y da escenarios de precio. Informe en [docs/08_forecasting.md](docs/08_forecasti
 - [Dataset de CPD de España: diccionario de variables](docs/06_dataset_cpd.md)
 - [Modelo de viabilidad: resultados, importancia y ranking](docs/07_modelo_viabilidad.md)
 - [Forecasting: temperatura, precio de la electricidad y demanda](docs/08_forecasting.md)
+- [Plan de modelos: qué se modela, algoritmo común y plan de entrenamiento 60-20-20](docs/09_plan_modelos.md)
+- [Modelos de previsión F1-F6 y calendario de refrigeración: resultados](docs/10_modelos_prevision.md)
+- [Los modelos de previsión explicados para el equipo, con gráficos](docs/11_modelos_explicados.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta
