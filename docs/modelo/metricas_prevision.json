@@ -1,0 +1,1867 @@
+{
+  "fecha": "2026-12-04 16:06",
+  "algoritmo": "HistGradientBoostingRegressor",
+  "entrenado_con": "60 %",
+  "series": {
+    "F1_demanda": {
+      "titulo": "Demanda eléctrica de España",
+      "unidad": "GWh",
+      "meses": 154,
+      "bloques": {
+        "entrenamiento": {
+          "desde": "2014-01-01",
+          "hasta": "2021-08-01",
+          "n": 92
+        },
+        "validacion": {
+          "desde": "2021-09-01",
+          "hasta": "2024-03-01",
+          "n": 31
+        },
+        "prueba": {
+          "desde": "2024-04-01",
+          "hasta": "2026-10-01",
+          "n": 31
+        }
+      },
+      "variantes": {
+        "propia": {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "val": {
+            "mae": 883.411780234802,
+            "mse": 1278993.5949896628,
+            "rmse": 1130.92599005844,
+            "mape": 4.330433724092329,
+            "r2": 0.11052833310088561,
+            "sesgo": 341.3605680711513
+          }
+        }
+      },
+      "variante_elegida": "propia",
+      "hiperparametros": {
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 10,
+        "l2_regularization": 1.0,
+        "max_iter": 300
+      },
+      "cv_dentro_del_60": [
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 1407.6314193603755
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 1395.6590546452346
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 1447.4080609808473
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 1395.6590546452346
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 1412.2284207654423
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 1302.640986771151
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 1414.9522226446572
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 1302.640986771151
+        }
+      ],
+      "validacion": {
+        "gradient_boosting": {
+          "mae": 883.411780234802,
+          "mse": 1278993.5949896628,
+          "rmse": 1130.92599005844,
+          "mape": 4.330433724092329,
+          "r2": 0.11052833310088561,
+          "sesgo": 341.3605680711513,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 704.9520869086546,
+              "mape": 3.2975286893265254
+            },
+            "meses_13_24": {
+              "mae": 1012.3404291965926,
+              "mape": 5.099329480723838
+            },
+            "meses_25_mas": {
+              "mae": 968.322142002271,
+              "mape": 4.783021058036841
+            }
+          }
+        },
+        "ingenuo_estacional": {
+          "mae": 763.4400147096769,
+          "mse": 893374.0046317709,
+          "rmse": 945.1846404971734,
+          "mape": 3.7063407230476693,
+          "r2": 0.37870614194078045,
+          "sesgo": 566.2467943225798
+        },
+        "media_mensual_3a": {
+          "mae": 898.3280978494616,
+          "mse": 1185600.030195526,
+          "rmse": 1088.8526209710506,
+          "mape": 4.372083968794395,
+          "r2": 0.17547856434560305,
+          "sesgo": 782.1849739569882
+        }
+      },
+      "referencia": "ingenuo_estacional",
+      "mejora_val_pct": -19.65,
+      "usa_modelo": false,
+      "metodo_app": "ingenuo_estacional",
+      "ajuste_conformal_banda": 0.0084,
+      "prueba": {
+        "gradient_boosting": {
+          "mae": 1002.3952263444392,
+          "mse": 1992733.2372004082,
+          "rmse": 1411.642035786838,
+          "mape": 4.519105054126723,
+          "r2": 0.21212579373290597,
+          "sesgo": -576.1426927306812,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 544.0952844752841,
+              "mape": 2.5410499358734033
+            },
+            "meses_13_24": {
+              "mae": 988.2618381561239,
+              "mape": 4.555150912874806
+            },
+            "meses_25_mas": {
+              "mae": 1812.2809350143882,
+              "mape": 7.848263784707132
+            }
+          }
+        },
+        "ingenuo_estacional": {
+          "mae": 857.7527799677418,
+          "mse": 1199520.796195664,
+          "rmse": 1095.2263675586266,
+          "mape": 3.912229849581314,
+          "r2": 0.5257410888919267,
+          "sesgo": -817.4502089999995,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 432.57774366666735,
+              "mape": 2.066252104988096
+            },
+            "meses_13_24": {
+              "mae": 887.1558254166663,
+              "mape": 4.049953878821299
+            },
+            "meses_25_mas": {
+              "mae": 1536.2190499999992,
+              "mape": 6.840664790186859
+            }
+          }
+        },
+        "cobertura_p10_p90_pct": 70.96774193548387
+      },
+      "entrenado_con": "60 %",
+      "anual_prevision": {
+        "2026": 21916.423,
+        "2027": 21892.188,
+        "2028": 21892.188,
+        "2029": 21892.188,
+        "2030": 21892.188,
+        "2031": 21892.188,
+        "2032": 21892.188,
+        "2033": 21892.188,
+        "2034": 21892.188,
+        "2035": 21892.188,
+        "2036": 21892.188
+      }
+    },
+    "F3_co2": {
+      "titulo": "Emisiones de la generación eléctrica",
+      "unidad": "kg CO2/MWh",
+      "meses": 143,
+      "bloques": {
+        "entrenamiento": {
+          "desde": "2015-01-01",
+          "hasta": "2022-02-01",
+          "n": 86
+        },
+        "validacion": {
+          "desde": "2022-03-01",
+          "hasta": "2024-07-01",
+          "n": 29
+        },
+        "prueba": {
+          "desde": "2024-08-01",
+          "hasta": "2026-11-01",
+          "n": 28
+        }
+      },
+      "variantes": {
+        "propia": {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "val": {
+            "mae": 34.376443663308194,
+            "mse": 1570.1615626829052,
+            "rmse": 39.62526419701079,
+            "mape": 30.213359403986473,
+            "r2": -0.4880461848293962,
+            "sesgo": 1.4819694974816895
+          }
+        }
+      },
+      "variante_elegida": "propia",
+      "hiperparametros": {
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 7,
+        "min_samples_leaf": 10,
+        "l2_regularization": 1.0,
+        "max_iter": 300
+      },
+      "cv_dentro_del_60": [
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 63.42120759253235
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 45.19415694222592
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 60.71203623693537
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 45.19415694222592
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 60.92041775315075
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 43.09458969827053
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 63.37592455981752
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 43.09458969827053
+        }
+      ],
+      "validacion": {
+        "gradient_boosting": {
+          "mae": 34.376443663308194,
+          "mse": 1570.1615626829052,
+          "rmse": 39.62526419701079,
+          "mape": 30.213359403986473,
+          "r2": -0.4880461848293962,
+          "sesgo": 1.4819694974816895,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 27.044589473806283,
+              "mape": 17.942991087338353
+            },
+            "meses_13_24": {
+              "mae": 33.85064779197952,
+              "mape": 29.62350923633957
+            },
+            "meses_25_mas": {
+              "mae": 53.234803809301624,
+              "mape": 61.077883766294526
+            }
+          }
+        },
+        "ingenuo_estacional": {
+          "mae": 32.58406896551724,
+          "mse": 1666.563773241379,
+          "rmse": 40.82356884498682,
+          "mape": 29.613575313491296,
+          "r2": -0.5794068097739689,
+          "sesgo": 17.662068965517243
+        },
+        "media_mensual_3a": {
+          "mae": 30.923298850574714,
+          "mse": 1410.4060160727968,
+          "rmse": 37.55537266587561,
+          "mape": 29.422087255354807,
+          "r2": -0.3366454390154987,
+          "sesgo": 25.1325632183908
+        }
+      },
+      "referencia": "media_mensual_3a",
+      "mejora_val_pct": -5.51,
+      "usa_modelo": false,
+      "metodo_app": "media_mensual_3a",
+      "ajuste_conformal_banda": 0.0519,
+      "prueba": {
+        "gradient_boosting": {
+          "mae": 26.585660148740285,
+          "mse": 987.5649420782127,
+          "rmse": 31.42554601082076,
+          "mape": 24.147657205926308,
+          "r2": -3.1382210390432457,
+          "sesgo": -17.47586429483453,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 16.968604967921866,
+              "mape": 16.49117251249942
+            },
+            "meses_13_24": {
+              "mae": 28.47596435644363,
+              "mape": 25.92844876281277
+            },
+            "meses_25_mas": {
+              "mae": 49.76591306808547,
+              "mape": 41.774736615547624
+            }
+          }
+        },
+        "media_mensual_3a": {
+          "mae": 30.782440476190477,
+          "mse": 1213.4609964484127,
+          "rmse": 34.83476706464983,
+          "mape": 29.519171981692725,
+          "r2": -4.084799603147017,
+          "sesgo": 30.460464285714277,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 28.070083333333333,
+              "mape": 27.13564234599193
+            },
+            "meses_13_24": {
+              "mae": 31.24105555555555,
+              "mape": 31.224130043080333
+            },
+            "meses_25_mas": {
+              "mae": 37.54366666666667,
+              "mape": 31.55488670463229
+            }
+          }
+        },
+        "cobertura_p10_p90_pct": 67.85714285714286
+      },
+      "entrenado_con": "60 %",
+      "anual_prevision": {
+        "2026": 122.313,
+        "2027": 104.906,
+        "2028": 104.906,
+        "2029": 104.906,
+        "2030": 104.906,
+        "2031": 104.906,
+        "2032": 104.906,
+        "2033": 104.906,
+        "2034": 104.906,
+        "2035": 104.906,
+        "2036": 104.906
+      }
+    },
+    "F4_agua": {
+      "titulo": "Precio del agua de red (IPC, 2021 = 100)",
+      "unidad": "índice",
+      "meses": 298,
+      "bloques": {
+        "entrenamiento": {
+          "desde": "2002-01-01",
+          "hasta": "2016-11-01",
+          "n": 179
+        },
+        "validacion": {
+          "desde": "2016-12-01",
+          "hasta": "2021-11-01",
+          "n": 60
+        },
+        "prueba": {
+          "desde": "2021-12-01",
+          "hasta": "2026-10-01",
+          "n": 59
+        }
+      },
+      "variantes": {
+        "propia": {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "val": {
+            "mae": 0.08760467345215327,
+            "mse": 0.013422589427399314,
+            "rmse": 0.11585589940697588,
+            "mape": 0.09755319572854429,
+            "r2": 0.27913521359267035,
+            "sesgo": 0.040937020315747454
+          }
+        }
+      },
+      "variante_elegida": "propia",
+      "hiperparametros": {
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 5,
+        "l2_regularization": 1.0,
+        "max_iter": 300
+      },
+      "cv_dentro_del_60": [
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 2.1179391322432055
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 2.053832031153673
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 1.3486978724021412
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 1.5966584992397908
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 2.3694914732367875
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 2.0383887034858543
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 1.0612121868185678
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 2.8791664715475576
+        }
+      ],
+      "validacion": {
+        "gradient_boosting": {
+          "mae": 0.08760467345215327,
+          "mse": 0.013422589427399314,
+          "rmse": 0.11585589940697588,
+          "mape": 0.09755319572854429,
+          "r2": 0.27913521359267035,
+          "sesgo": 0.040937020315747454,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 0.09394621090393802,
+              "mape": 0.10484440533557268
+            },
+            "meses_13_24": {
+              "mae": 0.09163427843002954,
+              "mape": 0.10205513385038623
+            },
+            "meses_25_mas": {
+              "mae": 0.0841476259755996,
+              "mape": 0.0936221464855875
+            }
+          }
+        },
+        "ingenuo_estacional": {
+          "mae": 0.201883333333335,
+          "mse": 0.05581095000000079,
+          "rmse": 0.23624341260657575,
+          "mape": 0.22453813697400996,
+          "r2": -1.9973462846755554,
+          "sesgo": -0.19275000000000256
+        },
+        "media_mensual_3a": {
+          "mae": 0.5716944444444477,
+          "mse": 0.4335845351851905,
+          "rmse": 0.6584713624639955,
+          "mape": 0.6362712543951232,
+          "r2": -22.285806739180934,
+          "sesgo": -0.5716944444444477
+        }
+      },
+      "referencia": "ingenuo_estacional",
+      "mejora_val_pct": 50.96,
+      "usa_modelo": true,
+      "metodo_app": "gradient_boosting",
+      "ajuste_conformal_banda": 0.0002,
+      "prueba": {
+        "gradient_boosting": {
+          "mae": 6.205791890639795,
+          "mse": 56.55814790293388,
+          "rmse": 7.520515135476684,
+          "mape": 6.204157022858801,
+          "r2": -1.6300906112309907,
+          "sesgo": -6.2050094974137,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 1.4473573132382616,
+              "mape": 1.5731995906815548
+            },
+            "meses_13_24": {
+              "mae": 2.5422877791494662,
+              "mape": 2.7302540481234625
+            },
+            "meses_25_mas": {
+              "mae": 9.09331372683129,
+              "mape": 8.98296630522883
+            }
+          }
+        },
+        "ingenuo_estacional": {
+          "mae": 7.079779661016951,
+          "mse": 71.58461340677968,
+          "rmse": 8.46076907891828,
+          "mape": 7.088113347760003,
+          "r2": -2.328857584815023,
+          "sesgo": -7.078288135593222,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 1.7668333333333344,
+              "mape": 1.9213962580980233
+            },
+            "meses_13_24": {
+              "mae": 3.1374166666666703,
+              "mape": 3.369294095499429
+            },
+            "meses_25_mas": {
+              "mae": 10.25302857142857,
+              "mape": 10.134582950704878
+            }
+          }
+        },
+        "cobertura_p10_p90_pct": 3.389830508474576
+      },
+      "entrenado_con": "60 %",
+      "anual_prevision": {
+        "2026": 105.317,
+        "2027": 108.232,
+        "2028": 114.123,
+        "2029": 121.617,
+        "2030": 129.137,
+        "2031": 136.133,
+        "2032": 145.531,
+        "2033": 153.888,
+        "2034": 160.154,
+        "2035": 169.562,
+        "2036": 180.771
+      }
+    },
+    "F5_gas": {
+      "titulo": "Precio del gas (MIBGAS-ES)",
+      "unidad": "€/MWh",
+      "meses": 131,
+      "bloques": {
+        "entrenamiento": {
+          "desde": "2016-01-01",
+          "hasta": "2022-07-01",
+          "n": 79
+        },
+        "validacion": {
+          "desde": "2022-08-01",
+          "hasta": "2024-09-01",
+          "n": 26
+        },
+        "prueba": {
+          "desde": "2024-10-01",
+          "hasta": "2026-11-01",
+          "n": 26
+        }
+      },
+      "variantes": {
+        "propia": {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "val": {
+            "mae": 56.254573348258546,
+            "mse": 3951.1236673214644,
+            "rmse": 62.85796423144377,
+            "mape": 155.98005666776172,
+            "r2": -2.7213714814003342,
+            "sesgo": 50.417046510538974
+          }
+        }
+      },
+      "variante_elegida": "propia",
+      "hiperparametros": {
+        "learning_rate": 0.1,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 5,
+        "l2_regularization": 1.0,
+        "max_iter": 300
+      },
+      "cv_dentro_del_60": [
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 22.020660672058188
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 22.58132262064746
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 22.027052391258827
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 22.58132262064746
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 21.18448959472514
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 21.87504976757348
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 21.16919432522443
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 21.87504976757348
+        }
+      ],
+      "validacion": {
+        "gradient_boosting": {
+          "mae": 56.254573348258546,
+          "mse": 3951.1236673214644,
+          "rmse": 62.85796423144377,
+          "mape": 155.98005666776172,
+          "r2": -2.7213714814003342,
+          "sesgo": 50.417046510538974,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 49.76707978303134,
+              "mape": 119.98870305797611
+            },
+            "meses_13_24": {
+              "mae": 67.61192443191622,
+              "mape": 205.9478491089665
+            },
+            "meses_25_mas": {
+              "mae": 27.035428237675713,
+              "mape": 72.12142367924638
+            }
+          }
+        },
+        "ingenuo_estacional": {
+          "mae": 45.84215384615384,
+          "mse": 2868.792866076923,
+          "rmse": 53.561113376001835,
+          "mape": 120.31443453621036,
+          "r2": -1.7019766670833492,
+          "sesgo": 31.97676923076923
+        },
+        "media_mensual_3a": {
+          "mae": 22.51255128205128,
+          "mse": 1454.4031542264954,
+          "rmse": 38.13663795127325,
+          "mape": 36.15510010369215,
+          "r2": -0.3698316925287015,
+          "sesgo": -12.675397435897436
+        }
+      },
+      "referencia": "media_mensual_3a",
+      "mejora_val_pct": -64.82,
+      "usa_modelo": false,
+      "metodo_app": "media_mensual_3a",
+      "ajuste_conformal_banda": 0.3078,
+      "prueba": {
+        "gradient_boosting": {
+          "mae": 27.333049918438483,
+          "mse": 1169.0948693632577,
+          "rmse": 34.19202932502336,
+          "mape": 54.90878610550003,
+          "r2": -3.4930997212662227,
+          "sesgo": -27.333049918438483,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 14.102536900359254,
+              "mape": 36.555230363563766
+            },
+            "meses_13_24": {
+              "mae": 32.18213834641071,
+              "mape": 67.49285267208445
+            },
+            "meses_25_mas": {
+              "mae": 77.62159745908053,
+              "mape": 89.52572115761099
+            }
+          }
+        },
+        "media_mensual_3a": {
+          "mae": 19.56530769230769,
+          "mse": 563.7812305470086,
+          "rmse": 23.744077799464197,
+          "mape": 53.141539467953095,
+          "r2": -1.1667405753012563,
+          "sesgo": 16.12707692307692,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 21.502499999999998,
+              "mape": 58.14742103303742
+            },
+            "meses_13_24": {
+              "mae": 18.10125,
+              "mape": 53.795750947689
+            },
+            "meses_25_mas": {
+              "mae": 16.7265,
+              "mape": 19.180981199031745
+            }
+          }
+        },
+        "cobertura_p10_p90_pct": 96.15384615384616
+      },
+      "entrenado_con": "60 %",
+      "anual_prevision": {
+        "2026": 36.127,
+        "2027": 41.767,
+        "2028": 41.767,
+        "2029": 41.767,
+        "2030": 41.767,
+        "2031": 41.767,
+        "2032": 41.767,
+        "2033": 41.767,
+        "2034": 41.767,
+        "2035": 41.767,
+        "2036": 41.767
+      },
+      "empresa": {
+        "banda": "GJ100000-999999",
+        "impuestos": "X_VAT",
+        "semestres": [
+          "2024-S2",
+          "2025-S1",
+          "2025-S2",
+          "2026-S1"
+        ],
+        "diferencial_eur_mwh": 6.45
+      }
+    },
+    "F2_precio_electricidad": {
+      "titulo": "Precio de la electricidad (spot)",
+      "unidad": "€/MWh",
+      "meses": 155,
+      "bloques": {
+        "entrenamiento": {
+          "desde": "2014-01-01",
+          "hasta": "2021-09-01",
+          "n": 93
+        },
+        "validacion": {
+          "desde": "2021-10-01",
+          "hasta": "2024-04-01",
+          "n": 31
+        },
+        "prueba": {
+          "desde": "2024-05-01",
+          "hasta": "2026-11-01",
+          "n": 31
+        }
+      },
+      "variantes": {
+        "propia": {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "val": {
+            "mae": 165.81674106497223,
+            "mse": 32597.096936802278,
+            "rmse": 180.54666138370513,
+            "mape": 256.50278492296985,
+            "r2": -6.979514228756034,
+            "sesgo": 149.87723856811434
+          }
+        },
+        "con_F5_gas": {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "val": {
+            "mae": 159.5406260498125,
+            "mse": 29927.063374861147,
+            "rmse": 172.99440272697018,
+            "mape": 226.8929603249089,
+            "r2": -6.325910908188203,
+            "sesgo": 144.48167852519356
+          }
+        }
+      },
+      "variante_elegida": "con_F5_gas",
+      "hiperparametros": {
+        "learning_rate": 0.03,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 5,
+        "l2_regularization": 1.0,
+        "max_iter": 300
+      },
+      "cv_dentro_del_60": [
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 26.37426643625365
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 33.32474441217229
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 26.150597225336146
+        },
+        {
+          "params": {
+            "learning_rate": 0.03,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 33.32474441217229
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 31.455416660703396
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 7,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 37.09310619629772
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 5,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 27.181800104926456
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 10,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "rmse_cv": 37.09310619629772
+        }
+      ],
+      "validacion": {
+        "gradient_boosting": {
+          "mae": 159.5406260498125,
+          "mse": 29927.063374861147,
+          "rmse": 172.99440272697018,
+          "mape": 226.8929603249089,
+          "r2": -6.325910908188203,
+          "sesgo": 144.48167852519356,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 92.45008953432016,
+              "mape": 54.6576667432467
+            },
+            "meses_13_24": {
+              "mae": 213.02897002601787,
+              "mape": 232.8599978012597
+            },
+            "meses_25_mas": {
+              "mae": 182.85867040287582,
+              "mape": 511.9242565054428
+            }
+          }
+        },
+        "ingenuo_estacional": {
+          "mae": 70.50048387096774,
+          "mse": 8978.413162290324,
+          "rmse": 94.75448887672987,
+          "mape": 59.73178621814176,
+          "r2": -1.1978452780333444,
+          "sesgo": -60.42222580645162
+        },
+        "media_mensual_3a": {
+          "mae": 76.52086021505377,
+          "mse": 9561.530850516127,
+          "rmse": 97.78308059432433,
+          "mape": 59.358130945467735,
+          "r2": -1.340587924694737,
+          "sesgo": -73.22703225806454
+        }
+      },
+      "referencia": "ingenuo_estacional",
+      "mejora_val_pct": -82.57,
+      "usa_modelo": false,
+      "metodo_app": "ingenuo_estacional",
+      "ajuste_conformal_banda": 0.5587,
+      "prueba": {
+        "gradient_boosting": {
+          "mae": 41.07925541246924,
+          "mse": 3128.786383818469,
+          "rmse": 55.93555563162369,
+          "mape": 51.261537781381975,
+          "r2": -1.2295847272173064,
+          "sesgo": -35.97230420867794,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 22.418752685179754,
+              "mape": 31.47511697680449
+            },
+            "meses_13_24": {
+              "mae": 27.21336993284812,
+              "mape": 55.00640702796266
+            },
+            "meses_25_mas": {
+              "mae": 96.83877805288742,
+              "mape": 78.76134045223365
+            }
+          }
+        },
+        "ingenuo_estacional": {
+          "mae": 30.41596774193548,
+          "mse": 1401.912457064516,
+          "rmse": 37.44212142847299,
+          "mape": 52.60517781131689,
+          "r2": 0.0009920078493654838,
+          "sesgo": -3.7927419354838707,
+          "por_horizonte": {
+            "meses_1_12": {
+              "mae": 31.08075,
+              "mape": 48.81370650066778
+            },
+            "meses_13_24": {
+              "mae": 22.426750000000002,
+              "mape": 67.17045987392216
+            },
+            "meses_25_mas": {
+              "mae": 42.972142857142856,
+              "mape": 34.13578795082064
+            }
+          }
+        },
+        "cobertura_p10_p90_pct": 100.0
+      },
+      "entrenado_con": "60 %",
+      "anual_prevision": {
+        "2026": 77.905,
+        "2027": 89.562,
+        "2028": 89.562,
+        "2029": 89.562,
+        "2030": 89.562,
+        "2031": 89.562,
+        "2032": 89.562,
+        "2033": 89.562,
+        "2034": 89.562,
+        "2035": 89.562,
+        "2036": 89.562
+      },
+      "empresa": {
+        "banda": "MWH70000-149999",
+        "impuestos": "X_VAT",
+        "semestres": [
+          "2024-S2",
+          "2025-S1",
+          "2025-S2",
+          "2026-S1"
+        ],
+        "diferencial_eur_mwh": 27.68
+      }
+    }
+  },
+  "clima": {
+    "temp_media_c": {
+      "titulo": "Temperatura media del mes (ºC)",
+      "puntos": 150,
+      "meses": 360,
+      "bloques": {
+        "entrenamiento": {
+          "desde": "1996-01-01",
+          "hasta": "2013-12-01",
+          "n": 216
+        },
+        "validacion": {
+          "desde": "2014-01-01",
+          "hasta": "2019-12-01",
+          "n": 72
+        },
+        "prueba": {
+          "desde": "2020-01-01",
+          "hasta": "2025-12-01",
+          "n": 72
+        }
+      },
+      "hiperparametros": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 40,
+        "l2_regularization": 1.0,
+        "max_iter": 300
+      },
+      "cv_dentro_del_60": [
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 0.9851748530661202
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 0.9929608706725742
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 1.0112748773390272
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 1.0171851979430686
+        }
+      ],
+      "validacion": {
+        "gradient_boosting": {
+          "mae": 1.069228336334536,
+          "mse": 1.917694246840564,
+          "rmse": 1.384808379105414,
+          "mape": 13.160939908242694,
+          "r2": 0.9576425162321199,
+          "sesgo": -0.6912964705856202
+        },
+        "climatologia_tendencia": {
+          "mae": 0.9798064967383964,
+          "mse": 1.6012003662784697,
+          "rmse": 1.2653854615406603,
+          "mape": 13.547869939264586,
+          "r2": 0.964633142829988,
+          "sesgo": -0.4682528912013147
+        },
+        "media_mensual_3a": {
+          "mae": 0.9755833641975308,
+          "mse": 1.608521721512346,
+          "rmse": 1.2682750969377055,
+          "mape": 13.714042397293047,
+          "r2": 0.9644714308229835,
+          "sesgo": -0.43661101851851863
+        }
+      },
+      "referencia": "climatologia_tendencia",
+      "mejora_val_pct": -9.44,
+      "usa_modelo": false,
+      "metodo_app": "climatologia_tendencia",
+      "ajuste_conformal_banda": 0.421,
+      "prueba": {
+        "gradient_boosting": {
+          "mae": 1.4678579550072983,
+          "mse": 3.4802616835899127,
+          "rmse": 1.8655459478634968,
+          "mape": 17.277022539139182,
+          "r2": 0.9232866714114999,
+          "sesgo": -1.3019767986328037
+        },
+        "climatologia_tendencia": {
+          "mae": 1.2960146076679535,
+          "mse": 2.671518096222236,
+          "rmse": 1.6344779277256196,
+          "mape": 17.222746517613874,
+          "r2": 0.9411133230262666,
+          "sesgo": -1.0729897843328362
+        },
+        "cobertura_p10_p90_pct": 66.69444444444444
+      },
+      "tendencia_media_por_decada": 0.041,
+      "entrenado_con": "60 %"
+    },
+    "temp_max_mes_c": {
+      "titulo": "Máxima del mes (ºC)",
+      "puntos": 150,
+      "meses": 360,
+      "bloques": {
+        "entrenamiento": {
+          "desde": "1996-01-01",
+          "hasta": "2013-12-01",
+          "n": 216
+        },
+        "validacion": {
+          "desde": "2014-01-01",
+          "hasta": "2019-12-01",
+          "n": 72
+        },
+        "prueba": {
+          "desde": "2020-01-01",
+          "hasta": "2025-12-01",
+          "n": 72
+        }
+      },
+      "hiperparametros": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 40,
+        "l2_regularization": 1.0,
+        "max_iter": 300
+      },
+      "cv_dentro_del_60": [
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 1.55208625842964
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 1.5879437245770822
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 1.5765708431082075
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 1.6201064245386152
+        }
+      ],
+      "validacion": {
+        "gradient_boosting": {
+          "mae": 1.5645734665530033,
+          "mse": 4.214810646410582,
+          "rmse": 2.053000400976722,
+          "mape": 6.702913128201003,
+          "r2": 0.9238870991770531,
+          "sesgo": -0.0452182221467912
+        },
+        "climatologia_tendencia": {
+          "mae": 1.5287807410114793,
+          "mse": 4.041392632250781,
+          "rmse": 2.0103215245952026,
+          "mape": 6.520048658003757,
+          "r2": 0.9270187578018358,
+          "sesgo": -0.08191797194511362
+        },
+        "media_mensual_3a": {
+          "mae": 1.6732722222222223,
+          "mse": 4.711284907407408,
+          "rmse": 2.1705494482751155,
+          "mape": 7.0298672514259435,
+          "r2": 0.9149215490352981,
+          "sesgo": -0.237412962962963
+        }
+      },
+      "referencia": "climatologia_tendencia",
+      "mejora_val_pct": -2.12,
+      "usa_modelo": false,
+      "metodo_app": "climatologia_tendencia",
+      "ajuste_conformal_banda": 0.56,
+      "prueba": {
+        "gradient_boosting": {
+          "mae": 1.6131784533787894,
+          "mse": 4.401028955236086,
+          "rmse": 2.0978629495837153,
+          "mape": 6.499116467595975,
+          "r2": 0.9207927953572936,
+          "sesgo": -0.5658882034185622
+        },
+        "climatologia_tendencia": {
+          "mae": 1.6000853422135586,
+          "mse": 4.316771407777892,
+          "rmse": 2.077684145335352,
+          "mape": 6.447725161760156,
+          "r2": 0.9223092145565523,
+          "sesgo": -0.577138686312732
+        },
+        "cobertura_p10_p90_pct": 78.02777777777777,
+        "aviso_meses_mas_35c": {
+          "reales": 1614,
+          "avisados": 2205,
+          "recall_pct": 95.04337050805452,
+          "precision_pct": 69.56916099773242
+        }
+      },
+      "tendencia_media_por_decada": 0.298,
+      "entrenado_con": "60 %"
+    },
+    "bulbo_humedo_medio_c": {
+      "titulo": "Bulbo húmedo medio (ºC)",
+      "puntos": 150,
+      "meses": 360,
+      "bloques": {
+        "entrenamiento": {
+          "desde": "1996-01-01",
+          "hasta": "2013-12-01",
+          "n": 216
+        },
+        "validacion": {
+          "desde": "2014-01-01",
+          "hasta": "2019-12-01",
+          "n": 72
+        },
+        "prueba": {
+          "desde": "2020-01-01",
+          "hasta": "2025-12-01",
+          "n": 72
+        }
+      },
+      "hiperparametros": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 40,
+        "l2_regularization": 1.0,
+        "max_iter": 300
+      },
+      "cv_dentro_del_60": [
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 0.8329019602398542
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 0.8488535361591767
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 0.8502751375084341
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 0.884902685378148
+        }
+      ],
+      "validacion": {
+        "gradient_boosting": {
+          "mae": 0.9606626649356809,
+          "mse": 1.5080827758793292,
+          "rmse": 1.2280402175333385,
+          "mape": 27.513144002581942,
+          "r2": 0.9506730998721691,
+          "sesgo": -0.6657370976176703
+        },
+        "climatologia_tendencia": {
+          "mae": 0.8572685753576934,
+          "mse": 1.1517475162846114,
+          "rmse": 1.073195003848141,
+          "mape": 29.20147189360219,
+          "r2": 0.9623282384648134,
+          "sesgo": -0.464763702652601
+        },
+        "media_mensual_3a": {
+          "mae": 0.8325927160493828,
+          "mse": 1.1435276439506172,
+          "rmse": 1.0693585198382334,
+          "mape": 22.083777862507215,
+          "r2": 0.9625970969307859,
+          "sesgo": -0.3941846296296296
+        }
+      },
+      "referencia": "media_mensual_3a",
+      "mejora_val_pct": -14.84,
+      "usa_modelo": false,
+      "metodo_app": "media_mensual_3a",
+      "ajuste_conformal_banda": 0.328,
+      "prueba": {
+        "gradient_boosting": {
+          "mae": 1.4409348776413788,
+          "mse": 3.2006169201150914,
+          "rmse": 1.7890268081040852,
+          "mape": 21.661962303160472,
+          "r2": 0.8922631414929559,
+          "sesgo": -1.364869501662231
+        },
+        "media_mensual_3a": {
+          "mae": 0.9613371296296295,
+          "mse": 1.4917866447222223,
+          "rmse": 1.2213871805132974,
+          "mape": 14.776820888166062,
+          "r2": 0.9497845538292797,
+          "sesgo": -0.6599752777777778
+        },
+        "cobertura_p10_p90_pct": 75.5
+      },
+      "tendencia_media_por_decada": -0.084,
+      "entrenado_con": "60 %"
+    },
+    "bulbo_humedo_max_c": {
+      "titulo": "Bulbo húmedo máximo del mes (ºC)",
+      "puntos": 150,
+      "meses": 360,
+      "bloques": {
+        "entrenamiento": {
+          "desde": "1996-01-01",
+          "hasta": "2013-12-01",
+          "n": 216
+        },
+        "validacion": {
+          "desde": "2014-01-01",
+          "hasta": "2019-12-01",
+          "n": 72
+        },
+        "prueba": {
+          "desde": "2020-01-01",
+          "hasta": "2025-12-01",
+          "n": 72
+        }
+      },
+      "hiperparametros": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 40,
+        "l2_regularization": 1.0,
+        "max_iter": 300
+      },
+      "cv_dentro_del_60": [
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 0.9541228727627017
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 0.9923095167958258
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 0.9790239719654736
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 1.0002916735693577
+        }
+      ],
+      "validacion": {
+        "gradient_boosting": {
+          "mae": 0.8406934457318044,
+          "mse": 1.182810757638937,
+          "rmse": 1.0875710356748827,
+          "mape": 6.896231585247765,
+          "r2": 0.9474531552526421,
+          "sesgo": -0.1124338274245961
+        },
+        "climatologia_tendencia": {
+          "mae": 0.8198102406547415,
+          "mse": 1.1004587459928457,
+          "rmse": 1.0490275239443652,
+          "mape": 6.741006226791729,
+          "r2": 0.9511116765694736,
+          "sesgo": -0.11521696976646402
+        },
+        "media_mensual_3a": {
+          "mae": 0.8972036728395061,
+          "mse": 1.330372415462963,
+          "rmse": 1.153417710746182,
+          "mape": 7.2080913922985514,
+          "r2": 0.9408976691156883,
+          "sesgo": -0.23747546296296299
+        }
+      },
+      "referencia": "climatologia_tendencia",
+      "mejora_val_pct": -3.67,
+      "usa_modelo": false,
+      "metodo_app": "climatologia_tendencia",
+      "ajuste_conformal_banda": 0.169,
+      "prueba": {
+        "gradient_boosting": {
+          "mae": 1.0087135399208476,
+          "mse": 1.6161454516467166,
+          "rmse": 1.2712770947542147,
+          "mape": 7.288480888374617,
+          "r2": 0.9265066343854254,
+          "sesgo": -0.6589012021106042
+        },
+        "climatologia_tendencia": {
+          "mae": 1.0088025964386729,
+          "mse": 1.5816969177660334,
+          "rmse": 1.2576553255029908,
+          "mape": 7.230586055414215,
+          "r2": 0.9280731633712908,
+          "sesgo": -0.6828807015632763
+        },
+        "cobertura_p10_p90_pct": 68.76851851851852
+      },
+      "tendencia_media_por_decada": 0.138,
+      "entrenado_con": "60 %"
+    },
+    "dias_mas_35c": {
+      "titulo": "Días con más de 35 ºC",
+      "puntos": 150,
+      "meses": 360,
+      "bloques": {
+        "entrenamiento": {
+          "desde": "1996-01-01",
+          "hasta": "2013-12-01",
+          "n": 216
+        },
+        "validacion": {
+          "desde": "2014-01-01",
+          "hasta": "2019-12-01",
+          "n": 72
+        },
+        "prueba": {
+          "desde": "2020-01-01",
+          "hasta": "2025-12-01",
+          "n": 72
+        }
+      },
+      "hiperparametros": {
+        "learning_rate": 0.05,
+        "max_leaf_nodes": 15,
+        "min_samples_leaf": 40,
+        "l2_regularization": 1.0,
+        "max_iter": 300
+      },
+      "cv_dentro_del_60": [
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 0.5034013138346066
+        },
+        {
+          "params": {
+            "learning_rate": 0.05,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 0.5293388755588687
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 15,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 0.5254103490147051
+        },
+        {
+          "params": {
+            "learning_rate": 0.1,
+            "max_leaf_nodes": 31,
+            "min_samples_leaf": 40,
+            "l2_regularization": 1.0,
+            "max_iter": 300
+          },
+          "mae_cv": 0.5238177503970352
+        }
+      ],
+      "validacion": {
+        "gradient_boosting": {
+          "mae": 0.6538801143896296,
+          "mse": 2.9101558230806432,
+          "rmse": 1.7059178828655976,
+          "mape": 60.71988404114247,
+          "r2": 0.8192966633442418,
+          "sesgo": 0.05710072120528403
+        },
+        "climatologia_tendencia": {
+          "mae": 0.6425860869038973,
+          "mse": 2.670766395849668,
+          "rmse": 1.6342479603321118,
+          "mape": 56.096183943745615,
+          "r2": 0.8341613203903223,
+          "sesgo": 0.018653824102740524
+        },
+        "media_mensual_3a": {
+          "mae": 0.538641975308642,
+          "mse": 3.3083950617283957,
+          "rmse": 1.8188994094584767,
+          "mape": 62.81258615650667,
+          "r2": 0.7945683795045405,
+          "sesgo": -0.16796296296296295
+        }
+      },
+      "referencia": "climatologia_tendencia",
+      "mejora_val_pct": -4.39,
+      "usa_modelo": false,
+      "metodo_app": "climatologia_tendencia",
+      "ajuste_conformal_banda": 0.317,
+      "prueba": {
+        "gradient_boosting": {
+          "mae": 0.8657139425146412,
+          "mse": 4.5834984247186235,
+          "rmse": 2.1409106531377304,
+          "mape": 55.834742488265974,
+          "r2": 0.8033775514969627,
+          "sesgo": -0.16203551127740967
+        },
+        "climatologia_tendencia": {
+          "mae": 0.8993045960261948,
+          "mse": 4.870244663095462,
+          "rmse": 2.2068630820908357,
+          "mape": 57.2326952025599,
+          "r2": 0.7910767405738847,
+          "sesgo": -0.21293465883754412
+        },
+        "cobertura_p10_p90_pct": 73.05555555555556
+      },
+      "tendencia_media_por_decada": 0.207,
+      "entrenado_con": "60 %"
+    }
+  },
+  "calendario": {
+    "reparto_pct": {
+      "aire_exterior": 62.5,
+      "adiabatica": 37.5
+    },
+    "ejemplos": {
+      "Madrid": "aire_exterior: nov-abr; adiabatica: may-oct",
+      "Barcelona": "aire_exterior: todo el año",
+      "Sevilla": "aire_exterior: nov-mar; adiabatica: abr-oct",
+      "Zaragoza": "aire_exterior: nov-mar; adiabatica: abr-oct",
+      "Bilbao": "aire_exterior: oct-may; adiabatica: jun-sep"
+    }
+  }
+}
