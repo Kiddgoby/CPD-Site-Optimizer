@@ -14,11 +14,18 @@ Qué hace, en orden:
    no sirve con este desbalance.
 2. Referencia ingenua: ordenar los municipios por población. El modelo tiene
    que ganarla para aportar algo.
+   Ajuste fino de gradient boosting (el algoritmo común de todos los modelos del
+   proyecto, docs/09_plan_modelos.md) SOLO con el 60 % de entrenamiento: validación
+   cruzada agrupada por provincia para elegir hiperparámetros (incluidos los pesos
+   de clase) y si basta con las 30 variables más importantes (importancia por
+   permutación fuera de pliegue, también dentro del 60 %). Se queda solo si mejora
+   la PR-AUC de validación del mejor candidato del paso 1.
 3. Ablación: el mejor modelo con las columnas de CPD en cartera (excluidas
    por fuga) para medir cuánto delatan la etiqueta.
 4. Importancia por permutación en validación (caída de PR-AUC), por variable
    y agrupada por tema.
-5. Evaluación final UNA vez en prueba (modelo entrenado con train + val).
+5. Evaluación final UNA vez en prueba con el modelo entrenado SOLO con el 60 %
+   de entrenamiento (validación y prueba quedan reservadas).
 6. Ranking de todos los municipios con predicciones fuera de muestra: 5
    pliegues agrupados por provincia, así cada municipio lo puntúa un modelo
    que no ha visto su provincia.
@@ -31,7 +38,8 @@ Qué hace, en orden:
        saturacion = mw_cpd_50km / (mw_cpd_50km + mw_libres_max_50km)
    puntuacion_ajustada = probabilidad x (1 - PESO_SATURACION x saturacion).
    indice_viabilidad (0-100) = percentil de la puntuación ajustada.
-8. Modelo final entrenado con todos los municipios (para el simulador).
+8. Modelo para el simulador: el entrenado con el 60 %. Con --reentrenar-todo se
+   reentrena con todos los municipios (las métricas no cambian).
 
 Salidas:
 - data/gold/ranking_municipios.parquet
@@ -39,10 +47,11 @@ Salidas:
 - docs/modelo/metricas.json y docs/07_modelo_viabilidad.md (informe)
 - docs/img/modelo/*.png (curvas PR e importancias)
 
-Uso: python -m src.models.clasificador
+Uso: python -m src.models.clasificador [--reentrenar-todo]
 """
 from __future__ import annotations
 
+import argparse
 import json
 import os
 from datetime import datetime
@@ -80,6 +89,7 @@ FIGURAS = ROOT_DIR / "docs" / "img" / "modelo"
 SEMILLA = split.SEMILLA
 KS = (10, 25, 50, 100)
 PESO_SATURACION = 0.5
+N_SELECCION = 30          # variables del conjunto reducido del ajuste fino
 CARTERA = ["n_cpd_cartera", "mw_cpd_cartera", "n_cpd_cartera_50km", "mw_cpd_cartera_50km"]
 
 # Tema de cada variable (para agrupar la importancia); se decide por subcadenas.
@@ -147,6 +157,52 @@ def candidatos() -> list[tuple[str, dict, Pipeline]]:
                 learning_rate=lr, min_samples_leaf=hoja, max_iter=300, l2_regularization=1.0,
                 class_weight="balanced", random_state=SEMILLA))])))
     return out
+
+
+def gradient_boosting(params: dict) -> Pipeline:
+    return Pipeline([("modelo", HistGradientBoostingClassifier(
+        max_iter=300, l2_regularization=1.0, random_state=SEMILLA, **params))])
+
+
+def rejilla_fina() -> list[dict]:
+    return [{"learning_rate": lr, "max_leaf_nodes": hojas, "min_samples_leaf": minimo, "class_weight": pesos}
+            for lr in (0.03, 0.1) for hojas in (7, 15, 31) for minimo in (20, 50)
+            for pesos in ("balanced", None)]
+
+
+def cv_agrupada(pipe, d: pd.DataFrame, cols: list[str], importancia: bool = False):
+    """PR-AUC en 5 pliegues agrupados por provincia dentro de d (y, si se pide, la importancia por
+    permutación de cada variable medida en el pliegue que el modelo no ha visto)."""
+    skf = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEMILLA)
+    y = d[split.ETIQUETA].astype(int)
+    pr, imp = [], []
+    for a, b in skf.split(d, y, groups=d[split.GRUPO]):
+        m = clone(pipe).fit(d.iloc[a][cols], y.iloc[a])
+        pr.append(float(average_precision_score(y.iloc[b], prob(m, d.iloc[b][cols]))))
+        if importancia:
+            r = permutation_importance(m, d.iloc[b][cols], y.iloc[b], scoring="average_precision",
+                                       n_repeats=3, random_state=SEMILLA, n_jobs=-1)
+            imp.append(r.importances_mean)
+    if importancia:
+        return pr, pd.Series(np.mean(imp, axis=0), index=cols).sort_values(ascending=False)
+    return pr
+
+
+def ajuste_fino(train: pd.DataFrame, cols: list[str]) -> tuple[dict, list[str], list[dict]]:
+    """Hiperparámetros y conjunto de variables de gradient boosting elegidos SOLO con el bloque de
+    entrenamiento (validación cruzada agrupada por provincia)."""
+    _, imp = cv_agrupada(gradient_boosting({"learning_rate": 0.1, "min_samples_leaf": 50,
+                                            "class_weight": "balanced"}), train, cols, importancia=True)
+    conjuntos = {"todas": cols, f"top{N_SELECCION}": list(imp.index[:N_SELECCION])}
+    filas = []
+    for nombre, cs in conjuntos.items():
+        for p in rejilla_fina():
+            pr = cv_agrupada(gradient_boosting(p), train, cs)
+            filas.append({"variables": nombre, "parametros": json.dumps(p), "pr_auc_cv": float(np.mean(pr)),
+                          "desv": float(np.std(pr))})
+            log.info("  ajuste fino %-6s %s PR-AUC CV %.3f", nombre, p, np.mean(pr))
+    mejor = max(filas, key=lambda f: f["pr_auc_cv"])
+    return mejor, conjuntos[mejor["variables"]], filas
 
 
 def prob(modelo, X: pd.DataFrame) -> np.ndarray:
@@ -241,6 +297,17 @@ def _tabla(filas: list[dict], columnas: list[str]) -> list[str]:
     return lineas
 
 
+def _ajuste_fino(res: dict) -> list[str]:
+    a = res["ajuste_fino"]
+    return [f"**Ajuste fino de gradient boosting** (el algoritmo común del proyecto), elegido solo con el "
+            f"60 % de entrenamiento (validación cruzada agrupada por provincia, {len(rejilla_fina()) * 2} "
+            f"combinaciones): {a['elegido']['parametros']} con {a['variables']} variables "
+            f"({a['elegido']['variables']}), PR-AUC en CV {a['elegido']['pr_auc_cv']:.3f} ± "
+            f"{a['elegido']['desv']:.3f}. En validación: {a['pr_auc_val']:.3f} frente a "
+            f"{a['mejor_candidato_val']:.3f} del mejor candidato -> "
+            + ("**se usa**." if a["se_usa"] else "no mejora, **se descarta** y se queda el candidato."), ""]
+
+
 def informe(res: dict, ranking: pd.DataFrame) -> str:
     sel, test = res["seleccion"], res["prueba"]
     L = ["# 07 · Modelo de viabilidad (fase 4)", "",
@@ -264,6 +331,7 @@ def informe(res: dict, ranking: pd.DataFrame) -> str:
     L += ["", f"**Elegido:** {sel['elegido']['familia']} {sel['elegido']['parametros']} "
           f"(PR-AUC en validación {sel['elegido']['pr_auc']:.3f}; azar {sel['azar']:.3f}; "
           f"ordenar por población {sel['referencia_poblacion']:.3f}).", "",
+          *_ajuste_fino(res),
           f"Validación cruzada agrupada por provincia sobre entrenamiento + validación (5 pliegues): "
           f"PR-AUC {res['validacion_cruzada']['media']:.3f} ± {res['validacion_cruzada']['desv']:.3f} "
           f"frente a {res['validacion_cruzada']['poblacion_media']:.3f} ± "
@@ -276,7 +344,9 @@ def informe(res: dict, ranking: pd.DataFrame) -> str:
           "no importen: la etiqueta mide dónde hay CPD hoy (decisiones pasadas, muy urbanas), no "
           "dónde serían viables. Por eso el índice final debe combinar este modelo con criterios "
           "expertos (índice 0-100 por temas).", "",
-          "## 3. Resultado en prueba (una sola vez)", ""]
+          "## 3. Resultado en prueba (una sola vez)", "",
+          "Con el modelo entrenado **solo con el 60 %** de entrenamiento: validación y prueba no se usan "
+          "para entrenar.", ""]
     L += _tabla([{"modelo": "elegido", **test["modelo"]}, {"modelo": "población", **test["referencia_poblacion"]}],
                 ["modelo", "pr_auc", "roc_auc", "precision@25", "recall@25", "recall@50", "recall@100"])
     L += ["", f"Hay {test['modelo']['positivos']} municipios con CPD en prueba. ",
@@ -327,13 +397,14 @@ def informe(res: dict, ranking: pd.DataFrame) -> str:
           "- Solo hay 84 positivos; con 16-17 por bloque las métricas tienen mucha varianza "
           "(ver la desviación de la validación cruzada).",
           "- La saturación y su peso son una propuesta; el índice experto 0-100 por temas está pendiente.",
-          "", "Salidas: `data/gold/ranking_municipios.parquet`, `data/gold/modelo_viabilidad.joblib`."]
+          "", "Salidas: `data/gold/ranking_municipios.parquet`, `data/gold/modelo_viabilidad.joblib` "
+          f"(entrenado con el {res['entrenado_con']} de los municipios)."]
     return "\n".join(L) + "\n"
 
 
 # --------------------------------------------------------------------- main
 @logged_etl("modelo_viabilidad", "gold", [split.DATOS_MODELO, FEATURES_VISTA], [RANKING, MODELO])
-def run() -> dict:
+def run(reentrenar_todo: bool = False) -> dict:
     df = split.cargar_modelo().reset_index(drop=True)
     cols = predictoras(df)
     partes = split.particionar(df)
@@ -353,6 +424,21 @@ def run() -> dict:
             mejor = ((familia, params, pipe), met, m)
     (familia, params, pipe), met_val, modelo_train = mejor
     ref_val = metricas(y_of["val"], partes["val"]["log_poblacion"].fillna(0))
+
+    # 2b. ajuste fino de gradient boosting dentro del 60 %; se queda solo si mejora en validación
+    fino, cols_fino, rejilla = ajuste_fino(partes["train"], cols)
+    pipe_fino = gradient_boosting(json.loads(fino["parametros"]))
+    m_fino = clone(pipe_fino).fit(partes["train"][cols_fino], y_of["train"])
+    met_fino = metricas(y_of["val"], prob(m_fino, partes["val"][cols_fino]))
+    base_val = met_val["pr_auc"]
+    usa_fino = met_fino["pr_auc"] > base_val
+    log.info("Ajuste fino (%s, %s): PR-AUC val %.3f frente a %.3f del mejor candidato -> %s",
+             fino["variables"], fino["parametros"], met_fino["pr_auc"], base_val,
+             "se usa" if usa_fino else "no mejora, se descarta")
+    if usa_fino:
+        familia, pipe, cols, met_val, modelo_train = "gradient_boosting", pipe_fino, cols_fino, met_fino, m_fino
+        params = {**json.loads(fino["parametros"]), "variables": fino["variables"]}
+        X_of = {b: partes[b][cols] for b in partes}
 
     # validación cruzada agrupada sobre train + val (estabilidad)
     trv = pd.concat([partes["train"], partes["val"]])
@@ -381,9 +467,8 @@ def run() -> dict:
                 .groupby("tema").agg(caida_pr_auc=("positiva", "sum"), variables=("variable", "count"))
                 .sort_values("caida_pr_auc", ascending=False).reset_index())
 
-    # 5. prueba, una sola vez
-    m_final_tv = clone(pipe).fit(trv[cols], trv[split.ETIQUETA].astype(int))
-    s_test = prob(m_final_tv, X_of["test"])
+    # 5. prueba, una sola vez, con el modelo entrenado solo con el 60 %
+    s_test = prob(modelo_train, X_of["test"])
     met_test = metricas(y_of["test"], s_test)
     ref_test = metricas(y_of["test"], partes["test"]["log_poblacion"].fillna(0))
     log.info("Prueba: PR-AUC %.3f (población %.3f, azar %.3f); recall@50 %.2f",
@@ -414,8 +499,9 @@ def run() -> dict:
              "mw_cpd_operativos_50km", "mw_cpd_cartera_50km", "mw_libres_max_50km"]]
     met_oof = metricas(rk[split.ETIQUETA].astype(int), rk["prob_cpd"])
 
-    # 8. modelo final con todos los municipios
-    m_todo = clone(pipe).fit(df[cols], df[split.ETIQUETA].astype(int))
+    # 8. modelo para el simulador: el del 60 % (o todos los municipios con --reentrenar-todo)
+    m_todo = (clone(pipe).fit(df[cols], df[split.ETIQUETA].astype(int)) if reentrenar_todo
+              else modelo_train)
 
     res = {
         "fecha": datetime.now().strftime("%Y-%m-%d %H:%M"),
@@ -428,6 +514,10 @@ def run() -> dict:
                       "elegido": {"familia": familia, "parametros": json.dumps(params),
                                   "pr_auc": met_val["pr_auc"]},
                       "azar": met_val["pr_auc_azar"], "referencia_poblacion": ref_val["pr_auc"]},
+        "ajuste_fino": {"elegido": fino, "pr_auc_val": met_fino["pr_auc"], "mejor_candidato_val": base_val,
+                        "se_usa": bool(usa_fino), "variables": len(cols_fino),
+                        "rejilla": sorted(rejilla, key=lambda f: -f["pr_auc_cv"])[:10]},
+        "entrenado_con": "100 %" if reentrenar_todo else "60 %",
         "validacion_cruzada": {"media": float(np.mean(cv)), "desv": float(np.std(cv)),
                                "pliegues": [round(float(v), 4) for v in cv],
                                "poblacion_media": float(np.mean(cv_pob)),
@@ -447,7 +537,8 @@ def run() -> dict:
     write_parquet_atomic(rk, RANKING)
     tmp = MODELO.with_name(MODELO.name + ".tmp")
     joblib.dump({"modelo": m_todo, "variables": cols, "familia": familia, "parametros": params,
-                 "entrenado": res["fecha"], "etiqueta": split.ETIQUETA}, tmp)
+                 "entrenado": res["fecha"], "etiqueta": split.ETIQUETA,
+                 "entrenado_con": res["entrenado_con"]}, tmp)
     os.replace(tmp, MODELO)
     FIGURAS.mkdir(parents=True, exist_ok=True)
     figura_pr({"modelo": (y_of["test"], s_test),
@@ -463,4 +554,7 @@ def run() -> dict:
 
 
 if __name__ == "__main__":
-    run()
+    ap = argparse.ArgumentParser(description="Clasificador de viabilidad (M1)")
+    ap.add_argument("--reentrenar-todo", action="store_true",
+                    help="guardar el modelo reentrenado con todos los municipios (las métricas no cambian)")
+    run(ap.parse_args().reentrenar_todo)

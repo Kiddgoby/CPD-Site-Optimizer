@@ -1,11 +1,11 @@
 # 07 · Modelo de viabilidad (fase 4)
 
-Generado por `python -m src.models.clasificador` el 2026-11-30 19:45. Métricas completas en [modelo/metricas.json](modelo/metricas.json).
+Generado por `python -m src.models.clasificador` el 2026-12-03 19:29. Métricas completas en [modelo/metricas.json](modelo/metricas.json).
 
 ## 1. Planteamiento
 
 - **Etiqueta:** `tiene_cpd_operativo` (84 municipios con CPD de 8135, 1 de cada 96).
-- **Variables:** 104 predictoras numéricas de `features_modelo.parquet` (sin las columnas con fuga ni los identificadores de `split.py`).
+- **Variables:** 30 predictoras numéricas de `features_modelo.parquet` (sin las columnas con fuga ni los identificadores de `split.py`).
 - **Partición:** train 4985 (51 con CPD), val 1599 (16 con CPD), test 1551 (17 con CPD). Agrupada por provincia: ninguna provincia está a la vez en entrenamiento y prueba.
 - **Métrica principal:** PR-AUC (precisión media). Con este desbalance, un modelo que diga siempre «no» acierta el 99 %, así que la exactitud no sirve. También se mide la precisión y la cobertura entre los k primeros municipios del ranking.
 
@@ -27,17 +27,21 @@ Se entrenan los candidatos con el bloque de entrenamiento y se comparan en valid
 | gradient_boosting | {"learning_rate": 0.1, "min_samples_leaf": 20} | 0.384 | 0.969 | 0.688 |
 | gradient_boosting | {"learning_rate": 0.1, "min_samples_leaf": 50} | 0.438 | 0.951 | 0.688 |
 
-**Elegido:** gradient_boosting {"learning_rate": 0.1, "min_samples_leaf": 50} (PR-AUC en validación 0.438; azar 0.010; ordenar por población 0.481).
+**Elegido:** gradient_boosting {"learning_rate": 0.03, "max_leaf_nodes": 31, "min_samples_leaf": 20, "class_weight": null, "variables": "top30"} (PR-AUC en validación 0.447; azar 0.010; ordenar por población 0.481).
 
-Validación cruzada agrupada por provincia sobre entrenamiento + validación (5 pliegues): PR-AUC 0.431 ± 0.109 frente a 0.455 ± 0.044 de ordenar por población; el modelo gana en 1 de 5 pliegues.
+**Ajuste fino de gradient boosting** (el algoritmo común del proyecto), elegido solo con el 60 % de entrenamiento (validación cruzada agrupada por provincia, 48 combinaciones): {"learning_rate": 0.03, "max_leaf_nodes": 31, "min_samples_leaf": 20, "class_weight": null} con 30 variables (top30), PR-AUC en CV 0.428 ± 0.124. En validación: 0.447 frente a 0.438 del mejor candidato -> **se usa**.
+
+Validación cruzada agrupada por provincia sobre entrenamiento + validación (5 pliegues): PR-AUC 0.425 ± 0.078 frente a 0.455 ± 0.044 de ordenar por población; el modelo gana en 1 de 5 pliegues.
 
 **Lectura:** con 16-17 municipios con CPD por bloque la varianza es grande. La población sola ya explica buena parte de dónde están hoy los CPD; el modelo aporta sobre todo al combinarla con conectividad (5G, fibra), tejido empresarial TIC y suelo industrial. Que la energía, el agua, el clima y los riesgos apenas pesen no significa que no importen: la etiqueta mide dónde hay CPD hoy (decisiones pasadas, muy urbanas), no dónde serían viables. Por eso el índice final debe combinar este modelo con criterios expertos (índice 0-100 por temas).
 
 ## 3. Resultado en prueba (una sola vez)
 
+Con el modelo entrenado **solo con el 60 %** de entrenamiento: validación y prueba no se usan para entrenar.
+
 | modelo | pr_auc | roc_auc | precision@25 | recall@25 | recall@50 | recall@100 |
 |---|---|---|---|---|---|---|
-| elegido | 0.527 | 0.989 | 0.480 | 0.706 | 0.882 | 0.941 |
+| elegido | 0.618 | 0.986 | 0.480 | 0.706 | 0.824 | 0.882 |
 | población | 0.450 | 0.982 | 0.440 | 0.647 | 0.824 | 0.941 |
 
 Hay 17 municipios con CPD en prueba. 
@@ -51,14 +55,14 @@ Importancia por permutación en validación: cuánto baja la PR-AUC al desordena
 
 | tema | caida_pr_auc | variables |
 |---|---|---|
-| Población y talento | 0.253 | 13 |
-| Economía | 0.184 | 14 |
-| Conectividad | 0.150 | 13 |
-| Territorio y accesos | 0.095 | 10 |
-| Agua y sequía | 0.019 | 13 |
-| Clima | 0.013 | 14 |
-| Riesgos | 0.008 | 12 |
-| Energía | 0.007 | 15 |
+| Población y talento | 0.449 | 8 |
+| Territorio y accesos | 0.250 | 5 |
+| Conectividad | 0.204 | 2 |
+| Economía | 0.128 | 4 |
+| Agua y sequía | 0.054 | 5 |
+| Energía | 0.034 | 2 |
+| Riesgos | 0.016 | 3 |
+| Clima | 0.000 | 1 |
 
 ## 5. Validación temporal: ¿acierta dónde llegan los CPD nuevos?
 
@@ -66,16 +70,16 @@ Ningún CPD trae fecha de apertura (el Observatorio no la publica y la fecha de 
 
 | modelo | pr_auc | roc_auc | recall@25 | recall@50 | recall@100 |
 |---|---|---|---|---|---|
-| elegido | 0.023 | 0.669 | 0.000 | 0.129 | 0.161 |
+| elegido | 0.023 | 0.721 | 0.065 | 0.065 | 0.161 |
 | población | 0.045 | 0.812 | 0.129 | 0.194 | 0.226 |
 
-Azar: PR-AUC 0.0039. De los 31 municipios con CPD futuro, 5 están entre los 100 primeros del ranking (de 8,051); puesto mediano 2555.
+Azar: PR-AUC 0.0039. De los 31 municipios con CPD futuro, 5 están entre los 100 primeros del ranking (de 8,051); puesto mediano 1696.
 
 Limitación: las variables son una foto actual (2024-2025), no la situación de cuando se decidió cada CPD; la validación temporal es aproximada.
 
 ## 6. Ablación: CPD en cartera
 
-Con las 4 columnas de cartera (planificados y en construcción) la PR-AUC de validación pasa de 0.438 a 0.416. No mejoran el modelo: se quedan fuera igualmente por fuga.
+Con las 4 columnas de cartera (planificados y en construcción) la PR-AUC de validación pasa de 0.447 a 0.433. No mejoran el modelo: se quedan fuera igualmente por fuga.
 
 ## 7. Ranking y regla de saturación
 
@@ -87,21 +91,21 @@ Cada municipio se puntúa con un modelo que no ha visto su provincia (5 pliegues
 
 | puesto | municipio | provincia | indice | saturacion |
 |---|---|---|---|---|
-| 1 | Burgos | Burgos | 100.000 | 0.000 |
-| 5 | Santa Cruz de Tenerife | Santa Cruz de Tenerife | 100.000 | 0.000 |
-| 6 | Alacant / Alicante | Alicante/Alacant | 99.900 | 0.000 |
-| 7 | Salamanca | Salamanca | 99.900 | 0.000 |
-| 10 | Alboraia / Alboraya | Valencia/València | 99.900 | 0.021 |
-| 12 | Mislata | Valencia/València | 99.900 | 0.021 |
-| 13 | Catarroja | Valencia/València | 99.900 | 0.021 |
-| 15 | Xirivella | Valencia/València | 99.800 | 0.021 |
-| 16 | Burjassot | Valencia/València | 99.800 | 0.021 |
-| 20 | Montcada / Moncada | Valencia/València | 99.800 | 0.021 |
-| 22 | Algeciras | Cádiz | 99.700 | 0.005 |
-| 23 | Mairena del Aljarafe | Sevilla | 99.700 | 0.003 |
-| 24 | Vitoria-Gasteiz | Araba/Álava | 99.700 | 0.170 |
-| 25 | Barakaldo | Bizkaia | 99.700 | 0.089 |
+| 2 | Santa Cruz de Tenerife | Santa Cruz de Tenerife | 100.000 | 0.000 |
+| 7 | Oleiros | Coruña, A | 99.900 | 0.000 |
+| 9 | Alboraia / Alboraya | Valencia/València | 99.900 | 0.021 |
+| 10 | Alacant / Alicante | Alicante/Alacant | 99.900 | 0.000 |
+| 12 | Vitoria-Gasteiz | Araba/Álava | 99.900 | 0.170 |
+| 16 | Burgos | Burgos | 99.800 | 0.000 |
+| 17 | Barakaldo | Bizkaia | 99.800 | 0.089 |
+| 18 | Catarroja | Valencia/València | 99.800 | 0.021 |
+| 20 | Pontevedra | Pontevedra | 99.800 | 0.000 |
+| 24 | Irun | Gipuzkoa | 99.700 | 0.000 |
 | 26 | Getxo | Bizkaia | 99.700 | 0.089 |
+| 27 | Salamanca | Salamanca | 99.700 | 0.000 |
+| 28 | Mairena del Aljarafe | Sevilla | 99.700 | 0.003 |
+| 29 | Manises | Valencia/València | 99.700 | 0.021 |
+| 35 | Adeje | Santa Cruz de Tenerife | 99.600 | 0.000 |
 
 ## 8. Limitaciones
 
@@ -109,4 +113,4 @@ Cada municipio se puntúa con un modelo que no ha visto su provincia (5 pliegues
 - Solo hay 84 positivos; con 16-17 por bloque las métricas tienen mucha varianza (ver la desviación de la validación cruzada).
 - La saturación y su peso son una propuesta; el índice experto 0-100 por temas está pendiente.
 
-Salidas: `data/gold/ranking_municipios.parquet`, `data/gold/modelo_viabilidad.joblib`.
+Salidas: `data/gold/ranking_municipios.parquet`, `data/gold/modelo_viabilidad.joblib` (entrenado con el 60 % de los municipios).
