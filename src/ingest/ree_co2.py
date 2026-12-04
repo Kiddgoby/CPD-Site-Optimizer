@@ -81,10 +81,44 @@ def tareas() -> list[tuple[str, str, dict, dict | None]]:
     return lista
 
 
+INICIO_MENSUAL = 2015   # primer año con emisiones mensuales en REData
+WIDGETS_MENSUALES = {"emisiones": "generacion/no-renovables-detalle-emisiones-CO2",
+                     "generacion": "generacion/estructura-generacion"}
+
+
+def descargar_mensual(tarea: tuple[str, str, int]) -> None:
+    """Emisiones (t CO2) y generación (MWh) nacionales mes a mes de un año: serie para la
+    previsión del factor de emisión (src/models/prevision.py, F3). La API limita el rango a un
+    año por petición; el año en curso se refresca cada día y los cerrados no se vuelven a pedir."""
+    nombre, widget, anio = tarea
+    destino = f"nacional_mensual/{nombre}_{anio}.json"
+    path = raw_path(SOURCE, destino)
+    key = f"{SOURCE}:{destino}"
+    edad = 24 * 60 * 60 if anio == CURRENT_YEAR else None
+    if cache_is_fresh(path, edad, validator=_valid):
+        if read_watermark(key) is None:
+            write_watermark(key, f"snapshot-sha256:{file_sha256(path)}", file=destino)
+        return
+    url = f"{BASE}/{widget}"
+    params = {"start_date": f"{anio}-01-01T00:00", "end_date": f"{anio}-12-31T23:59", "time_trunc": "month"}
+    data = http_get(url, params=params, headers=HEADERS).json()
+    if not isinstance(data, dict) or not data.get("included"):
+        raise DataValidationError(f"REData sin datos mensuales en {widget} {anio}: {str(data)[:200]}")
+    path = save_raw(SOURCE, destino, data, url, validator=_valid)
+    write_watermark(key, str(anio), file=destino, snapshot_sha256=file_sha256(path))
+
+
+def tareas_mensuales() -> list[tuple[str, str, int]]:
+    return [(n, w, a) for a in range(INICIO_MENSUAL, CURRENT_YEAR + 1) for n, w in WIDGETS_MENSUALES.items()]
+
+
 def run(workers: int = WORKERS) -> None:
     lista = tareas()
     log.info("REE CO2: %d consultas (%s a %s)", len(lista), START[:4], END[:4])
     fallidas = run_parallel(descargar, lista, workers=workers, label="REE CO2")
+    mensuales = tareas_mensuales()
+    log.info("REE CO2 mensual: %d consultas (%d a %d)", len(mensuales), INICIO_MENSUAL, CURRENT_YEAR)
+    fallidas += run_parallel(descargar_mensual, mensuales, workers=workers, label="REE CO2 mensual")
     if fallidas:
         raise DataValidationError(f"REE CO2: {len(fallidas)} consultas fallidas: "
                                   f"{[t[0] for t in fallidas]}")

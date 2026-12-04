@@ -25,7 +25,7 @@ from concurrent.futures import ThreadPoolExecutor
 from src.ingest import (ine, sepe, ree, osm, osm_pbf, peeringdb, aemet, sismicidad, topografia, openmeteo,
                         ree_capacidad, cables, cpd_observatorio, vivienda, inundaciones, hidrografia,
                         clima_historico, ine_extra, banda_ancha, ree_co2, riesgo_sismico,
-                        incendios, aqueduct)
+                        incendios, aqueduct, mibgas, eurostat_precios, ine_ipc)
 from src.ingest.common import log
 
 SOURCES = {
@@ -54,10 +54,14 @@ SOURCES = {
     "ree_co2": ree_co2.run,                    # CO2 por MWh: emisiones y mix por CCAA (~10 s)
     "riesgo_sismico": riesgo_sismico.run,      # NCSE-02 por municipio y PGA 2015 del IGN (~15 s)
     "incendios": incendios.run,                # áreas quemadas EFFIS desde 2016 (~20 s)
+    # --- Series para las previsiones de los modelos (03/12/2026) ---
+    "mibgas": mibgas.run,                      # precio diario del gas en España desde 2016 (~30 s)
+    "eurostat_precios": eurostat_precios.run,  # electricidad y gas para empresas, por semestre (~5 s)
+    "ine_ipc": ine_ipc.run,                    # IPC mensual del agua de red desde 2002 (~2 s)
 }
 
 NUEVAS = ["clima_historico", "aqueduct", "banda_ancha", "ine_extra", "ree_co2",
-          "riesgo_sismico", "incendios"]
+          "riesgo_sismico", "incendios", "mibgas", "eurostat_precios", "ine_ipc"]
 
 # Dependen de los ficheros de OpenStreetMap: se ejecutan en este orden y en un solo hilo.
 # Las rejillas de clima usan osm/municipios.json para quitar los puntos en el mar.
