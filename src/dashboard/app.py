@@ -25,6 +25,7 @@ from src.dashboard.vistas import (  # noqa: E402
     electricidad,
     infraestructuras,
     poblacion,
+    ranking,
     recomendaciones,
     tabla,
 )
@@ -36,6 +37,7 @@ st.caption("Viabilidad de centros de datos por municipio en España.")
 # Pestañas y el módulo que dibuja cada una.
 PESTANAS = [
     ("Recomendaciones", recomendaciones),
+    ("Ranking", ranking),
     ("Centros de datos", cpd),
     ("Electricidad", electricidad),
     ("Clima y riesgos", clima_riesgos),

@@ -42,6 +42,17 @@ def municipios() -> pd.DataFrame:
 
 
 @st.cache_data(ttl="1h", show_spinner=False)
+def resultados() -> pd.DataFrame:
+    """Tabla de resultados común (índice, puesto y notas por criterio), ya validada."""
+    from src.resultados import contrato
+
+    try:
+        return contrato.leer()
+    except FileNotFoundError as error:
+        raise DatosNoDisponibles(str(error)) from error
+
+
+@st.cache_data(ttl="1h", show_spinner=False)
 def cpd() -> pd.DataFrame:
     """Centros de datos de España con su municipio, provincia y comunidad."""
     return _leer("dash_cpd")
