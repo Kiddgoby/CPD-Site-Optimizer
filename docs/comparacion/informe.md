@@ -1,6 +1,6 @@
 # Comparación de modelos
 
-Generado por `python -m src.models.comparar` el 07/12/2026 03:42. Candidatos de: Arnau, Marc.
+Generado por `python -m src.models.comparar` el 07/12/2026 03:46. Candidatos de: Arnau, Marc.
 
 Todos los candidatos pasan por la misma partición y las mismas métricas. El ganador se elige en **validación**: un modelo tiene que bajar el error de la mejor referencia sin modelo al menos un 5 %. La prueba se enseña para comprobar que el resultado se mantiene, no para elegir.
 
@@ -104,8 +104,9 @@ Bloques: entrenamiento 2014-01-01 a 2021-08-01 (92); validación 2021-09-01 a 20
 | 2 | holt_winters | Marc | 18,2 % | 773,26 | 652,19 | 3,2 % | 0,584 | 1.145,90 | 4,1 % | 0,481 | -863,12 |
 | 3 | ingenuo_estacional | referencia | ref. | 945,18 | 763,44 | 3,7 % | 0,379 | 1.095,23 | 3,9 % | 0,526 | -817,45 |
 | 4 | media_mensual_3a | referencia | ref. | 1.088,85 | 898,33 | 4,4 % | 0,175 | 906,51 | 3,3 % | 0,675 | -475,75 |
-| 5 | regresion_tendencia | Marc | -22,3 % | 1.156,38 | 1.015,79 | 5,0 % | 0,070 | 1.078,34 | 3,7 % | 0,540 | -664,15 |
-| 6 | media_mensual | referencia | ref. | 1.203,82 | 1.056,15 | 5,2 % | -0,008 | 778,87 | 3,1 % | 0,760 | 191,20 |
+| 5 | gradient_boosting | Arnau | -19,6 % | 1.130,93 | 883,41 | 4,3 % | 0,111 | 1.745,39 | 5,9 % | -0,204 | -1.275,24 |
+| 6 | regresion_tendencia | Marc | -22,3 % | 1.156,38 | 1.015,79 | 5,0 % | 0,070 | 1.078,34 | 3,7 % | 0,540 | -664,15 |
+| 7 | media_mensual | referencia | ref. | 1.203,82 | 1.056,15 | 5,2 % | -0,008 | 778,87 | 3,1 % | 0,760 | 191,20 |
 
 ## poblacion
 
@@ -134,5 +135,12 @@ Bloques: entrenamiento  (4985, 51 positivos); validación  (1599, 16 positivos);
 | 2 | gradient_boosting | Arnau | -16,1 % | 0,404 | 0,964 | 0,625 | 0,554 | 0,941 |
 | 3 | logistica | Arnau | -19,1 % | 0,390 | 0,961 | 0,688 | 0,573 | 0,941 |
 | 4 | random_forest | Arnau | -22,4 % | 0,373 | 0,970 | 0,625 | 0,609 | 0,824 |
+
+## Ficheros con problemas
+
+- `src.models.candidatos.arnau_prevision` precio_mensual : sin datos: FileNotFoundError(2, 'No such file or directory')
+- `src.models.candidatos.arnau_prevision` co2 : sin datos: FileNotFoundError(2, 'No such file or directory')
+- `src.models.candidatos.arnau_prevision` gas : sin datos: FileNotFoundError(2, 'No such file or directory')
+- `src.models.candidatos.arnau_prevision` agua : sin datos: FileNotFoundError(2, 'No such file or directory')
 
 ![Mejora sobre la referencia](../img/comparacion/resumen.png)

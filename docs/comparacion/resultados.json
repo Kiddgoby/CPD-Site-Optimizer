@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-07T03:42:23",
+  "generado": "2026-12-07T03:46:19",
   "reparto": [
     0.6,
     0.2,
@@ -130,7 +130,7 @@
             "r2": 0.9547483023193724,
             "sesgo": -0.6344805517311151
           },
-          "segundos": 0.02,
+          "segundos": 0.03,
           "puesto": 3,
           "mejora_pct": -1.26
         },
@@ -155,7 +155,7 @@
             "r2": 0.9492073566654835,
             "sesgo": -0.7437435735831319
           },
-          "segundos": 0.16,
+          "segundos": 0.14,
           "puesto": 4,
           "mejora_pct": -2.72
         },
@@ -180,7 +180,7 @@
             "r2": 0.9571244178421929,
             "sesgo": -0.5784878403234699
           },
-          "segundos": 0.48,
+          "segundos": 0.44,
           "puesto": 2,
           "mejora_pct": -0.27
         }
@@ -365,7 +365,7 @@
             "r2": 0.36145903511935296,
             "sesgo": -3.7018941739328914
           },
-          "segundos": 0.26,
+          "segundos": 0.28,
           "puesto": 2,
           "mejora_pct": -0.93
         }
@@ -525,7 +525,7 @@
             "r2": 0.7493232447528126,
             "sesgo": -0.4345283333760313
           },
-          "segundos": 0.14,
+          "segundos": 0.15,
           "puesto": 3,
           "mejora_pct": 2.06
         },
@@ -710,7 +710,7 @@
             "r2": 0.8611634308722096,
             "sesgo": 0.7031301538613761
           },
-          "segundos": 0.13,
+          "segundos": 0.12,
           "puesto": 4,
           "mejora_pct": -7.31
         },
@@ -735,7 +735,7 @@
             "r2": 0.8646293460395723,
             "sesgo": 0.6117273640841696
           },
-          "segundos": 0.21,
+          "segundos": 0.23,
           "puesto": 5,
           "mejora_pct": -24.54
         }
@@ -1007,7 +1007,7 @@
             "sesgo": 191.1961725052793
           },
           "segundos": 0.0,
-          "puesto": 6
+          "puesto": 7
         },
         {
           "tarea": "demanda",
@@ -1035,6 +1035,31 @@
         },
         {
           "tarea": "demanda",
+          "candidato": "gradient_boosting",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "descripcion": "Gradient boosting sobre el mes respecto a la media del último año, recursivo (F1)",
+          "origen": "src.models.candidatos.arnau_prevision",
+          "val": {
+            "mae": 883.4117802348018,
+            "rmse": 1130.9259900584398,
+            "mape": 4.3304337240923285,
+            "r2": 0.11052833310088606,
+            "sesgo": 341.3605680711511
+          },
+          "prueba": {
+            "mae": 1306.0221693013636,
+            "rmse": 1745.3921762380457,
+            "mape": 5.895381517105841,
+            "r2": -0.20446384435769493,
+            "sesgo": -1275.2376134513665
+          },
+          "segundos": 0.37,
+          "puesto": 5,
+          "mejora_pct": -19.65
+        },
+        {
+          "tarea": "demanda",
           "candidato": "regresion_tendencia",
           "autor": "Marc",
           "sin_modelo": false,
@@ -1055,7 +1080,7 @@
             "sesgo": -664.1548146224994
           },
           "segundos": 0.01,
-          "puesto": 5,
+          "puesto": 6,
           "mejora_pct": -22.34
         },
         {
@@ -1355,7 +1380,7 @@
             "precision@100": 0.16,
             "recall@100": 0.9411764705882353
           },
-          "segundos": 0.02,
+          "segundos": 0.01,
           "puesto": 1
         },
         {
@@ -1385,7 +1410,7 @@
             "precision@100": 0.16,
             "recall@100": 0.9411764705882353
           },
-          "segundos": 0.16,
+          "segundos": 0.12,
           "puesto": 3,
           "mejora_pct": -19.06
         },
@@ -1416,7 +1441,7 @@
             "precision@100": 0.17,
             "recall@100": 1.0
           },
-          "segundos": 4.63,
+          "segundos": 4.43,
           "puesto": 4,
           "mejora_pct": -22.45
         },
@@ -1447,7 +1472,7 @@
             "precision@100": 0.16,
             "recall@100": 0.9411764705882353
           },
-          "segundos": 9.8,
+          "segundos": 9.73,
           "puesto": 2,
           "mejora_pct": -16.05
         }
@@ -1464,5 +1489,30 @@
       }
     }
   ],
-  "errores": []
+  "errores": [
+    {
+      "origen": "src.models.candidatos.arnau_prevision",
+      "tarea": "precio_mensual",
+      "candidato": "",
+      "error": "sin datos: FileNotFoundError(2, 'No such file or directory')"
+    },
+    {
+      "origen": "src.models.candidatos.arnau_prevision",
+      "tarea": "co2",
+      "candidato": "",
+      "error": "sin datos: FileNotFoundError(2, 'No such file or directory')"
+    },
+    {
+      "origen": "src.models.candidatos.arnau_prevision",
+      "tarea": "gas",
+      "candidato": "",
+      "error": "sin datos: FileNotFoundError(2, 'No such file or directory')"
+    },
+    {
+      "origen": "src.models.candidatos.arnau_prevision",
+      "tarea": "agua",
+      "candidato": "",
+      "error": "sin datos: FileNotFoundError(2, 'No such file or directory')"
+    }
+  ]
 }
