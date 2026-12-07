@@ -1,0 +1,1308 @@
+{
+  "generado": "2026-12-07T03:35:19",
+  "reparto": [
+    0.6,
+    0.2,
+    0.2
+  ],
+  "mejora_minima": 0.05,
+  "autores": [
+    "Marc"
+  ],
+  "tareas": [
+    {
+      "tarea": "temperatura",
+      "tipo": "serie",
+      "descripcion": "Temperatura media mensual de España",
+      "unidad": "°C",
+      "bloques": {
+        "entrenamiento": {
+          "desde": "1996-01-01",
+          "hasta": "2013-12-01",
+          "n": 216
+        },
+        "validacion": {
+          "desde": "2014-01-01",
+          "hasta": "2019-12-01",
+          "n": 72
+        },
+        "prueba": {
+          "desde": "2020-01-01",
+          "hasta": "2025-12-01",
+          "n": 72
+        }
+      },
+      "tamano": {
+        "puntos": 360
+      },
+      "filas": [
+        {
+          "tarea": "temperatura",
+          "candidato": "ingenuo_estacional",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Repite los 12 últimos meses",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 1.19957037037037,
+            "rmse": 1.5140784971818317,
+            "mape": 8.650768371221144,
+            "r2": 0.9261886907681467,
+            "sesgo": -0.8837698148148143
+          },
+          "prueba": {
+            "mae": 0.9943894444444447,
+            "rmse": 1.2510144315709415,
+            "mape": 6.990987614842455,
+            "r2": 0.949388502123789,
+            "sesgo": -0.6173037037037038
+          },
+          "segundos": 0.0,
+          "puesto": 6
+        },
+        {
+          "tarea": "temperatura",
+          "candidato": "media_mensual",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Media histórica de cada mes",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 0.8687526748971195,
+            "rmse": 1.0864710958924966,
+            "mape": 6.483918857551275,
+            "r2": 0.9619930972754441,
+            "sesgo": -0.516866450617284
+          },
+          "prueba": {
+            "mae": 1.1708846296296298,
+            "rmse": 1.4317399881693804,
+            "mape": 7.932525408140521,
+            "r2": 0.9337092609167736,
+            "sesgo": -1.0166931712962963
+          },
+          "segundos": 0.0,
+          "puesto": 5
+        },
+        {
+          "tarea": "temperatura",
+          "candidato": "media_mensual_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Media de cada mes en los 3 últimos años",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 0.8377282716049379,
+            "rmse": 1.0512974662488024,
+            "mape": 6.364105623022093,
+            "r2": 0.9644141486088393,
+            "sesgo": -0.43661166666666607
+          },
+          "prueba": {
+            "mae": 0.9706364814814816,
+            "rmse": 1.2036207429365617,
+            "mape": 6.746818939414423,
+            "r2": 0.9531506166794095,
+            "sesgo": -0.6513451851851854
+          },
+          "segundos": 0.0,
+          "puesto": 1
+        },
+        {
+          "tarea": "temperatura",
+          "candidato": "regresion_tendencia",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Regresión lineal: tendencia + mes",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 0.8549574968865125,
+            "rmse": 1.0645880324358155,
+            "mape": 6.410424806900086,
+            "r2": 0.9635087042442947,
+            "sesgo": -0.4682529040056487
+          },
+          "prueba": {
+            "mae": 0.9546846814144025,
+            "rmse": 1.1829194232377203,
+            "mape": 6.569477186411023,
+            "r2": 0.9547483023193724,
+            "sesgo": -0.6344805517311151
+          },
+          "segundos": 0.02,
+          "puesto": 3,
+          "mejora_pct": -1.26
+        },
+        {
+          "tarea": "temperatura",
+          "candidato": "holt_winters",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Holt-Winters aditivo con tendencia amortiguada",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 0.8646894976556361,
+            "rmse": 1.0798929328267481,
+            "mape": 6.464653081171895,
+            "r2": 0.9624519382528176,
+            "sesgo": -0.49883393702281686
+          },
+          "prueba": {
+            "mae": 1.0181780925478994,
+            "rmse": 1.2532512076207982,
+            "mape": 6.953896635861945,
+            "r2": 0.9492073566654835,
+            "sesgo": -0.7437435735831319
+          },
+          "segundos": 0.14,
+          "puesto": 4,
+          "mejora_pct": -2.72
+        },
+        {
+          "tarea": "temperatura",
+          "candidato": "sarima",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "SARIMA (0,1,1)(0,1,1)12",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 0.8467008255747939,
+            "rmse": 1.0541672349462075,
+            "mape": 6.370382487710478,
+            "r2": 0.9642196032008759,
+            "sesgo": -0.474355594182877
+          },
+          "prueba": {
+            "mae": 0.9201961912039118,
+            "rmse": 1.1514437831376232,
+            "mape": 6.37975627362465,
+            "r2": 0.9571244178421929,
+            "sesgo": -0.5784878403234699
+          },
+          "segundos": 0.39,
+          "puesto": 2,
+          "mejora_pct": -0.27
+        }
+      ],
+      "decision": {
+        "metrica": "rmse",
+        "ganador": "media_mensual_3a",
+        "autor": "referencia",
+        "es_modelo": false,
+        "mejor_modelo": "sarima",
+        "autor_mejor_modelo": "Marc",
+        "mejora_pct": -0.27,
+        "motivo": "ningún modelo gana a la referencia (el mejor, sarima de Marc, queda un 0,3 % peor)"
+      }
+    },
+    {
+      "tarea": "lluvia",
+      "tipo": "serie",
+      "descripcion": "Lluvia mensual (media de la rejilla)",
+      "unidad": "mm",
+      "bloques": {
+        "entrenamiento": {
+          "desde": "1996-01-01",
+          "hasta": "2013-12-01",
+          "n": 216
+        },
+        "validacion": {
+          "desde": "2014-01-01",
+          "hasta": "2019-12-01",
+          "n": 72
+        },
+        "prueba": {
+          "desde": "2020-01-01",
+          "hasta": "2025-12-01",
+          "n": 72
+        }
+      },
+      "tamano": {
+        "puntos": 360
+      },
+      "filas": [
+        {
+          "tarea": "lluvia",
+          "candidato": "ingenuo_estacional",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Repite los 12 últimos meses",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 20.508541666666666,
+            "rmse": 29.429315046394443,
+            "mape": 55.12116282351247,
+            "r2": -0.2840127604412501,
+            "sesgo": 1.074367592592592
+          },
+          "prueba": {
+            "mae": 22.18910740740741,
+            "rmse": 30.245077900997508,
+            "mape": 54.31121577157866,
+            "r2": -0.2272133465639281,
+            "sesgo": -2.4761629629629636
+          },
+          "segundos": 0.0,
+          "puesto": 6
+        },
+        {
+          "tarea": "lluvia",
+          "candidato": "media_mensual",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Media histórica de cada mes",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 15.898969341563786,
+            "rmse": 21.027882089433096,
+            "mape": 45.81243532465403,
+            "r2": 0.3444586403622656,
+            "sesgo": 0.9915848765432107
+          },
+          "prueba": {
+            "mae": 16.034236959876544,
+            "rmse": 21.55809866449062,
+            "mape": 46.23858138783358,
+            "r2": 0.3765070238676981,
+            "sesgo": -2.6491307870370386
+          },
+          "segundos": 0.0,
+          "puesto": 3
+        },
+        {
+          "tarea": "lluvia",
+          "candidato": "media_mensual_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Media de cada mes en los 3 últimos años",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 15.93940401234568,
+            "rmse": 20.413014520830426,
+            "mape": 42.17771779162917,
+            "r2": 0.38223497014925123,
+            "sesgo": -3.3231231481481474
+          },
+          "prueba": {
+            "mae": 16.97602962962963,
+            "rmse": 21.626416961219793,
+            "mape": 53.371230172056514,
+            "r2": 0.3725490243411954,
+            "sesgo": -1.3044759259259266
+          },
+          "segundos": 0.0,
+          "puesto": 1
+        },
+        {
+          "tarea": "lluvia",
+          "candidato": "regresion_tendencia",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Regresión lineal: tendencia + mes",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 16.214773363464936,
+            "rmse": 21.26597613512043,
+            "mape": 43.313159585286016,
+            "r2": 0.3295294976006017,
+            "sesgo": -2.671658054313256
+          },
+          "prueba": {
+            "mae": 16.089490818404464,
+            "rmse": 21.930146743346633,
+            "mape": 43.20665469068023,
+            "r2": 0.35480093348467934,
+            "sesgo": -4.809679881239998
+          },
+          "segundos": 0.01,
+          "puesto": 5,
+          "mejora_pct": -4.18
+        },
+        {
+          "tarea": "lluvia",
+          "candidato": "holt_winters",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Holt-Winters aditivo con tendencia amortiguada",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 15.991832883753736,
+            "rmse": 21.0808906755728,
+            "mape": 45.362647347740875,
+            "r2": 0.34114940362920376,
+            "sesgo": 0.2643115183372476
+          },
+          "prueba": {
+            "mae": 16.089563329804296,
+            "rmse": 21.616567037333862,
+            "mape": 45.46957731603046,
+            "r2": 0.373120449272097,
+            "sesgo": -3.1878144661643173
+          },
+          "segundos": 0.13,
+          "puesto": 4,
+          "mejora_pct": -3.27
+        },
+        {
+          "tarea": "lluvia",
+          "candidato": "sarima",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "SARIMA (0,1,1)(0,1,1)12",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 15.70794532226254,
+            "rmse": 20.60221279049019,
+            "mape": 42.11624090839485,
+            "r2": 0.37073037568863076,
+            "sesgo": -2.999547139440361
+          },
+          "prueba": {
+            "mae": 16.181857261225883,
+            "rmse": 21.81669974403832,
+            "mape": 46.070817520636496,
+            "r2": 0.36145903511935296,
+            "sesgo": -3.7018941739328914
+          },
+          "segundos": 0.25,
+          "puesto": 2,
+          "mejora_pct": -0.93
+        }
+      ],
+      "decision": {
+        "metrica": "rmse",
+        "ganador": "media_mensual_3a",
+        "autor": "referencia",
+        "es_modelo": false,
+        "mejor_modelo": "sarima",
+        "autor_mejor_modelo": "Marc",
+        "mejora_pct": -0.93,
+        "motivo": "ningún modelo gana a la referencia (el mejor, sarima de Marc, queda un 0,9 % peor)"
+      }
+    },
+    {
+      "tarea": "calor_extremo",
+      "tipo": "serie",
+      "descripcion": "Días al mes con máxima por encima de 35 °C",
+      "unidad": "días",
+      "bloques": {
+        "entrenamiento": {
+          "desde": "1996-01-01",
+          "hasta": "2013-12-01",
+          "n": 216
+        },
+        "validacion": {
+          "desde": "2014-01-01",
+          "hasta": "2019-12-01",
+          "n": 72
+        },
+        "prueba": {
+          "desde": "2020-01-01",
+          "hasta": "2025-12-01",
+          "n": 72
+        }
+      },
+      "tamano": {
+        "puntos": 360
+      },
+      "filas": [
+        {
+          "tarea": "calor_extremo",
+          "candidato": "ingenuo_estacional",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Repite los 12 últimos meses",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 0.42574074074074075,
+            "rmse": 0.9782543030733275,
+            "mape": 54.1246261860266,
+            "r2": 0.7762675014426658,
+            "sesgo": -0.28740740740740744
+          },
+          "prueba": {
+            "mae": 0.5183333333333333,
+            "rmse": 1.1976020279224442,
+            "mape": 132.94578947020074,
+            "r2": 0.8203373888536288,
+            "sesgo": -0.3272222222222222
+          },
+          "segundos": 0.0,
+          "puesto": 6
+        },
+        {
+          "tarea": "calor_extremo",
+          "candidato": "media_mensual",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Media histórica de cada mes",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 0.40610082304526746,
+            "rmse": 0.8906772390803646,
+            "mape": 55.155282337958454,
+            "r2": 0.8145331707516168,
+            "sesgo": -0.22999999999999993
+          },
+          "prueba": {
+            "mae": 0.6259336419753088,
+            "rmse": 1.4452570408389818,
+            "mape": 77.34358651709117,
+            "r2": 0.7383487285955215,
+            "sesgo": -0.528425925925926
+          },
+          "segundos": 0.0,
+          "puesto": 4
+        },
+        {
+          "tarea": "calor_extremo",
+          "candidato": "media_mensual_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Media de cada mes en los 3 últimos años",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 0.40154320987654324,
+            "rmse": 0.9386574336667121,
+            "mape": 68.11776173490408,
+            "r2": 0.7940130123099143,
+            "sesgo": -0.1679629629629629
+          },
+          "prueba": {
+            "mae": 0.5697530864197531,
+            "rmse": 1.2742839512751332,
+            "mape": 89.19697297235862,
+            "r2": 0.7965933773856699,
+            "sesgo": -0.3472222222222222
+          },
+          "segundos": 0.0,
+          "puesto": 5
+        },
+        {
+          "tarea": "calor_extremo",
+          "candidato": "regresion_tendencia",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Regresión lineal: tendencia + mes",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 0.5318913319063717,
+            "rmse": 0.8595253559587448,
+            "mape": 147.9985612884726,
+            "r2": 0.8272798825638457,
+            "sesgo": 0.01788441692464566
+          },
+          "prueba": {
+            "mae": 0.7573744363929128,
+            "rmse": 1.3601422560057828,
+            "mape": 187.30722022915302,
+            "r2": 0.7682598262819915,
+            "sesgo": -0.22984621578100198
+          },
+          "segundos": 0.01,
+          "puesto": 2,
+          "mejora_pct": 3.5
+        },
+        {
+          "tarea": "calor_extremo",
+          "candidato": "holt_winters",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Holt-Winters aditivo con tendencia amortiguada",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 0.45154453419608753,
+            "rmse": 0.8723281505134857,
+            "mape": 80.17842244405632,
+            "r2": 0.8220961633562808,
+            "sesgo": -0.13730763065397678
+          },
+          "prueba": {
+            "mae": 0.6634268851547018,
+            "rmse": 1.414622956032051,
+            "mape": 108.8646466222013,
+            "r2": 0.7493232447528126,
+            "sesgo": -0.4345283333760313
+          },
+          "segundos": 0.14,
+          "puesto": 3,
+          "mejora_pct": 2.06
+        },
+        {
+          "tarea": "calor_extremo",
+          "candidato": "sarima",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "SARIMA (0,1,1)(0,1,1)12",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 0.393290307428396,
+            "rmse": 0.8570004785957626,
+            "mape": 58.60720174252773,
+            "r2": 0.8282931315355089,
+            "sesgo": -0.1585774089345178
+          },
+          "prueba": {
+            "mae": 0.6420639275863875,
+            "rmse": 1.2665223315123573,
+            "mape": 142.30266830449307,
+            "r2": 0.7990637165265246,
+            "sesgo": -0.2626427897338362
+          },
+          "segundos": 0.24,
+          "puesto": 1,
+          "mejora_pct": 3.78
+        }
+      ],
+      "decision": {
+        "metrica": "rmse",
+        "ganador": "media_mensual",
+        "autor": "referencia",
+        "es_modelo": false,
+        "mejor_modelo": "sarima",
+        "autor_mejor_modelo": "Marc",
+        "mejora_pct": 3.78,
+        "motivo": "el mejor modelo (sarima, Marc) solo mejora un 3,8 % (hace falta un 5 %): no compensa"
+      }
+    },
+    {
+      "tarea": "humedad",
+      "tipo": "serie",
+      "descripcion": "Humedad relativa media mensual",
+      "unidad": "%",
+      "bloques": {
+        "entrenamiento": {
+          "desde": "1996-01-01",
+          "hasta": "2013-12-01",
+          "n": 216
+        },
+        "validacion": {
+          "desde": "2014-01-01",
+          "hasta": "2019-12-01",
+          "n": 72
+        },
+        "prueba": {
+          "desde": "2020-01-01",
+          "hasta": "2025-12-01",
+          "n": 72
+        }
+      },
+      "tamano": {
+        "puntos": 360
+      },
+      "filas": [
+        {
+          "tarea": "humedad",
+          "candidato": "ingenuo_estacional",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Repite los 12 últimos meses",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 3.3436588888888905,
+            "rmse": 4.218295814277595,
+            "mape": 4.863116288973137,
+            "r2": 0.7269861296837494,
+            "sesgo": 1.6741987037037047
+          },
+          "prueba": {
+            "mae": 3.584624351851853,
+            "rmse": 4.50964585361263,
+            "mape": 5.005750982087057,
+            "r2": 0.7220846942923708,
+            "sesgo": -1.717107500000002
+          },
+          "segundos": 0.0,
+          "puesto": 6
+        },
+        {
+          "tarea": "humedad",
+          "candidato": "media_mensual",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Media histórica de cada mes",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 2.4054650308641983,
+            "rmse": 3.092833032994054,
+            "mape": 3.4995439498288956,
+            "r2": 0.8532346285637591,
+            "sesgo": 0.9430988271604913
+          },
+          "prueba": {
+            "mae": 2.520237816358025,
+            "rmse": 3.1097767648015093,
+            "mape": 3.6175537595663525,
+            "r2": 0.8678442636873763,
+            "sesgo": 0.0693962500000004
+          },
+          "segundos": 0.0,
+          "puesto": 2
+        },
+        {
+          "tarea": "humedad",
+          "candidato": "media_mensual_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Media de cada mes en los 3 últimos años",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 2.597667901234571,
+            "rmse": 3.175502485613103,
+            "mape": 3.7434390954644208,
+            "r2": 0.8452838813789354,
+            "sesgo": 0.11698703703703453
+          },
+          "prueba": {
+            "mae": 2.602244969135803,
+            "rmse": 3.2919923874045387,
+            "mape": 3.713953663057881,
+            "r2": 0.8519033500547328,
+            "sesgo": -0.6930767592592614
+          },
+          "segundos": 0.0,
+          "puesto": 3
+        },
+        {
+          "tarea": "humedad",
+          "candidato": "regresion_tendencia",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Regresión lineal: tendencia + mes",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 2.377230140815888,
+            "rmse": 2.9537521419720445,
+            "mape": 3.4107374497491607,
+            "r2": 0.8661375569511937,
+            "sesgo": -0.08093865477935264
+          },
+          "prueba": {
+            "mae": 2.589903039197493,
+            "rmse": 3.2891825156204475,
+            "mape": 3.6442927972261057,
+            "r2": 0.8521560572026152,
+            "sesgo": -1.1246800833331554
+          },
+          "segundos": 0.01,
+          "puesto": 1,
+          "mejora_pct": 4.5
+        },
+        {
+          "tarea": "humedad",
+          "candidato": "holt_winters",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Holt-Winters aditivo con tendencia amortiguada",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 2.7339906124473394,
+            "rmse": 3.3189004290584214,
+            "mape": 3.8743566721445992,
+            "r2": 0.8309951787011901,
+            "sesgo": -1.519819421220536
+          },
+          "prueba": {
+            "mae": 2.6063351519331457,
+            "rmse": 3.1874115459703662,
+            "mape": 3.7875846142135683,
+            "r2": 0.8611634308722096,
+            "sesgo": 0.7031301538613761
+          },
+          "segundos": 0.12,
+          "puesto": 4,
+          "mejora_pct": -7.31
+        },
+        {
+          "tarea": "humedad",
+          "candidato": "sarima",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "SARIMA (0,1,1)(0,1,1)12",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 3.1624464191192994,
+            "rmse": 3.8519005290973123,
+            "mape": 4.47383526870028,
+            "r2": 0.7723536064117444,
+            "sesgo": -2.422590189172716
+          },
+          "prueba": {
+            "mae": 2.5615796395135724,
+            "rmse": 3.147374837659081,
+            "mape": 3.7175524734237984,
+            "r2": 0.8646293460395723,
+            "sesgo": 0.6117273640841696
+          },
+          "segundos": 0.2,
+          "puesto": 5,
+          "mejora_pct": -24.54
+        }
+      ],
+      "decision": {
+        "metrica": "rmse",
+        "ganador": "media_mensual",
+        "autor": "referencia",
+        "es_modelo": false,
+        "mejor_modelo": "regresion_tendencia",
+        "autor_mejor_modelo": "Marc",
+        "mejora_pct": 4.5,
+        "motivo": "el mejor modelo (regresion_tendencia, Marc) solo mejora un 4,5 % (hace falta un 5 %): no compensa"
+      }
+    },
+    {
+      "tarea": "precio",
+      "tipo": "serie",
+      "descripcion": "Precio spot medio diario",
+      "unidad": "€/MWh",
+      "bloques": {
+        "entrenamiento": {
+          "desde": "2024-01-01",
+          "hasta": "2025-09-18",
+          "n": 627
+        },
+        "validacion": {
+          "desde": "2025-09-19",
+          "hasta": "2026-04-15",
+          "n": 209
+        },
+        "prueba": {
+          "desde": "2026-04-16",
+          "hasta": "2026-11-10",
+          "n": 209
+        }
+      },
+      "tamano": {
+        "puntos": 1045
+      },
+      "filas": [
+        {
+          "tarea": "precio",
+          "candidato": "ultimo_valor",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "El valor del último día",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 43.95978468899522,
+            "rmse": 52.98700638659819,
+            "mape": 566.5665320116627,
+            "r2": -1.4833549755671274,
+            "sesgo": 40.95175598086125
+          },
+          "prueba": {
+            "mae": 56.000521531100475,
+            "rmse": 71.93486464136352,
+            "mape": 44.585777977697724,
+            "r2": -0.9469411187618846,
+            "sesgo": -50.167736842105256
+          },
+          "segundos": 0.0,
+          "puesto": 6
+        },
+        {
+          "tarea": "precio",
+          "candidato": "media_30_dias",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Media de los últimos 30 días",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 29.580890909090915,
+            "rmse": 33.9679555079722,
+            "mape": 342.678362464557,
+            "r2": -0.020560725364975996,
+            "sesgo": 4.821355980861256
+          },
+          "prueba": {
+            "mae": 83.22480542264753,
+            "rmse": 97.84470616153328,
+            "mape": 68.45535743828955,
+            "r2": -2.6020407574063933,
+            "sesgo": -83.1610701754386
+          },
+          "segundos": 0.0,
+          "puesto": 1
+        },
+        {
+          "tarea": "precio",
+          "candidato": "ingenuo_semanal",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Repite la última semana",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 31.766655502392343,
+            "rmse": 38.228049714335704,
+            "mape": 338.8814908557765,
+            "r2": -0.2926004997464027,
+            "sesgo": 16.005966507177035
+          },
+          "prueba": {
+            "mae": 72.67257894736842,
+            "rmse": 88.26872460960192,
+            "mape": 59.05105047227006,
+            "r2": -1.9314848829843867,
+            "sesgo": -71.6597942583732
+          },
+          "segundos": 0.0,
+          "puesto": 3
+        },
+        {
+          "tarea": "precio",
+          "candidato": "media_historica",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Media de todo el histórico",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 29.792029837534248,
+            "rmse": 34.368339434553455,
+            "mape": 355.92779651854,
+            "r2": -0.044761434845463466,
+            "sesgo": 7.1138054226475305
+          },
+          "prueba": {
+            "mae": 55.190639293972204,
+            "rmse": 70.90267565687537,
+            "mape": 44.3435779440799,
+            "r2": -0.8914688997734257,
+            "sesgo": -48.67613875598085
+          },
+          "segundos": 0.0,
+          "puesto": 2
+        },
+        {
+          "tarea": "precio",
+          "candidato": "regresion_calendario",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Regresión lineal: tendencia + mes + día de la semana",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 39.72221677467934,
+            "rmse": 48.073629616859336,
+            "mape": 336.64825036910315,
+            "r2": -1.0441551788068968,
+            "sesgo": 32.804795271108034
+          },
+          "prueba": {
+            "mae": 57.00340357975995,
+            "rmse": 68.11391372571396,
+            "mape": 50.85043175086788,
+            "r2": -0.7456035873284845,
+            "sesgo": -54.876909812218834
+          },
+          "segundos": 0.01,
+          "puesto": 5,
+          "mejora_pct": -41.53
+        },
+        {
+          "tarea": "precio",
+          "candidato": "holt_winters_semanal",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Holt-Winters semanal con tendencia amortiguada",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 38.58234166940142,
+            "rmse": 47.9324992467768,
+            "mape": 468.555159714131,
+            "r2": -1.0321706911031625,
+            "sesgo": 34.75629119923364
+          },
+          "prueba": {
+            "mae": 60.175900449814876,
+            "rmse": 76.30927145759493,
+            "mape": 46.54168858356891,
+            "r2": -1.1909303446153037,
+            "sesgo": -57.372932811694795
+          },
+          "segundos": 0.4,
+          "puesto": 4,
+          "mejora_pct": -41.11
+        }
+      ],
+      "decision": {
+        "metrica": "rmse",
+        "ganador": "media_30_dias",
+        "autor": "referencia",
+        "es_modelo": false,
+        "mejor_modelo": "holt_winters_semanal",
+        "autor_mejor_modelo": "Marc",
+        "mejora_pct": -41.11,
+        "motivo": "ningún modelo gana a la referencia (el mejor, holt_winters_semanal de Marc, queda un 41,1 % peor)"
+      }
+    },
+    {
+      "tarea": "demanda",
+      "tipo": "serie",
+      "descripcion": "Demanda eléctrica mensual de España",
+      "unidad": "GWh",
+      "bloques": {
+        "entrenamiento": {
+          "desde": "2014-01-01",
+          "hasta": "2021-08-01",
+          "n": 92
+        },
+        "validacion": {
+          "desde": "2021-09-01",
+          "hasta": "2024-03-01",
+          "n": 31
+        },
+        "prueba": {
+          "desde": "2024-04-01",
+          "hasta": "2026-10-01",
+          "n": 31
+        }
+      },
+      "tamano": {
+        "puntos": 154
+      },
+      "filas": [
+        {
+          "tarea": "demanda",
+          "candidato": "ingenuo_estacional",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Repite los 12 últimos meses",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 763.4400147096769,
+            "rmse": 945.1846404971734,
+            "mape": 3.7063407230476693,
+            "r2": 0.37870614194078045,
+            "sesgo": 566.2467943225798
+          },
+          "prueba": {
+            "mae": 857.7527799677418,
+            "rmse": 1095.2263675586266,
+            "mape": 3.912229849581314,
+            "r2": 0.5257410888919267,
+            "sesgo": -817.4502089999995
+          },
+          "segundos": 0.0,
+          "puesto": 3
+        },
+        {
+          "tarea": "demanda",
+          "candidato": "media_mensual",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Media histórica de cada mes",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 1056.1501213162433,
+            "rmse": 1203.819722862932,
+            "mape": 5.1719209150407,
+            "r2": -0.007828551805237227,
+            "sesgo": 1048.3053089775347
+          },
+          "prueba": {
+            "mae": 645.6351416155431,
+            "rmse": 778.8691221952472,
+            "mape": 3.0563112871964533,
+            "r2": 0.7601516739801066,
+            "sesgo": 191.1961725052793
+          },
+          "segundos": 0.0,
+          "puesto": 6
+        },
+        {
+          "tarea": "demanda",
+          "candidato": "media_mensual_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Media de cada mes en los 3 últimos años",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 898.3280978494616,
+            "rmse": 1088.8526209710506,
+            "mape": 4.372083968794395,
+            "r2": 0.17547856434560305,
+            "sesgo": 782.1849739569882
+          },
+          "prueba": {
+            "mae": 725.4406127634414,
+            "rmse": 906.5094327362864,
+            "mape": 3.304907735979294,
+            "r2": 0.6750980086901083,
+            "sesgo": -475.7533623763444
+          },
+          "segundos": 0.0,
+          "puesto": 4
+        },
+        {
+          "tarea": "demanda",
+          "candidato": "regresion_tendencia",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Regresión lineal: tendencia + mes + meses atípicos (confinamiento)",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 1015.7885791640523,
+            "rmse": 1156.3766815803874,
+            "mape": 4.9832067285658646,
+            "r2": 0.07004400150366885,
+            "sesgo": 991.0314548978703
+          },
+          "prueba": {
+            "mae": 814.2675357885777,
+            "rmse": 1078.339236267671,
+            "mape": 3.673173418029332,
+            "r2": 0.5402533923399633,
+            "sesgo": -664.1548146224994
+          },
+          "segundos": 0.01,
+          "puesto": 5,
+          "mejora_pct": -22.34
+        },
+        {
+          "tarea": "demanda",
+          "candidato": "holt_winters",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Holt-Winters aditivo con tendencia amortiguada",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 652.1880582025854,
+            "rmse": 773.2585864938138,
+            "mape": 3.1940507098554027,
+            "r2": 0.5841724575507197,
+            "sesgo": 505.8759122648295
+          },
+          "prueba": {
+            "mae": 904.0052783475257,
+            "rmse": 1145.9022702448983,
+            "mape": 4.08263728428324,
+            "r2": 0.4808380227982829,
+            "sesgo": -863.1226165916148
+          },
+          "segundos": 0.11,
+          "puesto": 2,
+          "mejora_pct": 18.19
+        },
+        {
+          "tarea": "demanda",
+          "candidato": "sarima",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "SARIMA (0,1,1)(0,1,1)12",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 515.8192605538792,
+            "rmse": 658.1801391778318,
+            "mape": 2.4845755983615754,
+            "r2": 0.6987317980930012,
+            "sesgo": 125.81281577750504
+          },
+          "prueba": {
+            "mae": 1102.1452415517545,
+            "rmse": 1346.9764028837208,
+            "mape": 5.028818721808588,
+            "r2": 0.2826556315660156,
+            "sesgo": -1073.7163659798666
+          },
+          "segundos": 0.19,
+          "puesto": 1,
+          "mejora_pct": 30.36
+        }
+      ],
+      "decision": {
+        "metrica": "rmse",
+        "ganador": "sarima",
+        "autor": "Marc",
+        "es_modelo": true,
+        "referencia": "ingenuo_estacional",
+        "mejora_pct": 30.36,
+        "motivo": "mejora la referencia un 30,4 % en validación"
+      }
+    },
+    {
+      "tarea": "poblacion",
+      "tipo": "panel",
+      "descripcion": "Población de cada municipio por año",
+      "unidad": "habitantes",
+      "bloques": {
+        "entrenamiento": {
+          "desde": "2015",
+          "hasta": "2021",
+          "n": 7
+        },
+        "validacion": {
+          "desde": "2022",
+          "hasta": "2023",
+          "n": 2
+        },
+        "prueba": {
+          "desde": "2024",
+          "hasta": "2025",
+          "n": 2
+        }
+      },
+      "tamano": {
+        "filas": 8124,
+        "anios": 11
+      },
+      "filas": [
+        {
+          "tarea": "poblacion",
+          "candidato": "ultimo_valor",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "La población del último año",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 78.13854012801576,
+            "rmse": 497.44213896930114,
+            "mape": 3.4115901686758656,
+            "r2": 0.999892592400014,
+            "sesgo": -44.78415805022156
+          },
+          "prueba": {
+            "mae": 118.44350073855244,
+            "rmse": 1745.9914143420579,
+            "mape": 3.519599640536121,
+            "r2": 0.9987761095507519,
+            "sesgo": -101.44177744953225
+          },
+          "segundos": 0.0,
+          "puesto": 2
+        },
+        {
+          "tarea": "poblacion",
+          "candidato": "crecimiento_medio",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Crecimiento anual medio de todo el histórico",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 60.77450846796224,
+            "rmse": 561.238806390113,
+            "mape": 3.6111121739600396,
+            "r2": 0.9998632758434853,
+            "sesgo": -19.187599716026842
+          },
+          "prueba": {
+            "mae": 86.41328041588714,
+            "rmse": 1281.5976932098924,
+            "mape": 3.4326919442854154,
+            "r2": 0.9993405805204885,
+            "sesgo": -66.0100986268541
+          },
+          "segundos": 0.0,
+          "puesto": 5
+        },
+        {
+          "tarea": "poblacion",
+          "candidato": "crecimiento_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Crecimiento anual medio de los 3 últimos años",
+          "origen": "comparar.py",
+          "val": {
+            "mae": 57.27136654397399,
+            "rmse": 553.9786023244072,
+            "mape": 3.777432294781624,
+            "r2": 0.9998667903005024,
+            "sesgo": -2.3174783301707933
+          },
+          "prueba": {
+            "mae": 99.28326362775381,
+            "rmse": 1743.1439298057498,
+            "mape": 4.176961334741738,
+            "r2": 0.9987800983072852,
+            "sesgo": -63.70168368271056
+          },
+          "segundos": 0.0,
+          "puesto": 4
+        },
+        {
+          "tarea": "poblacion",
+          "candidato": "tendencia_lineal",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Recta por mínimos cuadrados en cada municipio",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 83.16249032848,
+            "rmse": 880.813177029783,
+            "mape": 4.741317898867774,
+            "r2": 0.9996632423468225,
+            "sesgo": -15.167673383976938
+          },
+          "prueba": {
+            "mae": 112.1213168116418,
+            "rmse": 1246.6885305550813,
+            "mape": 4.485185242883658,
+            "r2": 0.9993760148327631,
+            "sesgo": -96.02082991410909
+          },
+          "segundos": 0.0,
+          "puesto": 6,
+          "mejora_pct": -77.07
+        },
+        {
+          "tarea": "poblacion",
+          "candidato": "tendencia_amortiguada",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Pendiente de los 5 últimos años, amortiguada (φ = 0.8)",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 57.413672575086174,
+            "rmse": 543.9216399306712,
+            "mape": 3.4504789847504926,
+            "r2": 0.9998715829931099,
+            "sesgo": -12.843823239783378
+          },
+          "prueba": {
+            "mae": 95.37146430329888,
+            "rmse": 1625.1610249345804,
+            "mape": 3.542702181885763,
+            "r2": 0.9989396453751016,
+            "sesgo": -73.63944559330379
+          },
+          "segundos": 0.0,
+          "puesto": 3,
+          "mejora_pct": -9.34
+        },
+        {
+          "tarea": "poblacion",
+          "candidato": "regresion_global",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "descripcion": "Regresión común a todos los municipios: crecimiento según los 3 años anteriores",
+          "origen": "src.models.candidatos.marc",
+          "val": {
+            "mae": 71.57350176736337,
+            "rmse": 447.5182185483315,
+            "mape": 3.3625846622748146,
+            "r2": 0.9999130696739431,
+            "sesgo": -35.17486839136757
+          },
+          "prueba": {
+            "mae": 106.09904373543773,
+            "rmse": 1655.864234551374,
+            "mape": 3.51125877290625,
+            "r2": 0.9988992015997258,
+            "sesgo": -85.30434343661247
+          },
+          "segundos": 0.01,
+          "puesto": 1,
+          "mejora_pct": 10.04
+        }
+      ],
+      "decision": {
+        "metrica": "rmse",
+        "ganador": "regresion_global",
+        "autor": "Marc",
+        "es_modelo": true,
+        "referencia": "ultimo_valor",
+        "mejora_pct": 10.04,
+        "motivo": "mejora la referencia un 10,0 % en validación"
+      }
+    }
+  ],
+  "errores": []
+}

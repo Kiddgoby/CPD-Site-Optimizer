@@ -166,6 +166,20 @@ de 0 a 100. Salidas: `data/gold/ranking_municipios.parquet`,
 `data/gold/modelo_viabilidad.joblib` e informe en
 [docs/07_modelo_viabilidad.md](docs/07_modelo_viabilidad.md).
 
+## 6. Prueba común para comparar modelos
+
+```bash
+python -m src.models.comparar            # evalúa todos los candidatos y saca la tabla
+python -m src.models.comparar --listar   # tareas y candidatos disponibles
+```
+Cada integrante deja sus modelos en `src/models/candidatos/<su_nombre>.py`
+(a partir de `_plantilla.py`). Todos pasan por la misma partición 60/20/20 en
+orden temporal y las mismas métricas, junto a referencias sin modelo, y el
+ganador de cada tarea se elige en validación. Se puede añadir una tarea nueva
+desde el propio fichero. Guía en
+[docs/09_comparar_modelos.md](docs/09_comparar_modelos.md) y resultados en
+[docs/comparacion/informe.md](docs/comparacion/informe.md).
+
 ## Estructura
 
 | Carpeta | Contenido |
@@ -187,6 +201,7 @@ de 0 a 100. Salidas: `data/gold/ranking_municipios.parquet`,
 - [Limpieza de los datos para el modelo](docs/05_limpieza_modelo.md)
 - [Dataset de CPD de España: diccionario de variables](docs/06_dataset_cpd.md)
 - [Modelo de viabilidad: resultados, importancia y ranking](docs/07_modelo_viabilidad.md)
+- [Prueba común para comparar modelos](docs/09_comparar_modelos.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta
