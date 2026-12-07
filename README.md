@@ -180,6 +180,30 @@ desde el propio fichero. Guía en
 [docs/09_comparar_modelos.md](docs/09_comparar_modelos.md) y resultados en
 [docs/comparacion/informe.md](docs/comparacion/informe.md).
 
+## 7. Modelo CatBoost con movilidad
+
+La versión documentada utiliza CatBoost con 107 indicadores y publica una
+puntuación por municipio. Con `features_modelo.parquet` y
+`features.parquet` en Gold, instala el complemento con
+`python -m pip install -r requirements-catboost.txt`. Para generar los
+indicadores de nacimiento y empleo local, ejecuta
+`python -m src.ingest.ine_movilidad`, `python -m src.etl.movilidad`,
+`python -m src.warehouse.export_movilidad` y
+`python -m src.models.catboost_yixin --movilidad` en ese orden.
+Si `features_movilidad.parquet` ya está generado, basta el último comando.
+Las salidas de esta versión llevan el sufijo `_movilidad`. El
+[informe del modelo](docs/09_catboost_yixin.md) recoge los indicadores, las
+decisiones de entrenamiento y los escenarios verificados.
+
+## 8. Previsión de demanda eléctrica a diez años
+
+Con `data/gold/dash_demanda_mensual.parquet`, ejecuta
+`python -m src.models.demanda_yixin --corte 2026-10`. El corte identifica
+el último mes que se acepta como completo. El módulo compara una referencia
+estacional con SARIMA y genera 120 previsiones mensuales, métricas y un gráfico.
+Consulta [el informe de demanda](docs/12_demanda_yixin.md) para reproducir y
+entender la proyección.
+
 ## Estructura
 
 | Carpeta | Contenido |
@@ -202,6 +226,8 @@ desde el propio fichero. Guía en
 - [Dataset de CPD de España: diccionario de variables](docs/06_dataset_cpd.md)
 - [Modelo de viabilidad: resultados, importancia y ranking](docs/07_modelo_viabilidad.md)
 - [Prueba común para comparar modelos](docs/09_comparar_modelos.md)
+- [CatBoost con movilidad: entrenamiento y resultados](docs/09_catboost_yixin.md)
+- [Previsión de la demanda eléctrica a diez años](docs/12_demanda_yixin.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta

@@ -44,6 +44,18 @@ Todas se descargan con `python -m src.ingest.run_all` y se guardan sin modificar
 
 Las fuentes 20-28 se descargan juntas con `python -m src.ingest.run_all --nuevas` (unos 2-3 minutos): las fuentes van en paralelo y cada una reparte sus ficheros en varios hilos. Las **sequías históricas** de MITECO solo se publican como informes PDF mensuales (sin datos ni geometría reutilizables); se sustituyen por el índice SPI calculado con la precipitación de 30 años de la fuente 20.
 
+Para la variante CatBoost con movilidad se incorporan el Censo Anual de
+Población 2025 por relación entre nacimiento y residencia (tabla 68540) y
+los ocupados residentes de 16 o más años en 2024 (tablas 69991 y 70001).
+La diagonal de la matriz residencia–trabajo del Censo 2024 identifica a
+quienes residen y trabajan en el mismo municipio. El INE solo publica
+combinaciones con al menos cinco ocupados. Los nulos se conservan cuando
+falta la diagonal o el total de residentes ocupados.
+[Lugar de nacimiento](https://www.ine.es/jaxiT3/Tabla.htm?t=68540&L=0) ·
+[Ocupados en municipios de 500 o más habitantes](https://www.ine.es/jaxiT3/Tabla.htm?t=69991&L=0) ·
+[Ocupados en municipios de 50 a 500 habitantes](https://www.ine.es/jaxiT3/Tabla.htm?t=70001&L=0) ·
+[Matriz residencia–trabajo](https://www.ine.es/metodologia/t20/matriz_ocu_anonim.xlsb)
+
 ## 2. Fuentes de descarga manual (opcionales)
 
 No tienen API estable, así que se descargan a mano y se dejan en `data/bronze/manual/`. Si no están, la ETL las omite y usa las variables aproximadas (*proxies*) indicadas.
