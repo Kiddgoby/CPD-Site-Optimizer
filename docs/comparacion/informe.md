@@ -1,6 +1,6 @@
 # Comparación de modelos
 
-Generado por `python -m src.models.comparar` el 07/12/2026 03:46. Candidatos de: Arnau, Marc.
+Generado por `python -m src.models.comparar` el 07/12/2026 03:56. Candidatos de: Arnau, Marc.
 
 Todos los candidatos pasan por la misma partición y las mismas métricas. El ganador se elige en **validación**: un modelo tiene que bajar el error de la mejor referencia sin modelo al menos un 5 %. La prueba se enseña para comprobar que el resultado se mantiene, no para elegir.
 
@@ -15,7 +15,11 @@ Todos los candidatos pasan por la misma partición y las mismas métricas. El ga
 | precio | media_30_dias | referencia | ningún modelo gana a la referencia (el mejor, holt_winters_semanal de Marc, queda un 41,1 % peor) |
 | demanda | sarima | Marc | mejora la referencia un 30,4 % en validación |
 | poblacion | regresion_global | Marc | mejora la referencia un 10,0 % en validación |
-| viabilidad | ordenar_por_poblacion | referencia | ningún modelo gana a la referencia (el mejor, gradient_boosting de Arnau, queda un 16,1 % peor) |
+| viabilidad | ordenar_por_poblacion | referencia | el mejor modelo (random_forest, Arnau) solo mejora un 3,7 % (hace falta un 5 %): no compensa |
+| precio_mensual | media_mensual | referencia | no hay candidatos para esta tarea todavía |
+| co2 | media_mensual_3a | referencia | ningún modelo gana a la referencia (el mejor, gradient_boosting de Arnau, queda un 5,5 % peor) |
+| gas | media_mensual_3a | referencia | ningún modelo gana a la referencia (el mejor, gradient_boosting de Arnau, queda un 64,8 % peor) |
+| agua | gradient_boosting | Arnau | mejora la referencia un 51,0 % en validación |
 
 ## temperatura
 
@@ -43,7 +47,7 @@ Bloques: entrenamiento 1996-01-01 a 2013-12-01 (216); validación 2014-01-01 a 2
 | 1 | **media_mensual_3a** | referencia | ref. | 20,41 | 15,94 | 42,2 % | 0,382 | 21,63 | 53,4 % | 0,373 | -1,30 |
 | 2 | sarima | Marc | -0,9 % | 20,60 | 15,71 | 42,1 % | 0,371 | 21,82 | 46,1 % | 0,361 | -3,70 |
 | 3 | media_mensual | referencia | ref. | 21,03 | 15,90 | 45,8 % | 0,344 | 21,56 | 46,2 % | 0,377 | -2,65 |
-| 4 | holt_winters | Marc | -3,3 % | 21,08 | 15,99 | 45,4 % | 0,341 | 21,62 | 45,5 % | 0,373 | -3,19 |
+| 4 | holt_winters | Marc | -3,3 % | 21,09 | 16,00 | 45,4 % | 0,341 | 21,62 | 45,5 % | 0,373 | -3,19 |
 | 5 | regresion_tendencia | Marc | -4,2 % | 21,27 | 16,21 | 43,3 % | 0,330 | 21,93 | 43,2 % | 0,355 | -4,81 |
 | 6 | ingenuo_estacional | referencia | ref. | 29,43 | 20,51 | 55,1 % | -0,284 | 30,25 | 54,3 % | -0,227 | -2,48 |
 
@@ -101,7 +105,7 @@ Bloques: entrenamiento 2014-01-01 a 2021-08-01 (92); validación 2021-09-01 a 20
 | # | Candidato | De quién | Mejora | RMSE val | MAE val | MAPE val | R² val | RMSE prueba | MAPE prueba | R² prueba | Sesgo prueba |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | **sarima** | Marc | 30,4 % | 658,18 | 515,82 | 2,5 % | 0,699 | 1.346,98 | 5,0 % | 0,283 | -1.073,72 |
-| 2 | holt_winters | Marc | 18,2 % | 773,26 | 652,19 | 3,2 % | 0,584 | 1.145,90 | 4,1 % | 0,481 | -863,12 |
+| 2 | holt_winters | Marc | 21,3 % | 744,25 | 631,34 | 3,1 % | 0,615 | 1.230,52 | 4,4 % | 0,401 | -946,91 |
 | 3 | ingenuo_estacional | referencia | ref. | 945,18 | 763,44 | 3,7 % | 0,379 | 1.095,23 | 3,9 % | 0,526 | -817,45 |
 | 4 | media_mensual_3a | referencia | ref. | 1.088,85 | 898,33 | 4,4 % | 0,175 | 906,51 | 3,3 % | 0,675 | -475,75 |
 | 5 | gradient_boosting | Arnau | -19,6 % | 1.130,93 | 883,41 | 4,3 % | 0,111 | 1.745,39 | 5,9 % | -0,204 | -1.275,24 |
@@ -127,20 +131,66 @@ Bloques: entrenamiento 2015 a 2021 (7); validación 2022 a 2023 (2); prueba 2024
 
 Municipios con CPD operativo (partición por provincias de split.py).
 
-Bloques: entrenamiento  (4985, 51 positivos); validación  (1599, 16 positivos); prueba  (1551, 17 positivos).
+Bloques: entrenamiento  (4977, 51 positivos); validación  (1562, 15 positivos); prueba  (1596, 18 positivos).
 
 | # | Candidato | De quién | Mejora | PR-AUC val | ROC-AUC val | recall@50 val | PR-AUC prueba | recall@50 prueba |
 |---|---|---|---|---|---|---|---|---|
-| 1 | **ordenar_por_poblacion** | referencia | ref. | 0,481 | 0,965 | 0,688 | 0,450 | 0,824 |
-| 2 | gradient_boosting | Arnau | -16,1 % | 0,404 | 0,964 | 0,625 | 0,554 | 0,941 |
-| 3 | logistica | Arnau | -19,1 % | 0,390 | 0,961 | 0,688 | 0,573 | 0,941 |
-| 4 | random_forest | Arnau | -22,4 % | 0,373 | 0,970 | 0,625 | 0,609 | 0,824 |
+| 1 | random_forest | Arnau | 3,7 % | 0,529 | 0,985 | 0,800 | 0,514 | 0,722 |
+| 2 | **ordenar_por_poblacion** | referencia | ref. | 0,510 | 0,980 | 0,800 | 0,390 | 0,722 |
+| 3 | logistica | Arnau | -32,5 % | 0,344 | 0,975 | 0,733 | 0,552 | 0,722 |
+| 4 | gradient_boosting | Arnau | -41,0 % | 0,301 | 0,940 | 0,667 | 0,536 | 0,722 |
 
-## Ficheros con problemas
+## precio_mensual
 
-- `src.models.candidatos.arnau_prevision` precio_mensual : sin datos: FileNotFoundError(2, 'No such file or directory')
-- `src.models.candidatos.arnau_prevision` co2 : sin datos: FileNotFoundError(2, 'No such file or directory')
-- `src.models.candidatos.arnau_prevision` gas : sin datos: FileNotFoundError(2, 'No such file or directory')
-- `src.models.candidatos.arnau_prevision` agua : sin datos: FileNotFoundError(2, 'No such file or directory')
+Precio medio mensual de la electricidad (mercado spot, REE) (€/MWh).
+
+Bloques: entrenamiento 2024-01-01 a 2025-08-01 (20); validación 2025-09-01 a 2026-03-01 (7); prueba 2026-04-01 a 2026-10-01 (7).
+
+| # | Candidato | De quién | Mejora | RMSE val | MAE val | MAPE val | R² val | RMSE prueba | MAPE prueba | R² prueba | Sesgo prueba |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | **media_mensual** | referencia | ref. | 31,49 | 24,92 | 76,1 % | -1,394 | 51,86 | 41,6 % | -0,449 | -42,99 |
+| 2 | media_mensual_3a | referencia | ref. | 31,49 | 24,92 | 76,1 % | -1,394 | 51,86 | 41,6 % | -0,449 | -42,99 |
+| 3 | ingenuo_estacional | referencia | ref. | 42,41 | 32,30 | 110,2 % | -3,342 | 53,91 | 42,4 % | -0,566 | -43,93 |
+
+Fallaron: gradient_boosting (Arnau): ValueError: historia demasiado corta (20 meses).
+
+## co2
+
+Emisiones de la generación eléctrica (kg CO2/MWh).
+
+Bloques: entrenamiento 2015-01-01 a 2022-02-01 (86); validación 2022-03-01 a 2024-07-01 (29); prueba 2024-08-01 a 2026-12-01 (29).
+
+| # | Candidato | De quién | Mejora | RMSE val | MAE val | MAPE val | R² val | RMSE prueba | MAPE prueba | R² prueba | Sesgo prueba |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | **media_mensual_3a** | referencia | ref. | 37,56 | 30,92 | 29,4 % | -0,337 | 34,99 | 29,1 % | -2,124 | 27,79 |
+| 2 | gradient_boosting | Arnau | -5,5 % | 39,63 | 34,38 | 30,2 % | -0,488 | 49,89 | 38,1 % | -5,351 | -43,37 |
+| 3 | ingenuo_estacional | referencia | ref. | 40,82 | 32,58 | 29,6 % | -0,579 | 27,26 | 18,2 % | -0,896 | -1,95 |
+| 4 | media_mensual | referencia | ref. | 95,28 | 88,11 | 76,8 % | -7,604 | 95,32 | 85,2 % | -22,182 | 92,10 |
+
+## gas
+
+Precio del gas (MIBGAS-ES) (€/MWh).
+
+Bloques: entrenamiento 2016-01-01 a 2022-07-01 (79); validación 2022-08-01 a 2024-09-01 (26); prueba 2024-10-01 a 2026-11-01 (26).
+
+| # | Candidato | De quién | Mejora | RMSE val | MAE val | MAPE val | R² val | RMSE prueba | MAPE prueba | R² prueba | Sesgo prueba |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | **media_mensual_3a** | referencia | ref. | 38,14 | 22,51 | 36,2 % | -0,370 | 23,74 | 53,1 % | -1,167 | 16,13 |
+| 2 | media_mensual | referencia | ref. | 39,88 | 22,75 | 31,9 % | -0,498 | 19,45 | 28,5 % | -0,454 | -11,28 |
+| 3 | ingenuo_estacional | referencia | ref. | 53,56 | 45,84 | 120,3 % | -1,702 | 19,51 | 28,0 % | -0,463 | -11,57 |
+| 4 | gradient_boosting | Arnau | -64,8 % | 62,86 | 56,25 | 156,0 % | -2,721 | 29,73 | 35,7 % | -2,396 | -18,92 |
+
+## agua
+
+Precio del agua de red (IPC, 2021 = 100) (índice).
+
+Bloques: entrenamiento 2002-01-01 a 2016-11-01 (179); validación 2016-12-01 a 2021-11-01 (60); prueba 2021-12-01 a 2026-10-01 (59).
+
+| # | Candidato | De quién | Mejora | RMSE val | MAE val | MAPE val | R² val | RMSE prueba | MAPE prueba | R² prueba | Sesgo prueba |
+|---|---|---|---|---|---|---|---|---|---|---|---|
+| 1 | **gradient_boosting** | Arnau | 51,0 % | 0,12 | 0,09 | 0,1 % | 0,279 | 8,11 | 6,8 % | -2,060 | -6,75 |
+| 2 | ingenuo_estacional | referencia | ref. | 0,24 | 0,20 | 0,2 % | -1,997 | 8,46 | 7,1 % | -2,329 | -7,08 |
+| 3 | media_mensual_3a | referencia | ref. | 0,66 | 0,57 | 0,6 % | -22,286 | 8,48 | 7,1 % | -2,346 | -7,11 |
+| 4 | media_mensual | referencia | ref. | 17,70 | 17,69 | 19,7 % | -16.815,669 | 20,96 | 20,9 % | -19,428 | -20,45 |
 
 ![Mejora sobre la referencia](../img/comparacion/resumen.png)
