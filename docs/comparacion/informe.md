@@ -1,6 +1,6 @@
 # Comparación de modelos
 
-Generado por `python -m src.models.comparar` el 07/12/2026 03:35. Candidatos de: Marc.
+Generado por `python -m src.models.comparar` el 07/12/2026 03:42. Candidatos de: Arnau, Marc.
 
 Todos los candidatos pasan por la misma partición y las mismas métricas. El ganador se elige en **validación**: un modelo tiene que bajar el error de la mejor referencia sin modelo al menos un 5 %. La prueba se enseña para comprobar que el resultado se mantiene, no para elegir.
 
@@ -15,6 +15,7 @@ Todos los candidatos pasan por la misma partición y las mismas métricas. El ga
 | precio | media_30_dias | referencia | ningún modelo gana a la referencia (el mejor, holt_winters_semanal de Marc, queda un 41,1 % peor) |
 | demanda | sarima | Marc | mejora la referencia un 30,4 % en validación |
 | poblacion | regresion_global | Marc | mejora la referencia un 10,0 % en validación |
+| viabilidad | ordenar_por_poblacion | referencia | ningún modelo gana a la referencia (el mejor, gradient_boosting de Arnau, queda un 16,1 % peor) |
 
 ## temperatura
 
@@ -120,5 +121,18 @@ Bloques: entrenamiento 2015 a 2021 (7); validación 2022 a 2023 (2); prueba 2024
 | 4 | crecimiento_3a | referencia | ref. | 553,98 | 57,27 | 3,8 % | 1,000 | 1.743,14 | 4,2 % | 0,999 | -63,70 |
 | 5 | crecimiento_medio | referencia | ref. | 561,24 | 60,77 | 3,6 % | 1,000 | 1.281,60 | 3,4 % | 0,999 | -66,01 |
 | 6 | tendencia_lineal | Marc | -77,1 % | 880,81 | 83,16 | 4,7 % | 1,000 | 1.246,69 | 4,5 % | 0,999 | -96,02 |
+
+## viabilidad
+
+Municipios con CPD operativo (partición por provincias de split.py).
+
+Bloques: entrenamiento  (4985, 51 positivos); validación  (1599, 16 positivos); prueba  (1551, 17 positivos).
+
+| # | Candidato | De quién | Mejora | PR-AUC val | ROC-AUC val | recall@50 val | PR-AUC prueba | recall@50 prueba |
+|---|---|---|---|---|---|---|---|---|
+| 1 | **ordenar_por_poblacion** | referencia | ref. | 0,481 | 0,965 | 0,688 | 0,450 | 0,824 |
+| 2 | gradient_boosting | Arnau | -16,1 % | 0,404 | 0,964 | 0,625 | 0,554 | 0,941 |
+| 3 | logistica | Arnau | -19,1 % | 0,390 | 0,961 | 0,688 | 0,573 | 0,941 |
+| 4 | random_forest | Arnau | -22,4 % | 0,373 | 0,970 | 0,625 | 0,609 | 0,824 |
 
 ![Mejora sobre la referencia](../img/comparacion/resumen.png)

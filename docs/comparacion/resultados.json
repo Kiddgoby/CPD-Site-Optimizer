@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-07T03:35:19",
+  "generado": "2026-12-07T03:42:23",
   "reparto": [
     0.6,
     0.2,
@@ -7,6 +7,7 @@
   ],
   "mejora_minima": 0.05,
   "autores": [
+    "Arnau",
     "Marc"
   ],
   "tareas": [
@@ -154,7 +155,7 @@
             "r2": 0.9492073566654835,
             "sesgo": -0.7437435735831319
           },
-          "segundos": 0.14,
+          "segundos": 0.16,
           "puesto": 4,
           "mejora_pct": -2.72
         },
@@ -179,7 +180,7 @@
             "r2": 0.9571244178421929,
             "sesgo": -0.5784878403234699
           },
-          "segundos": 0.39,
+          "segundos": 0.48,
           "puesto": 2,
           "mejora_pct": -0.27
         }
@@ -364,7 +365,7 @@
             "r2": 0.36145903511935296,
             "sesgo": -3.7018941739328914
           },
-          "segundos": 0.25,
+          "segundos": 0.26,
           "puesto": 2,
           "mejora_pct": -0.93
         }
@@ -549,7 +550,7 @@
             "r2": 0.7990637165265246,
             "sesgo": -0.2626427897338362
           },
-          "segundos": 0.24,
+          "segundos": 0.26,
           "puesto": 1,
           "mejora_pct": 3.78
         }
@@ -709,7 +710,7 @@
             "r2": 0.8611634308722096,
             "sesgo": 0.7031301538613761
           },
-          "segundos": 0.12,
+          "segundos": 0.13,
           "puesto": 4,
           "mejora_pct": -7.31
         },
@@ -734,7 +735,7 @@
             "r2": 0.8646293460395723,
             "sesgo": 0.6117273640841696
           },
-          "segundos": 0.2,
+          "segundos": 0.21,
           "puesto": 5,
           "mejora_pct": -24.54
         }
@@ -918,7 +919,7 @@
             "r2": -1.1909303446153037,
             "sesgo": -57.372932811694795
           },
-          "segundos": 0.4,
+          "segundos": 0.42,
           "puesto": 4,
           "mejora_pct": -41.11
         }
@@ -1288,7 +1289,7 @@
             "r2": 0.9988992015997258,
             "sesgo": -85.30434343661247
           },
-          "segundos": 0.01,
+          "segundos": 0.0,
           "puesto": 1,
           "mejora_pct": 10.04
         }
@@ -1301,6 +1302,165 @@
         "referencia": "ultimo_valor",
         "mejora_pct": 10.04,
         "motivo": "mejora la referencia un 10,0 % en validación"
+      }
+    },
+    {
+      "tarea": "viabilidad",
+      "tipo": "clasificacion",
+      "descripcion": "Municipios con CPD operativo (partición por provincias de split.py)",
+      "unidad": "",
+      "bloques": {
+        "entrenamiento": {
+          "n": 4985,
+          "positivos": 51
+        },
+        "validacion": {
+          "n": 1599,
+          "positivos": 16
+        },
+        "prueba": {
+          "n": 1551,
+          "positivos": 17
+        }
+      },
+      "tamano": {
+        "municipios": 8135,
+        "variables": 104
+      },
+      "filas": [
+        {
+          "tarea": "viabilidad",
+          "candidato": "ordenar_por_poblacion",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "descripcion": "Más población, más arriba",
+          "origen": "comparar.py",
+          "val": {
+            "pr_auc": 0.48122762999968666,
+            "roc_auc": 0.9654729943145925,
+            "precision@25": 0.36,
+            "recall@25": 0.5625,
+            "precision@50": 0.22,
+            "recall@50": 0.6875,
+            "precision@100": 0.14,
+            "recall@100": 0.875
+          },
+          "prueba": {
+            "pr_auc": 0.45032268913873597,
+            "roc_auc": 0.9823222639772989,
+            "precision@25": 0.44,
+            "recall@25": 0.6470588235294118,
+            "precision@50": 0.28,
+            "recall@50": 0.8235294117647058,
+            "precision@100": 0.16,
+            "recall@100": 0.9411764705882353
+          },
+          "segundos": 0.02,
+          "puesto": 1
+        },
+        {
+          "tarea": "viabilidad",
+          "candidato": "logistica",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "descripcion": "Regresión logística con pesos de clase (C = 0,01)",
+          "origen": "src.models.candidatos.arnau",
+          "val": {
+            "pr_auc": 0.38950594166376074,
+            "roc_auc": 0.9610312697409981,
+            "precision@25": 0.24,
+            "recall@25": 0.375,
+            "precision@50": 0.22,
+            "recall@50": 0.6875,
+            "precision@100": 0.13,
+            "recall@100": 0.8125
+          },
+          "prueba": {
+            "pr_auc": 0.5726989826938528,
+            "roc_auc": 0.9909885727433085,
+            "precision@25": 0.48,
+            "recall@25": 0.7058823529411765,
+            "precision@50": 0.32,
+            "recall@50": 0.9411764705882353,
+            "precision@100": 0.16,
+            "recall@100": 0.9411764705882353
+          },
+          "segundos": 0.16,
+          "puesto": 3,
+          "mejora_pct": -19.06
+        },
+        {
+          "tarea": "viabilidad",
+          "candidato": "random_forest",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "descripcion": "Random Forest de 500 árboles con pesos de clase (hoja mínima 10)",
+          "origen": "src.models.candidatos.arnau",
+          "val": {
+            "pr_auc": 0.37320548291264927,
+            "roc_auc": 0.9697567909033481,
+            "precision@25": 0.24,
+            "recall@25": 0.375,
+            "precision@50": 0.2,
+            "recall@50": 0.625,
+            "precision@100": 0.12,
+            "recall@100": 0.75
+          },
+          "prueba": {
+            "pr_auc": 0.6091820491106487,
+            "roc_auc": 0.9905667612546974,
+            "precision@25": 0.48,
+            "recall@25": 0.7058823529411765,
+            "precision@50": 0.28,
+            "recall@50": 0.8235294117647058,
+            "precision@100": 0.17,
+            "recall@100": 1.0
+          },
+          "segundos": 4.63,
+          "puesto": 4,
+          "mejora_pct": -22.45
+        },
+        {
+          "tarea": "viabilidad",
+          "candidato": "gradient_boosting",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "descripcion": "Gradient boosting con pesos de clase (ritmo 0,1, hoja mínima 50)",
+          "origen": "src.models.candidatos.arnau",
+          "val": {
+            "pr_auc": 0.4039750240091251,
+            "roc_auc": 0.964110865445357,
+            "precision@25": 0.28,
+            "recall@25": 0.4375,
+            "precision@50": 0.2,
+            "recall@50": 0.625,
+            "precision@100": 0.13,
+            "recall@100": 0.8125
+          },
+          "prueba": {
+            "pr_auc": 0.5541013773796414,
+            "roc_auc": 0.9880742388219956,
+            "precision@25": 0.48,
+            "recall@25": 0.7058823529411765,
+            "precision@50": 0.32,
+            "recall@50": 0.9411764705882353,
+            "precision@100": 0.16,
+            "recall@100": 0.9411764705882353
+          },
+          "segundos": 9.8,
+          "puesto": 2,
+          "mejora_pct": -16.05
+        }
+      ],
+      "decision": {
+        "metrica": "pr_auc",
+        "ganador": "ordenar_por_poblacion",
+        "autor": "referencia",
+        "es_modelo": false,
+        "mejor_modelo": "gradient_boosting",
+        "autor_mejor_modelo": "Arnau",
+        "mejora_pct": -16.05,
+        "motivo": "ningún modelo gana a la referencia (el mejor, gradient_boosting de Arnau, queda un 16,1 % peor)"
       }
     }
   ],
