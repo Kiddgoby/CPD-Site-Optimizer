@@ -109,6 +109,12 @@ con.execute("""
 """).df()
 ```
 
+La variante del modelo con movilidad usa una tabla Gold complementaria,
+`features_movilidad.parquet`, con una fila por INE de `features.parquet`.
+`src.warehouse.export_movilidad` une el parquet Silver de movilidad a esas
+claves, comprueba los códigos y conserva las filas sin dato. Se mantiene la
+vista DuckDB y el fichero base que usa el equipo para comparar modelos.
+
 ## 6. Limitaciones conocidas
 
 - **Regulación provisional:** las 19 puntuaciones de `regulacion_ccaa.csv` son provisionales hasta que el equipo las valide (columna `regulacion_provisional`).

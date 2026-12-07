@@ -18,7 +18,6 @@ Fuentes públicas ──► INGESTA ──► Data Lake ────────
 ```bash
 git clone https://github.com/Kiddgoby/CPD-Site-Optimizer.git
 cd CPD-Site-Optimizer
-git checkout marc
 python -m venv .venv
 .venv\Scripts\activate        # Windows  (Linux/Mac: source .venv/bin/activate)
 pip install -r requirements.txt
@@ -135,6 +134,30 @@ python -m src.models.split           # comprueba la partición 60/20/20
 Quita columnas constantes, de texto y redundantes, rellena los vacíos con
 significado, recorta extremos, pasa a logaritmo las variables sesgadas y crea
 variables nuevas. Detalle en [docs/05_limpieza_modelo.md](docs/05_limpieza_modelo.md).
+
+## Modelo de emplazamientos de la rama `yixin-model`
+
+La versión documentada utiliza CatBoost con 107 indicadores y publica una
+puntuación por municipio. Con `features_modelo.parquet` y
+`features.parquet` en Gold, instala el complemento con
+`python -m pip install -r requirements-catboost.txt`. Para generar los
+indicadores de nacimiento y empleo local, ejecuta
+`python -m src.ingest.ine_movilidad`, `python -m src.etl.movilidad`,
+`python -m src.warehouse.export_movilidad` y
+`python -m src.models.catboost_yixin --movilidad` en ese orden.
+Si `features_movilidad.parquet` ya está generado, basta el último comando.
+Las salidas de esta versión llevan el sufijo `_movilidad`. El
+[informe del modelo](docs/09_catboost_yixin.md) recoge los indicadores, las
+decisiones de entrenamiento y los escenarios verificados.
+
+## Previsión de demanda eléctrica a diez años
+
+Con `data/gold/dash_demanda_mensual.parquet`, ejecuta
+`python -m src.models.demanda_yixin --corte 2026-10`. El corte identifica
+el último mes que se acepta como completo. El módulo compara una referencia
+estacional con SARIMA y genera 120 previsiones mensuales, métricas y un gráfico.
+Consulta [el informe de demanda](docs/12_demanda_yixin.md) para reproducir y
+entender la proyección.
 
 ## Estructura
 
