@@ -46,6 +46,7 @@ import importlib
 import inspect
 import json
 import pkgutil
+import sys
 import time
 import traceback
 import warnings
@@ -682,6 +683,8 @@ def main(argv=None) -> None:
     ap.add_argument("--autor", action="append", help="solo los candidatos de estas personas (y las referencias)")
     ap.add_argument("--listar", action="store_true", help="enseña tareas y candidatos sin evaluar")
     a = ap.parse_args(argv)
+    if hasattr(sys.stdout, "reconfigure"):   # consola de Windows (cp1252) no imprime ★ ni —
+        sys.stdout.reconfigure(encoding="utf-8", errors="replace")
     if a.listar:
         tareas, candidatos, errores = descubrir()
         for n, t in tareas.items():

@@ -156,3 +156,21 @@ def test_candidatos_reales_se_cargan():
     assert not errores
     assert {"temperatura", "precio", "demanda", "poblacion", "viabilidad"} <= set(tareas)
     assert any(c.autor == "Marc" for c in cands)
+
+
+def test_candidatos_de_arnau_con_series_inventadas(tmp_path, monkeypatch):
+    from src.models.candidatos import arnau_prevision as ap
+    idx = pd.date_range("2005-01-01", periods=150, freq="MS")
+    rng = np.random.default_rng(2)
+    val = 50 + 10 * np.sin(2 * np.pi * idx.month / 12) + 0.05 * np.arange(150) + rng.normal(0, 0.5, 150)
+    for fichero, col in (("serie_agua_ipc.parquet", "ipc_agua"), ("serie_gas.parquet", "precio_eur_mwh")):
+        pd.DataFrame({"mes": idx, col: val}).to_parquet(tmp_path / fichero)
+    monkeypatch.setattr(ap, "PROCESSED_DIR", tmp_path)
+    s = pd.Series(val, index=idx)
+    p = ap.gradient_boosting(ap._params(0.1, 7, 10))(s.iloc[:100], 24)
+    assert p.shape == (24,) and np.isfinite(p).all() and (p > 0).all()
+    assert p.min() >= s.iloc[:100].min() / 2 and p.max() <= s.iloc[:100].max() * 2     # salvaguarda del nivel
+    assert abs(p.mean() - s.iloc[100:124].mean()) < 0.2 * s.mean()                    # la estacionalidad se aprende
+    assert len(ap.TAREAS["agua"]["cargar"]()) == 150
+    with pytest.raises(ValueError):
+        ap.gradient_boosting(ap._params(0.1, 7, 10))(s.iloc[:100] - 100, 12)          # valores <= 0: no hay logaritmo
