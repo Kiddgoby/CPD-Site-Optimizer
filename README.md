@@ -254,6 +254,7 @@ entender la proyección.
 - [Tabla de resultados común entre modelos y aplicación](docs/17_tabla_resultados.md)
 - [Registro de errores y aprendizajes](docs/18_registro_errores.md)
 - [Previsiones por comunidad para el simulador](docs/19_previsiones_por_comunidad.md)
+- [Coste operativo como horquilla (electricidad, agua, personal y mantenimiento)](docs/20_coste_operativo.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta

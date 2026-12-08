@@ -56,12 +56,20 @@ def _historico(gold: Path) -> dict:
     precios = precios.loc[precios["tipo"].eq("spot")].copy()
     meses = pd.to_datetime(precios["mes"]).dt.to_period("M")
     completos = precios.loc[precios["n_horas"].ge(24 * meses.dt.days_in_month - 1)].copy()
-    completos = completos.dropna(subset=["precio_medio"]).sort_values("mes").tail(12)
+    completos = completos.dropna(subset=["precio_medio"]).sort_values("mes")
+    # Precio medio de cada uno de los tres últimos bloques de 12 meses completos: da el
+    # rango de precio anual reciente que usa la horquilla del coste eléctrico.
+    bloques = completos.tail(36)
+    anuales = [
+        float((b["precio_medio"] * b["n_horas"]).sum() / b["n_horas"].sum())
+        for b in (bloques.iloc[i:i + 12] for i in range(len(bloques) % 12, len(bloques), 12)) if len(b) == 12
+    ]
+    completos = completos.tail(12)
     if completos.empty:
         return {}
     media = (completos["precio_medio"] * completos["n_horas"]).sum() / completos["n_horas"].sum()
     desde, hasta = [str(pd.Period(mes, freq="M")) for mes in completos["mes"].iloc[[0, -1]]]
-    return {"precio_electricidad": {"valor": float(media), "origen": "Histórico REE · mercado spot",
+    return {"precio_electricidad": {"valor": float(media), "anuales": anuales, "origen": "Histórico REE · mercado spot",
                                      "periodo": f"{desde} a {hasta} · {len(completos)} meses completos"}}
 
 

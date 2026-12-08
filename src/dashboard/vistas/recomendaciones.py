@@ -75,6 +75,16 @@ def render() -> None:
         detalle[etiqueta] = {rotulo: calculo[campo] for campo, rotulo in MAGNITUDES.items()}
         st.markdown(f"**{etiqueta}** · {fila['estado']} · Cobertura {fila['cobertura']:.1%}")
         st.caption(f"Índice de referencia: {base['indice']} · Puesto nacional: {base['puesto']}")
+        if (total := calculo["coste_operativo"]["total"]) is not None:
+            st.markdown(f"Coste operativo anual: **entre {total['min'] / 1e6:,.1f} y {total['max'] / 1e6:,.1f} M€**"
+                        .replace(",", "X").replace(".", ",").replace("X", "."))
+            st.dataframe(pd.DataFrame([
+                {"Partida": partida.capitalize(), "Mínimo (€/año)": rango and round(rango["min"]),
+                 "Máximo (€/año)": rango and round(rango["max"])}
+                for partida, rango in calculo["coste_operativo"]["partidas"].items()
+            ]), hide_index=True)
+            st.caption(f"El máximo incluye un margen de seguridad del {calculo['coste_operativo']['margen']:.0%}. "
+                       "Es una horquilla orientativa, no un presupuesto cerrado.")
         for nombre, factor in (("Precio", calculo["precio"]), ("Emisiones", calculo["factor"])):
             origen = "Sin dato" if factor is None else " · ".join(filter(None, [factor["origen"], factor["periodo"]]))
             st.caption(f"{nombre}: {origen}")

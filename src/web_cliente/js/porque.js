@@ -12,6 +12,34 @@ function indicadores(fila, campos) {
     `<div><dt>${escapar(etiqueta)}</dt><dd>${mostrar(fila[campo], unidad)}</dd></div>`).join("")}</dl>`;
 }
 
+const millones = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const miles = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 });
+const euros = (valor) => valor >= 1e6 ? `${millones.format(valor / 1e6)} M€` : `${miles.format(Math.round(valor / 1000))} k€`;
+// Horquilla compacta: «34,0 – 44,2 M€» si comparten unidad, «415 k€ – 3,4 M€» si no.
+export const rangoEuros = (rango) => {
+  if (!rango) return "Sin dato";
+  const [a, b] = [euros(rango.min), euros(rango.max)];
+  const unidad = (t) => t.split(" ").at(-1);
+  return unidad(a) === unidad(b) ? `${a.split(" ")[0]} – ${b}` : `${a} – ${b}`;
+};
+
+const PARTIDAS = { electricidad: "Electricidad", agua: "Agua", personal: "Personal", mantenimiento: "Mantenimiento" };
+
+function costeOperativo(s) {
+  const c = s.coste_operativo;
+  if (!c) return "";
+  const plantilla = c.plantilla.min === c.plantilla.max
+    ? `${c.plantilla.min} personas` : `de ${c.plantilla.min} a ${c.plantilla.max} personas`;
+  return `<section class="razon">
+    <h3>Coste operativo anual</h3>
+    <p class="horquilla">Entre <b>${escapar(rangoEuros(c.total))}</b> al año</p>
+    <dl class="cifras">${Object.entries(PARTIDAS).map(([clave, etiqueta]) =>
+      `<div><dt>${etiqueta}</dt><dd>${escapar(rangoEuros(c.partidas[clave]))}</dd></div>`).join("")}</dl>
+    <p>Plantilla estimada: ${escapar(plantilla)}. El máximo incluye un margen de seguridad del
+    ${mostrar(c.margen * 100, "%")}: es una horquilla orientativa, no un presupuesto cerrado.</p>
+  </section>`;
+}
+
 function simulacion(fila) {
   const s = fila.simulacion;
   const campos = [
@@ -19,7 +47,6 @@ function simulacion(fila) {
     ["margen_mw", "Margen eléctrico histórico", "MW"],
     ["energia_mwh", "Energía anual", "MWh"],
     ["agua_m3", "Agua anual", "m³"],
-    ["coste_eur", "Electricidad anual", "€"],
     ["co2_t", "Emisiones anuales", "t CO₂"],
     ["capex_millones", "Construcción y suelo estimados", "M€"],
     ["presupuesto_millones", "Presupuesto del proyecto", "M€"],
@@ -51,6 +78,7 @@ export function pintarPorque(contenedor, datos, fila, { alSeleccionar, alActivar
       <p>Ranking de referencia: ${mostrar(fila.puesto_base)} · Índice ${mostrar(fila.indice_base, "/ 100")}</p>
     </header>
     ${simulacion(fila)}
+    ${costeOperativo(fila.simulacion)}
     ${Object.entries(datos.criterios).map(([clave, [titulo, campos]]) => `
       <section class="razon" data-capa="${clave === "energia" ? "nudos" : ""}">
         <h3>${escapar(titulo)}<small>${fila.puntuaciones[clave] == null ? "" : mostrar(fila.puntuaciones[clave], "/ 100")}</small></h3>
