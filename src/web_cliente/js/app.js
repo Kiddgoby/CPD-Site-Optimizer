@@ -8,6 +8,7 @@ import { crearMapa } from "./mapa.js";
 import { pintarPorque } from "./porque.js";
 import { ordenar, pintarRanking } from "./ranking.js";
 import { cargarResultados, consultarEscenario, cerca } from "./resultados.js";
+import { IDIOMA, LOCALE, cambiarIdioma, cambiarTema, iniciarIdioma, temaActual } from "./idioma.js";
 
 const $ = (s) => document.querySelector(s);
 const cuerpo = document.body;
@@ -47,12 +48,56 @@ function leerProyecto() {
 }
 
 function resumir(p) {
-  const fmt = (n) => n.toLocaleString("es-ES");
+  const fmt = (n) => n.toLocaleString(LOCALE);
   $("#resumen").textContent = `CPD ${TIPOS[p.tipo]} de ${fmt(p.mw)} MW con ${FRIO[p.refrigeracion]} y ${fmt(p.presupuesto)} M€ de presupuesto.`;
   $("#proyecto").dataset.resumenCorto = `${fmt(p.mw)} MW, ${fmt(p.presupuesto)} M€`;
 }
 
+// Al cambiar de idioma se recarga la página: se guarda el proyecto y el municipio abierto para volver a ellos.
+const CLAVE_ESTADO = "cpd-estado";
+function guardarEstado(ine) {
+  const f = $("#proyecto");
+  const campos = {};
+  for (const el of f.elements) {
+    if (!el.name) continue;
+    if (el.type === "radio") { if (el.checked) campos[el.name] = el.value; } else campos[el.name] = el.value;
+  }
+  try { sessionStorage.setItem(CLAVE_ESTADO, JSON.stringify({ campos, ine, resultado: cuerpo.dataset.fase === "resultado" })); } catch { /* nada */ }
+}
+function recuperarEstado() {
+  let estado = null;
+  try { estado = JSON.parse(sessionStorage.getItem(CLAVE_ESTADO)); sessionStorage.removeItem(CLAVE_ESTADO); } catch { return null; }
+  if (!estado) return null;
+  const f = $("#proyecto");
+  for (const [nombre, valor] of Object.entries(estado.campos ?? {})) {
+    const el = f.elements[nombre];
+    if (!el) continue;
+    if (el instanceof RadioNodeList) { for (const r of el) r.checked = r.value === valor; } else el.value = valor;
+  }
+  $("#mw-rango").value = Math.min(Number($("#mw").value) || 1, Number($("#mw-rango").max));
+  return estado;
+}
+
+function prepararAjustes(alCambiarIdioma) {
+  const tema = $("#cambiar-tema");
+  const rotular = () => {
+    const oscuro = temaActual() === "oscuro";
+    const texto = IDIOMA === "en" ? (oscuro ? "Switch to light mode" : "Switch to dark mode")
+      : (oscuro ? "Cambiar a modo claro" : "Cambiar a modo oscuro");
+    tema.title = texto; tema.setAttribute("aria-label", texto);
+  };
+  rotular();
+  tema.addEventListener("click", () => { cambiarTema(); rotular(); });
+  const idioma = $("#cambiar-idioma");
+  if (IDIOMA === "en") {
+    idioma.textContent = "ES"; idioma.lang = "es";
+    idioma.title = "Ver en español"; idioma.setAttribute("aria-label", "Ver en español");
+  }
+  idioma.addEventListener("click", () => { alCambiarIdioma(); cambiarIdioma(); location.reload(); });
+}
+
 async function iniciar() {
+  iniciarIdioma();
   const config = await leerConfig();
   const escenas = iniciarEscenas({
     lienzo: $("#escenas-lienzo"), texto: $("#escenas-texto"), pasos: $("#escenas-pasos"), fotos: config.fotosCPD,
@@ -70,6 +115,8 @@ async function iniciar() {
   let consulta;
   let fila;
   let quitarPorque = () => {};
+  let ranking;
+  let previoIne = null; // municipio abierto antes de cambiar de idioma
   const estado = $("#estado");
 
   function actualizarMapa() {
@@ -87,6 +134,7 @@ async function iniciar() {
       alSeleccionar: seleccionar, alActivarCapa: (capa) => mapa?.capa(capa),
     });
     actualizarMapa();
+    ranking?.marcar(ine);
   }
 
   const boton = $("#buscar");
@@ -116,14 +164,19 @@ async function iniciar() {
       boton.textContent = "Actualizar resultado";
       resumir(p);
       estado.textContent = escenario.elegibles
-        ? `${escenario.elegibles.toLocaleString("es-ES")} municipios pasan el filtro territorial.`
+        ? `${escenario.elegibles.toLocaleString(LOCALE)} municipios pasan el filtro territorial.`
         : "Ningún municipio pasa el filtro. Puedes consultar los motivos y comparar cifras.";
-      // El primero que se enseña es el mejor de la fórmula de viabilidad.
-      seleccionar(ordenar(consulta.municipios)[0].ine);
-      pintarRanking($("#ranking"), consulta, {
+      // Puesto de cada municipio con la fórmula de viabilidad para este proyecto.
+      const ordenados = ordenar(consulta.municipios);
+      ordenados.forEach((m, i) => { m.puesto_viabilidad = i + 1; m.total_viabilidad = ordenados.length; });
+      ranking = pintarRanking($("#ranking"), consulta, {
         alSeleccionar: (ine) => { seleccionar(ine); },
         alCerrar: () => { $("#ranking").hidden = true; },
       });
+      // El primero que se enseña es el mejor de la fórmula de viabilidad.
+      const abrir = previoIne && consulta.municipios.some((m) => m.ine === previoIne) ? previoIne : ordenados[0].ine;
+      previoIne = null;
+      seleccionar(abrir);
       $("#ver-ranking").disabled = false;
       if (primeraVez) escenas.parar();
       if (!mapa) {
@@ -155,6 +208,13 @@ async function iniciar() {
     $("#plegar").title = mini ? "Desplegar el formulario" : "Minimizar el formulario";
     setTimeout(() => mapa?.redimensionar(), 650);
   });
+
+  prepararAjustes(() => guardarEstado(fila?.ine));
+  const previo = recuperarEstado();
+  if (previo?.resultado) {
+    previoIne = previo.ine;
+    $("#proyecto").requestSubmit();
+  }
 
   $("#vista3d").addEventListener("click", () => mapa?.alternarVista());
   $("#ver-ranking").addEventListener("click", () => { $("#ranking").hidden = !$("#ranking").hidden; });

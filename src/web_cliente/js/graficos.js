@@ -1,3 +1,4 @@
+import { LOCALE } from "./idioma.js";
 // Gráficos SVG de la columna de resultados, sin librerías.
 // Regla de color (decidida por el usuario): verde = el centro de datos;
 // rojo = todo lo demás (municipio, comunidad, España). Pareja validada para
@@ -7,7 +8,7 @@ const CPD = "var(--cpd)";
 const OTRO = "var(--otro)";
 const W = 400; // ancho del dibujo: el SVG se escala a la columna
 
-const num = (max = 1) => new Intl.NumberFormat("es-ES", { maximumFractionDigits: max });
+const num = (max = 1) => new Intl.NumberFormat(LOCALE, { maximumFractionDigits: max });
 const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -63,7 +64,7 @@ export function facturaMensual(puntos) {
   const ultimo = puntos[n - 1];
   return svg(H, "Factura mensual de electricidad del centro", `${ejes}${etiquetas}${banda}
     <path d="${linea("valor")}" fill="none" stroke="${CPD}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
-    <circle cx="${x(n - 1)}" cy="${y(ultimo.valor)}" r="4" fill="${CPD}" stroke="#fff" stroke-width="2"/>${zonas}`);
+    <circle cx="${x(n - 1)}" cy="${y(ultimo.valor)}" r="4" fill="${CPD}" stroke="var(--panel)" stroke-width="2"/>${zonas}`);
 }
 
 // Barras de horquilla mínimo-máximo, una por partida.
@@ -102,9 +103,9 @@ export function cajaAcumulada(inversion, casos) {
     return `<g><title>${esc(`${c.nombre}: ${cruce == null ? "no se recupera" : `se recupera en ${num(1).format(cruce)} años`}; al final ${euros(fin)}`)}</title>
       <path d="M${x(0)} ${y(-inversion)} L${x(c.vida)} ${y(fin)}" stroke="${CPD}" stroke-width="2" fill="none"
         stroke-linecap="round"${c.discontinua ? ' stroke-dasharray="6 4"' : ""}/>
-      <circle cx="${x(c.vida)}" cy="${y(fin)}" r="4" fill="${CPD}" stroke="#fff" stroke-width="2"/>
+      <circle cx="${x(c.vida)}" cy="${y(fin)}" r="4" fill="${CPD}" stroke="var(--panel)" stroke-width="2"/>
       <text class="valor" x="${x(c.vida) + 8}" y="${y(fin) + 4}">${esc(c.nombre)}</text>
-      ${cruce == null ? "" : `<circle cx="${x(cruce)}" cy="${y(0)}" r="5" fill="#fff" stroke="${CPD}" stroke-width="2"/>`}</g>`;
+      ${cruce == null ? "" : `<circle cx="${x(cruce)}" cy="${y(0)}" r="5" fill="var(--panel)" stroke="${CPD}" stroke-width="2"/>`}</g>`;
   }).join("");
   return svg(H, "Dinero acumulado año a año en el caso malo y en el bueno", `${ejes}${anos}${lineas}`);
 }

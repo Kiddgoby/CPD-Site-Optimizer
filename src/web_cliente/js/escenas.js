@@ -39,7 +39,7 @@ function campus() {
   svg += linea([p(-6, 63), p(78, 63)], "trazo-fino");
   svg += linea([p(-6, 61), p(-6, 65)], "trazo-fino") + linea([p(78, 61), p(78, 65)], "trazo-fino");
   const cotaTexto = p(36, 63);
-  svg += `<text x="${cotaTexto[0] + 8}" y="${cotaTexto[1] + 18}" font-size="13" fill="#4e5c66" font-family="Archivo">420 m</text>`;
+  svg += `<text x="${cotaTexto[0] + 8}" y="${cotaTexto[1] + 18}" font-size="13" fill="var(--cota)" font-family="Archivo">420 m</text>`;
 
   const cajas = [];
   // Dos salas de datos

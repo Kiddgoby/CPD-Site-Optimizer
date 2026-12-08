@@ -1,3 +1,4 @@
+import { LOCALE } from "./idioma.js";
 // Ranking de los mejores sitios para el proyecto del usuario.
 // Ordena con la fórmula de viabilidad (src/models/viabilidad.py): primero los
 // «viables», luego «con condiciones» y al final «no viables»; dentro de cada
@@ -5,7 +6,8 @@
 
 const ORDEN = { "viable": 0, "viable con condiciones": 1, "no viable": 2 };
 const CLASE = { "viable": "viable", "viable con condiciones": "condiciones", "no viable": "no-viable" };
-const numero = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 });
+const numero = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
+const decimal = new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 });
 const escapar = (valor) => String(valor ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 
@@ -66,8 +68,8 @@ export function pintarRanking(contenedor, consulta, { alSeleccionar, alCerrar })
       const motivo = v === "viable" ? "" : (m.viabilidad?.motivos ?? []).join(" · ");
       return `<li><button type="button" class="ranking__fila" data-ine="${escapar(m.ine)}">
         <span class="ranking__puesto">${i + 1}</span>
-        <span class="ranking__lugar"><b>${escapar(m.municipio)}</b><small>${escapar(m.provincia)} · ${escapar(m.ccaa)}</small></span>
-        <span class="ranking__nota">${nota(m) == null ? "–" : numero.format(nota(m))}</span>
+        <span class="ranking__lugar"><b>${escapar(m.municipio)}</b><small>${m.provincia && m.provincia !== m.ccaa ? `${escapar(m.provincia)} · ` : ""}${escapar(m.ccaa)}</small></span>
+        <span class="ranking__nota">${nota(m) == null ? "–" : decimal.format(nota(m))}</span>
         <span class="sello sello--${CLASE[v] ?? "sin"}">${escapar(v)}</span>
         ${motivo ? `<small class="ranking__motivo">${escapar(motivo)}</small>` : ""}
       </button></li>`;
@@ -75,10 +77,20 @@ export function pintarRanking(contenedor, consulta, { alSeleccionar, alCerrar })
       o cambia la potencia o la refrigeración del proyecto.</li>`;
   }
 
+  let activo = null;
+  const marcar = (ine) => {
+    activo = ine;
+    lista.querySelectorAll(".ranking__fila").forEach((f) => f.setAttribute("aria-current", String(f.dataset.ine === ine)));
+  };
   contenedor.querySelectorAll("[data-filtro]").forEach((sel) => sel.addEventListener("change", () => {
     const clave = sel.dataset.filtro;
     estado[clave] = clave === "cuantos" ? Number(sel.value) : sel.value;
     pintar();
+    // Al cambiar de comunidad o de veredicto se abre el primero de la lista filtrada.
+    const primera = lista.querySelector(".ranking__fila");
+    if (primera && clave !== "cuantos") alSeleccionar(primera.dataset.ine);
+    else marcar(activo);
+    lista.scrollTop = 0;
   }));
   lista.addEventListener("click", (ev) => {
     const fila = ev.target.closest(".ranking__fila");
@@ -91,4 +103,5 @@ export function pintarRanking(contenedor, consulta, { alSeleccionar, alCerrar })
     contenedor.querySelector('[data-filtro="ver"]').value = "condiciones";
   }
   pintar();
+  return { marcar };
 }
