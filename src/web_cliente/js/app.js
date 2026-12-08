@@ -5,7 +5,7 @@ import CONFIG_BASE from "./config.js";
 import { iniciarEscenas } from "./escenas.js";
 import { crearMapa } from "./mapa.js";
 import { pintarPorque } from "./porque.js";
-import { cargarResultados, dentroDelAmbito, cerca } from "./resultados.js";
+import { cargarResultados, consultarEscenario, cerca } from "./resultados.js";
 
 const $ = (s) => document.querySelector(s);
 const cuerpo = document.body;
@@ -24,7 +24,7 @@ const FRIO = { aire: "aire exterior", agua: "refrigeración evaporativa", liquid
 
 function leerProyecto() {
   const f = $("#proyecto");
-  const num = (id, def) => { const v = Number(f.elements[id].value); return Number.isFinite(v) && v > 0 ? v : def; };
+  const num = (id, def) => f.elements[id].value === "" ? def : Number(f.elements[id].value);
   return {
     mw: num("mw", 40),
     presupuesto: num("presupuesto", 350),
@@ -32,6 +32,9 @@ function leerProyecto() {
     tipo: f.elements.tipo.value,
     refrigeracion: f.elements.refrigeracion.value,
     ambito: f.elements.ambito.value,
+    carga: num("carga", 75),
+    renovable: num("renovable", 0),
+    prioridad: f.elements.prioridad.value,
   };
 }
 
@@ -82,19 +85,29 @@ async function iniciar() {
     boton.disabled = true;
     estado.textContent = "Cargando el ranking municipal…";
     try {
-      datos ??= await cargarResultados();
       const p = leerProyecto();
-      consulta = { ...datos, municipios: dentroDelAmbito(datos.municipios, p.ambito) };
-      if (!consulta.municipios.length) {
+      const [base, escenario] = await Promise.all([cargarResultados(), consultarEscenario(p)]);
+      if (!escenario.municipios.length) {
         estado.textContent = "No hay municipios en el ámbito elegido.";
         return;
       }
+      if (escenario.revision !== base.revision) {
+        throw new Error("Los resultados se han actualizado. Vuelve a buscar.");
+      }
+      datos = base;
+      const porIne = new Map(datos.municipios.map((m) => [m.ine, m]));
+      consulta = { ...datos, pesos: escenario.pesos, municipios: escenario.municipios.map((m) => {
+        const referencia = porIne.get(m.ine);
+        return { ...referencia, indice_base: referencia.indice, puesto_base: referencia.puesto, ...m };
+      }) };
       const primeraVez = cuerpo.dataset.fase !== "resultado";
       cuerpo.dataset.fase = "resultado";
       $("#resumen").hidden = false;
       boton.textContent = "Actualizar resultado";
       resumir(p);
-      estado.textContent = "";
+      estado.textContent = escenario.elegibles
+        ? `${escenario.elegibles.toLocaleString("es-ES")} municipios pasan el filtro territorial.`
+        : "Ningún municipio pasa el filtro. Puedes consultar los motivos y comparar cifras.";
       seleccionar(consulta.municipios[0].ine);
       if (primeraVez) escenas.parar();
       if (!mapa) {

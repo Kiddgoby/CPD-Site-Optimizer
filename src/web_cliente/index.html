@@ -44,7 +44,7 @@
 
         <div class="campo">
           <label for="presupuesto">Presupuesto de construcción</label>
-          <div class="campo__unidad campo__unidad--ancho"><input type="number" id="presupuesto" name="presupuesto" min="1" value="350" inputmode="numeric"><span>millones de €</span></div>
+          <div class="campo__unidad campo__unidad--ancho"><input type="number" id="presupuesto" name="presupuesto" min="0" max="1000000" value="350" inputmode="numeric"><span>millones de €</span></div>
         </div>
 
         <fieldset class="campo">
@@ -78,13 +78,19 @@
         </div>
 
         <div class="campo">
+          <label for="carga">Carga IT media anual</label>
+          <div class="campo__unidad"><input type="number" id="carga" name="carga" min="0" max="100" value="75"><span>%</span></div>
+        </div>
+
+        <div class="campo">
           <label for="prioridad">Qué pesa más</label>
           <select id="prioridad" name="prioridad">
             <option value="equilibrado">Equilibrado</option>
             <option value="energia">Energía disponible</option>
             <option value="conectividad">Conectividad y latencia</option>
             <option value="agua">Agua</option>
-            <option value="suelo">Coste del suelo</option>
+            <option value="clima">Clima favorable</option>
+            <option value="coste">Coste del suelo</option>
             <option value="riesgo">Bajo riesgo natural</option>
           </select>
         </div>
@@ -97,6 +103,9 @@
             <option>Castilla y León</option><option>Castilla-La Mancha</option><option>Cataluña</option>
             <option>Comunidad de Madrid</option><option>Comunitat Valenciana</option><option>Galicia</option>
             <option>País Vasco</option><option>Región de Murcia</option>
+            <option>Cantabria</option><option>Extremadura</option><option>Illes Balears</option>
+            <option>La Rioja</option><option>Principado de Asturias</option>
+            <option>Comunidad Foral de Navarra</option><option>Ceuta</option><option>Melilla</option>
           </select>
         </div>
 

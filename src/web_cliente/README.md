@@ -1,8 +1,9 @@
 # Vista de cliente
 
-La vista consulta los resultados municipales publicados desde Gold. Elige un
+La vista calcula un escenario con los datos municipales publicados desde Gold. Elige un
 ámbito, pulsa **Buscar ubicación** y cambia de municipio en la columna de
-resultados. El mapa centra el municipio y muestra los nudos eléctricos y CPD
+resultados. El [índice y el simulador](../../docs/08_indice_simulacion.md)
+usan el mismo motor que Streamlit. El mapa centra el municipio y muestra los nudos eléctricos y CPD
 a 50 km al llegar al apartado correspondiente. Las puntuaciones por criterio
 quedan vacías si el modelo de origen solo proporciona un índice global.
 
@@ -10,7 +11,7 @@ quedan vacías si el modelo de origen solo proporciona un índice global.
 
 ```powershell
 python -m src.warehouse.export_resultados
-python -m http.server 8765 -d src/web_cliente
+python -m src.web_cliente.servidor
 ```
 
 Abre http://localhost:8765. El exportador requiere `dash_municipios.parquet`,
