@@ -49,6 +49,12 @@ CLAVES = {
     "ree_demanda_mensual": ["mes"],
     "ree_ccaa_anual": ["ccaa", "anio", "grupo", "indicador"],
     "ree_co2_ccaa": ["cod_ccaa", "anio"],
+    "serie_precio_electricidad": ["mes"],
+    "serie_co2_electricidad": ["mes"],
+    "serie_gas": ["mes"],
+    "serie_agua_ipc": ["mes"],
+    "clima_mensual_puntos": ["lat", "lon", "mes"],
+    "precio_diario": ["fecha", "tipo"],
 }
 
 # Tablas que el informe espera aunque aún no existan (se listan como pendientes).
@@ -58,6 +64,9 @@ TABLAS_ESPERADAS = [
     "municipio_clima_historico", "municipio_estres_hidrico", "municipio_banda_ancha",
     "municipio_envejecimiento", "municipio_educacion", "municipio_empresas",
     "ree_co2_ccaa", "municipio_peligrosidad_sismica", "municipio_incendios",
+    # series de las previsiones (src/etl/series_temporales.py y src/etl/series_modelos.py)
+    "clima_mensual_puntos", "precio_diario", "serie_precio_electricidad", "serie_co2_electricidad",
+    "serie_gas", "serie_agua_ipc",
 ]
 
 # Estado de cada carpeta de data/bronze. Verificado con grep sobre src/etl/*.py
@@ -115,6 +124,15 @@ BRONZE = [
      "municipio_peligrosidad_sismica", "limpio en silver", "NCSE-02 solo lista ab >= 0,04 g"),
     ("incendios", "EFFIS: áreas quemadas en España desde 2016 (CSV con WKT)",
      "municipio_incendios", "limpio en silver", "incendios de ~30 ha o más; 2026 excluido (incompleto)"),
+    # Series de las previsiones (python -m src.ingest.run_all --only ree ree_co2 mibgas eurostat_precios ine_ipc)
+    ("mibgas", "Precio diario del gas en España (MIBGAS, Excel por año)",
+     "serie_gas", "limpio en silver", "media mensual del producto diario"),
+    ("eurostat", "Precio de la electricidad y el gas para empresas (Eurostat, por semestre)",
+     "serie_precio_electricidad (contexto), coste de operación", "parcial",
+     "solo España; se usa como referencia de precio para empresas"),
+    ("ine_ipc", "IPC mensual del agua de red (INE)", "serie_agua_ipc", "limpio en silver", ""),
+    ("ine_movilidad", "INE: lugar de nacimiento y de trabajo de la población (censo)",
+     "municipio_movilidad", "limpio en silver", "lo usa CatBoost y la fórmula de viabilidad"),
 ]
 
 RE_INE = re.compile(r"\d{5}")
@@ -194,7 +212,7 @@ def nombres_no_casan(serie: pd.Series, referencia: Set[str]) -> List[str]:
 def posicion_temporal(serie: pd.Series, freq: str) -> pd.Series:
     """Convierte una columna de tiempo en un entero consecutivo por periodo.
 
-    freq: 'A' (año), 'M' (mes) o 'H' (hora UTC). Así el rango esperado es
+    freq: 'A' (año), 'M' (mes), 'D' (día) o 'H' (hora UTC). Así el rango esperado es
     simplemente max - min + 1 y los huecos salen de comparar con los únicos.
     """
     if freq == "A":
@@ -203,6 +221,8 @@ def posicion_temporal(serie: pd.Series, freq: str) -> pd.Series:
     if freq == "M":
         return (fechas.dt.year * 12 + fechas.dt.month).astype("float")
     epoca = pd.Timestamp("1970-01-01", tz="UTC")
+    if freq == "D":
+        return ((fechas - epoca) / pd.Timedelta(days=1)).round()
     return ((fechas - epoca) / pd.Timedelta(hours=1)).round()
 
 
@@ -466,6 +486,97 @@ def auditar_tabla(tabla: str, df: pd.DataFrame, validos_ine: Set[str],
 
 
 # ---------------------------------------------------------------------------
+# Series de las previsiones
+# ---------------------------------------------------------------------------
+
+# tabla -> (columna de fecha, frecuencia, columnas de grupo, {columna: (mínimo, máximo) físico}, meses mínimos)
+# Meses mínimos: los modelos piden 36 meses de historia en el 60 % de entrenamiento -> 60 meses de serie.
+SERIES: Dict[str, Tuple[str, str, List[str], Dict[str, Tuple[float, float]], int]] = {
+    "serie_precio_electricidad": ("mes", "M", [], {"precio_eur_mwh": (-50, 1000)}, 60),
+    "serie_co2_electricidad": ("mes", "M", [], {"factor_kgco2_mwh": (0, 1200), "pct_renovable": (0, 100)}, 60),
+    "serie_gas": ("mes", "M", [], {"precio_eur_mwh": (0, 400)}, 60),
+    "serie_agua_ipc": ("mes", "M", [], {"ipc_agua": (0, 300)}, 60),
+    "clima_mensual_puntos": ("mes", "M", ["lat", "lon"],
+                             {"temp_media_c": (-30, 45), "temp_max_media_c": (-25, 50), "precipitacion_mm": (0, 1500),
+                              "humedad_media_pct": (0, 100), "dias_calor_extremo": (0, 31), "dias_free_cooling": (0, 31)},
+                             120),
+    "precio_diario": ("fecha", "D", ["tipo"], {"precio_medio": (-50, 1000)}, 0),
+}
+SALTO_MAD = 8.0   # un cambio de un periodo al siguiente mayor que 8 MAD se marca como salto
+
+
+def saltos(serie: pd.Series, umbral: float = SALTO_MAD) -> int:
+    """Cambios entre periodos seguidos que se salen mucho de lo normal (robusto: mediana y MAD)."""
+    d = serie.astype(float).diff().dropna()
+    if len(d) < 6:
+        return 0
+    # Escala robusta; si la serie se mueve a escalones (IPC: muchos meses sin cambio) la MAD es casi 0
+    # y todo parecería un salto, así que no se baja de la mitad de la desviación típica.
+    escala = max(1.4826 * (d - d.median()).abs().median(), 0.5 * d.std())
+    distintos = d[d != 0]
+    if len(distintos) and (d == 0).mean() > 0.5:          # serie a escalones: se mide el tamaño típico del escalón
+        escala = max(escala, float(distintos.abs().median()))
+    if not escala:
+        return 0
+    return int(((d - d.median()).abs() > umbral * escala).sum())
+
+
+def auditar_serie(tabla: str, df: pd.DataFrame, hoy: Optional[pd.Timestamp] = None) -> Dict[str, object]:
+    """Rango temporal, huecos, duplicados, valores imposibles, saltos y antigüedad de una serie."""
+    col, freq, grupo, rangos, minimo = SERIES[tabla]
+    hoy = hoy or pd.Timestamp.today().normalize()
+    fechas = pd.to_datetime(df[col])
+    periodos = fechas.dt.to_period(freq)
+    n_periodos = int(periodos.nunique())
+    falt, con, n_series = huecos_temporales(df.assign(**{col: fechas}), grupo, col, freq)
+    fuera = {c: int(((df[c] < lo) | (df[c] > hi)).sum()) for c, (lo, hi) in rangos.items() if c in df}
+    principal = next(iter(rangos))
+    if grupo:
+        n_saltos = int(df.sort_values(col).groupby(grupo)[principal].apply(saltos).sum())
+    else:
+        n_saltos = saltos(df.sort_values(col)[principal])
+    ultimo = fechas.max()
+    edad = (hoy.to_period("M") - ultimo.to_period("M")).n if pd.notna(ultimo) else None
+    return {"tabla": tabla, "desde": fechas.min().date().isoformat(), "hasta": ultimo.date().isoformat(),
+            "periodos": n_periodos, "series": n_series, "huecos": falt,
+            "dup_clave": duplicados_clave(df, clave_de(tabla)) or 0,
+            "fuera_de_rango": sum(fuera.values()), "detalle_rango": fuera, "saltos": n_saltos,
+            "meses_desde_ultimo": edad, "corta": bool(minimo and freq == "M" and n_periodos < minimo),
+            "minimo": minimo}
+
+
+def hallazgos_series(res: List[Dict[str, object]]) -> List[str]:
+    out = []
+    for r in res:
+        if r["corta"]:
+            out.append(f"{r['tabla']}: solo {r['periodos']} meses ({r['desde']} a {r['hasta']}); los modelos "
+                       f"necesitan al menos {r['minimo']} para entrenar con el 60 %.")
+        if r["huecos"]:
+            out.append(f"{r['tabla']}: {r['huecos']} periodos faltantes dentro de su rango.")
+        if r["fuera_de_rango"]:
+            out.append(f"{r['tabla']}: {r['fuera_de_rango']} valores fuera del rango físico {r['detalle_rango']}.")
+        if r["meses_desde_ultimo"] is not None and r["meses_desde_ultimo"] > 2:
+            out.append(f"{r['tabla']}: el último dato es de {r['hasta']} ({r['meses_desde_ultimo']} meses).")
+    return out
+
+
+def tabla_series_md(res: List[Dict[str, object]]) -> List[str]:
+    lineas = ["", "## 6. Series de las previsiones", "",
+              "Comprobaciones específicas de las series que usan la comparación de modelos y las previsiones "
+              "a 10 años: periodos que faltan, duplicados por fecha, valores fuera del rango físico, saltos "
+              f"bruscos (cambio de un periodo al siguiente mayor que {_texto(SALTO_MAD, 0)} veces la MAD) "
+              "y antigüedad del último dato. Los saltos no son errores por sí solos (la crisis de precios de "
+              "2022 es real): se señalan para revisarlos.", "",
+              "| Serie | Desde | Hasta | Periodos | Huecos | Dup. fecha | Fuera de rango | Saltos | Meses desde el último | ¿Suficiente? |",
+              "|---|---|---|---:|---:|---:|---:|---:|---:|---|"]
+    for r in res:
+        suf = f"no (< {r['minimo']} meses)" if r["corta"] else "sí"
+        lineas.append(_fila_md([f"`{r['tabla']}`", r["desde"], r["hasta"], r["periodos"], r["huecos"],
+                                r["dup_clave"], r["fuera_de_rango"], r["saltos"], r["meses_desde_ultimo"], suf]))
+    return lineas
+
+
+# ---------------------------------------------------------------------------
 # Salidas
 # ---------------------------------------------------------------------------
 
@@ -519,7 +630,8 @@ DECISIONES = [
 
 
 def escribir_md(resumenes: List[Dict[str, object]], bronze_rows: List[Tuple],
-                hallazgos: List[str], pendientes: List[str]) -> None:
+                hallazgos: List[str], pendientes: List[str],
+                series: Optional[List[Dict[str, object]]] = None) -> None:
     lineas = [
         "# 04 · Calidad de datos de la capa silver",
         "",
@@ -582,6 +694,8 @@ def escribir_md(resumenes: List[Dict[str, object]], bronze_rows: List[Tuple],
     else:
         lineas.append("- Sin hallazgos por encima de los umbrales.")
     lineas += ["", "## 5. Decisiones de limpieza (2026-11-28)", ""] + DECISIONES
+    if series:
+        lineas += tabla_series_md(series)
     lineas.append("")
     MD_OUT.parent.mkdir(parents=True, exist_ok=True)
     MD_OUT.write_text("\n".join(lineas), encoding="utf-8")
@@ -632,8 +746,15 @@ def main() -> int:
     if pendientes:
         print("Pendientes (no existen aún): " + ", ".join(pendientes))
 
+    series = []
+    for tabla in SERIES:
+        ruta = SILVER / f"{tabla}.parquet"
+        if ruta.exists():
+            series.append(auditar_serie(tabla, pd.read_parquet(ruta)))
+    hallazgos.extend(hallazgos_series(series))
+
     escribir_csv(todas_filas)
-    escribir_md(resumenes, BRONZE, hallazgos, pendientes)
+    escribir_md(resumenes, BRONZE, hallazgos, pendientes, series)
     print(f"Escritos: {CSV_OUT} y {MD_OUT}")
     return 0
 

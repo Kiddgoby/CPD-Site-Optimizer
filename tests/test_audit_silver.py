@@ -40,3 +40,41 @@ def test_huecos_temporales_cuenta_anios_que_faltan_por_municipio():
     assert faltantes == 1
     assert con_hueco == 1
     assert evaluados == 2
+
+
+# --- Series de las previsiones ------------------------------------------------
+
+def test_serie_corta_huecos_y_rango():
+    import pandas as pd
+    from src.quality import audit_silver as a
+    meses = pd.date_range("2024-01-01", periods=34, freq="MS").delete(5)        # falta un mes
+    df = pd.DataFrame({"mes": meses, "precio_eur_mwh": 60.0})
+    df.loc[3, "precio_eur_mwh"] = 5000                                         # imposible
+    r = a.auditar_serie("serie_precio_electricidad", df, hoy=pd.Timestamp("2026-12-09"))
+    assert r["corta"] and r["huecos"] == 1 and r["fuera_de_rango"] == 1 and r["dup_clave"] == 0
+    textos = " ".join(a.hallazgos_series([r]))
+    assert "33 meses" in textos and "periodos faltantes" in textos and "fuera del rango" in textos
+
+
+def test_saltos_robustos_y_series_a_escalones():
+    import numpy as np
+    import pandas as pd
+    from src.quality import audit_silver as a
+    rng = np.random.default_rng(0)
+    normal = pd.Series(100 + rng.normal(0, 1, 120).cumsum())
+    assert a.saltos(normal) == 0
+    con_salto = normal.copy()
+    con_salto.iloc[60:] += 80
+    assert a.saltos(con_salto) == 1
+    escalones = pd.Series(np.repeat([100.0, 101.0, 102.5, 104.0], 30))         # IPC: meses sin cambio
+    assert a.saltos(escalones) == 0
+
+
+def test_huecos_diarios_por_tipo():
+    import pandas as pd
+    from src.quality import audit_silver as a
+    dias = pd.date_range("2024-01-01", periods=10, freq="D")
+    df = pd.DataFrame({"fecha": list(dias) + list(dias.delete(4)), "tipo": ["spot"] * 10 + ["pvpc"] * 9,
+                       "precio_medio": 50.0})
+    r = a.auditar_serie("precio_diario", df, hoy=pd.Timestamp("2024-01-12"))
+    assert r["huecos"] == 1 and r["series"] == 2 and not r["corta"]
