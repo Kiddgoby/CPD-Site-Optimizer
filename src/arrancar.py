@@ -25,8 +25,10 @@ def _preparar(ranking, prevision):
         raise FileNotFoundError("Faltan Parquet Gold: " + ", ".join(faltan) +
                                 ". Consulta la preparación de datos y ejecuta src.warehouse.export_gold.")
     if ranking is None:
-        defecto = WAREHOUSE_DIR / "ranking_municipios.parquet"
-        ranking = defecto if defecto.is_file() else None
+        # Primero la tabla de resultados común (índice + notas por criterio); si no
+        # existe, el ranking del clasificador; si tampoco, la referencia por población.
+        candidatos = [WAREHOUSE_DIR / "resultados_municipio.parquet", WAREHOUSE_DIR / "ranking_municipios.parquet"]
+        ranking = next((ruta for ruta in candidatos if ruta.is_file()), None)
     datos = construir(WAREHOUSE_DIR, ranking, prevision)
     publicar(datos, SALIDA)
     print(f"{len(datos['municipios'])} municipios · Referencia: {datos['origen']}", flush=True)

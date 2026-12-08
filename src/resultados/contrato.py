@@ -25,7 +25,7 @@ CRITERIOS: dict[str, str] = {
     "agua": "Agua",
     "conectividad": "Conectividad",
     "riesgo": "Riesgo natural",
-    "suelo": "Suelo y coste",
+    "coste": "Suelo y coste",
 }
 COLUMNAS_NOTA = [f"nota_{c}" for c in CRITERIOS]
 

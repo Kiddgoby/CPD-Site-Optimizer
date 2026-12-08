@@ -1,6 +1,6 @@
 # Tabla de resultados común entre modelos y aplicación
 
-**Rama:** `arnau-tabla-resultados` · **Código:** `src/resultados/` · **Pruebas:** `tests/test_resultados.py`
+**Rama:** `arnau-tabla-comun` · **Código:** `src/resultados/` · **Pruebas:** `tests/test_resultados.py`
 
 ## Qué es y para qué sirve
 
@@ -19,7 +19,24 @@ modelo (hoy: clasificador de viabilidad)
 data/gold/resultados_municipio.parquet   ← contrato.validar() lo comprueba
         │  leen
         ├──► dashboard: pestaña «Ranking» (src/dashboard/vistas/ranking.py)
-        └──► vista de cliente (paso 2, pendiente: exportar a JSON)
+        └──► src/warehouse/export_resultados.py ──► resultados.json ──► web de cliente
+                                                        └──► pestaña «Recomendaciones»
+```
+
+## Cómo encaja con el contrato de la web (resultados.json)
+
+El exportador de la web (`src/warehouse/export_resultados.py`) acepta esta tabla
+como ranking: la valida con `contrato.validar()`, toma `fuente` como nombre del
+modelo y copia `nota_<criterio>` en `puntuaciones`, que antes quedaban vacías.
+`python -m src.arrancar` la usa por defecto si existe; si no, usa
+`ranking_municipios.parquet` del clasificador. Los criterios tienen las mismas
+claves en los dos sitios: `energia`, `agua`, `clima`, `conectividad`, `riesgo`
+y `coste`.
+
+Para probar el modelo que se elija basta con que escriba esta tabla:
+
+```powershell
+.venv\Scripts\python -m src.arrancar --ranking rutaesultados_del_modelo.parquet
 ```
 
 ## Cómo se genera
@@ -45,7 +62,7 @@ Una fila por municipio (8.135). Definidas en `src/resultados/contrato.py`.
 | `fuente` | texto | Modelo o método que ha calculado el índice (hoy `clasificador_viabilidad`) |
 | `indice` | decimal 0-100 | Índice de viabilidad, más es mejor |
 | `puesto` | entero | 1 = mejor; de 1 a N sin repetir y siguiendo el orden del índice |
-| `nota_energia`, `nota_clima`, `nota_agua`, `nota_conectividad`, `nota_riesgo`, `nota_suelo` | decimal 0-100 | Nota por criterio, más es mejor |
+| `nota_energia`, `nota_clima`, `nota_agua`, `nota_conectividad`, `nota_riesgo`, `nota_coste` | decimal 0-100 | Nota por criterio, más es mejor |
 | `fortaleza`, `debilidad` | texto | Criterio con la nota más alta y más baja |
 | `datos_faltantes` | entero | Variables sin dato en las notas (se imputan con la mediana) |
 
@@ -72,7 +89,7 @@ cada nota en España es 50.
 
 Ejemplos de la tabla actual:
 
-| Municipio | Puesto | Energía | Clima | Agua | Conectividad | Riesgo | Suelo |
+| Municipio | Puesto | Energía | Clima | Agua | Conectividad | Riesgo | Coste |
 |---|---|---|---|---|---|---|---|
 | València | 1 | 67 | 17 | 59 | 97 | 18 | 60 |
 | Bilbao | 11 | 61 | 53 | 90 | 74 | 34 | 58 |

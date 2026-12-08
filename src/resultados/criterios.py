@@ -42,7 +42,7 @@ VARIABLES: dict[str, list[tuple[str, int]]] = {
         ("pct_inundable_t500", -1),            # suelo inundable (500 años)
         ("ha_quemadas_10km_anual", -1),        # hectáreas quemadas a 10 km al año
     ],
-    "suelo": [
+    "coste": [
         ("valor_tasado_eur_m2", -1),           # valor tasado de la vivienda (proxy del suelo)
         ("dist_industrial_km", -1),            # distancia a suelo industrial
         ("dist_autopista_km", -1),             # distancia a autopista
