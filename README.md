@@ -256,6 +256,7 @@ entender la proyección.
 - [Dataset de CPD de España: diccionario de variables](docs/06_dataset_cpd.md)
 - [Modelo de viabilidad: resultados, importancia y ranking](docs/07_modelo_viabilidad.md)
 - [Prueba común para comparar modelos](docs/09_comparar_modelos.md)
+- [Fórmula de viabilidad: viable, con condiciones o no viable](docs/25_viabilidad.md)
 - [CatBoost con movilidad: entrenamiento y resultados](docs/10_catboost_movilidad.md)
 - [Previsión de la demanda eléctrica a diez años](docs/12_demanda_yixin.md)
 - [Tabla de resultados común entre modelos y aplicación](docs/17_tabla_resultados.md)
