@@ -3,8 +3,10 @@
 // 2) resultado: formulario plegable, mapa grande y columna de razones.
 import CONFIG_BASE from "./config.js";
 import { iniciarEscenas } from "./escenas.js";
+import { explicarFormulario } from "./explicaciones.js";
 import { crearMapa } from "./mapa.js";
 import { pintarPorque } from "./porque.js";
+import { ordenar, pintarRanking } from "./ranking.js";
 import { cargarResultados, consultarEscenario, cerca } from "./resultados.js";
 
 const $ = (s) => document.querySelector(s);
@@ -31,10 +33,8 @@ function leerProyecto() {
     pue: num("pue", 1.3),
     tipo: f.elements.tipo.value,
     refrigeracion: f.elements.refrigeracion.value,
-    ambito: f.elements.ambito.value,
     carga: num("carga", 75),
     renovable: num("renovable", 0),
-    prioridad: f.elements.prioridad.value,
     tier: num("tier", 3),
     racks: num("racks", 0),
     kw_por_rack: num("kw_por_rack", 7.5),
@@ -57,6 +57,8 @@ async function iniciar() {
   const escenas = iniciarEscenas({
     lienzo: $("#escenas-lienzo"), texto: $("#escenas-texto"), pasos: $("#escenas-pasos"), fotos: config.fotosCPD,
   });
+
+  explicarFormulario($("#proyecto"));
 
   // Barra y número de potencia sincronizados.
   const rango = $("#mw-rango"), mw = $("#mw");
@@ -104,7 +106,7 @@ async function iniciar() {
       }
       datos = base;
       const porIne = new Map(datos.municipios.map((m) => [m.ine, m]));
-      consulta = { ...datos, pesos: escenario.pesos, municipios: escenario.municipios.map((m) => {
+      consulta = { ...datos, espana: datos.municipios, pesos: escenario.pesos, municipios: escenario.municipios.map((m) => {
         const referencia = porIne.get(m.ine);
         return { ...referencia, indice_base: referencia.indice, puesto_base: referencia.puesto, ...m };
       }) };
@@ -116,7 +118,13 @@ async function iniciar() {
       estado.textContent = escenario.elegibles
         ? `${escenario.elegibles.toLocaleString("es-ES")} municipios pasan el filtro territorial.`
         : "Ningún municipio pasa el filtro. Puedes consultar los motivos y comparar cifras.";
-      seleccionar(consulta.municipios[0].ine);
+      // El primero que se enseña es el mejor de la fórmula de viabilidad.
+      seleccionar(ordenar(consulta.municipios)[0].ine);
+      pintarRanking($("#ranking"), consulta, {
+        alSeleccionar: (ine) => { seleccionar(ine); },
+        alCerrar: () => { $("#ranking").hidden = true; },
+      });
+      $("#ver-ranking").disabled = false;
       if (primeraVez) escenas.parar();
       if (!mapa) {
         $("#mapa").textContent = "";
@@ -149,8 +157,10 @@ async function iniciar() {
   });
 
   $("#vista3d").addEventListener("click", () => mapa?.alternarVista());
+  $("#ver-ranking").addEventListener("click", () => { $("#ranking").hidden = !$("#ranking").hidden; });
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape" && mapa?.inclinada) mapa.alternarVista();
+    if (ev.key === "Escape" && !$("#ranking").hidden) $("#ranking").hidden = true;
+    else if (ev.key === "Escape" && mapa?.inclinada) mapa.alternarVista();
   });
 }
 

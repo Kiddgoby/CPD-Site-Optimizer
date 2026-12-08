@@ -82,34 +82,6 @@
           <div class="campo__unidad"><input type="number" id="carga" name="carga" min="0" max="100" value="75"><span>%</span></div>
         </div>
 
-        <div class="campo">
-          <label for="prioridad">Qué pesa más</label>
-          <select id="prioridad" name="prioridad">
-            <option value="equilibrado">Equilibrado</option>
-            <option value="energia">Energía disponible</option>
-            <option value="conectividad">Conectividad y latencia</option>
-            <option value="agua">Agua</option>
-            <option value="clima">Clima favorable</option>
-            <option value="coste">Coste del suelo</option>
-            <option value="riesgo">Bajo riesgo natural</option>
-            <option value="regulacion">Menos trabas regulatorias</option>
-          </select>
-        </div>
-
-        <div class="campo">
-          <label for="ambito">Dónde buscar</label>
-          <select id="ambito" name="ambito">
-            <option value="">Toda España</option>
-            <option>Andalucía</option><option>Aragón</option><option>Canarias</option>
-            <option>Castilla y León</option><option>Castilla-La Mancha</option><option>Cataluña</option>
-            <option>Comunidad de Madrid</option><option>Comunitat Valenciana</option><option>Galicia</option>
-            <option>País Vasco</option><option>Región de Murcia</option>
-            <option>Cantabria</option><option>Extremadura</option><option>Illes Balears</option>
-            <option>La Rioja</option><option>Principado de Asturias</option>
-            <option>Comunidad Foral de Navarra</option><option>Ceuta</option><option>Melilla</option>
-          </select>
-        </div>
-
         <details class="campo avanzadas">
           <summary>Opciones avanzadas</summary>
           <div class="campo">
@@ -154,9 +126,12 @@
       <p class="mapa__pista">El marcador indica el centro del municipio.</p>
     </div>
     <div class="mapa__capa mapa__capa--abajo">
+      <button type="button" class="boton boton--claro" id="ver-ranking" disabled>Mejores sitios</button>
       <button type="button" class="boton boton--claro" id="vista3d" disabled>Vista inclinada</button>
       <p class="mapa__leyenda" id="leyenda"></p>
     </div>
+
+    <section class="ranking" id="ranking" aria-label="Mejores sitios para tu proyecto" hidden></section>
 
     <aside class="porque" id="porque" aria-label="Por qué esta ubicación" tabindex="-1"></aside>
   </section>
