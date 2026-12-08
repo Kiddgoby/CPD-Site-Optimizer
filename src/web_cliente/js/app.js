@@ -6,6 +6,7 @@ import { iniciarEscenas } from "./escenas.js";
 import { explicarFormulario } from "./explicaciones.js";
 import { crearMapa } from "./mapa.js";
 import { pintarPorque } from "./porque.js";
+import { ordenar, pintarRanking } from "./ranking.js";
 import { cargarResultados, consultarEscenario, cerca } from "./resultados.js";
 
 const $ = (s) => document.querySelector(s);
@@ -117,7 +118,13 @@ async function iniciar() {
       estado.textContent = escenario.elegibles
         ? `${escenario.elegibles.toLocaleString("es-ES")} municipios pasan el filtro territorial.`
         : "Ningún municipio pasa el filtro. Puedes consultar los motivos y comparar cifras.";
-      seleccionar(consulta.municipios[0].ine);
+      // El primero que se enseña es el mejor de la fórmula de viabilidad.
+      seleccionar(ordenar(consulta.municipios)[0].ine);
+      pintarRanking($("#ranking"), consulta, {
+        alSeleccionar: (ine) => { seleccionar(ine); },
+        alCerrar: () => { $("#ranking").hidden = true; },
+      });
+      $("#ver-ranking").disabled = false;
       if (primeraVez) escenas.parar();
       if (!mapa) {
         $("#mapa").textContent = "";
@@ -150,8 +157,10 @@ async function iniciar() {
   });
 
   $("#vista3d").addEventListener("click", () => mapa?.alternarVista());
+  $("#ver-ranking").addEventListener("click", () => { $("#ranking").hidden = !$("#ranking").hidden; });
   document.addEventListener("keydown", (ev) => {
-    if (ev.key === "Escape" && mapa?.inclinada) mapa.alternarVista();
+    if (ev.key === "Escape" && !$("#ranking").hidden) $("#ranking").hidden = true;
+    else if (ev.key === "Escape" && mapa?.inclinada) mapa.alternarVista();
   });
 }
 

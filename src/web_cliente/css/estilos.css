@@ -343,3 +343,44 @@ body[data-vista="3d"] .mapa__pista { opacity: 0; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; }
 }
+
+
+/* ---------- Ranking de mejores sitios (fórmula de viabilidad) ---------- */
+.ranking {
+  grid-column: 2; grid-row: 1;
+  align-self: start; justify-self: start;
+  position: relative; z-index: 4;
+  margin: 16px; width: min(520px, calc(100% - 32px)); max-height: calc(100% - 96px);
+  display: flex; flex-direction: column;
+  background: var(--plano); border: 1px solid var(--linea); border-radius: 10px;
+  box-shadow: 0 12px 32px rgba(19, 32, 42, .18);
+}
+.ranking[hidden] { display: none; }
+.ranking__cabeza { display: flex; gap: 12px; justify-content: space-between; padding: 18px 20px 10px; }
+.ranking__cabeza h2 { font-size: var(--t-l); }
+.ranking__cabeza p { margin-top: 6px; color: var(--cota); font-size: var(--t-xs); }
+.ranking__cerrar { border: 0; background: none; font-size: 1.6rem; line-height: 1; cursor: pointer; color: var(--cota); }
+.ranking__resumen { display: flex; flex-wrap: wrap; gap: 6px; padding: 0 20px 10px; }
+.ranking__filtros { display: flex; flex-wrap: wrap; gap: 10px; padding: 0 20px 12px; border-bottom: 1px solid var(--linea); }
+.ranking__filtros label { display: flex; flex-direction: column; gap: 2px; font-size: var(--t-xs); color: var(--cota); }
+.ranking__filtros select { padding: 4px 6px; border: 1px solid var(--linea); border-radius: 6px; background: #fff; }
+.ranking__lista { list-style: none; margin: 0; padding: 6px 8px 12px; overflow-y: auto; }
+.ranking__fila {
+  width: 100%; display: grid; grid-template-columns: 2.2em minmax(0, 1fr) 3em auto; gap: 2px 10px; align-items: center;
+  padding: 8px 12px; border: 0; border-radius: 8px; background: none; text-align: left; cursor: pointer;
+}
+.ranking__fila:hover, .ranking__fila:focus-visible { background: #fff; }
+.ranking__puesto { color: var(--cota); font-size: var(--t-s); }
+.ranking__lugar b { display: block; font-weight: 650; }
+.ranking__lugar small { color: var(--cota); font-size: var(--t-xs); }
+.ranking__nota { font-size: var(--t-l); font-weight: 750; font-stretch: 80%; text-align: right; }
+.ranking__motivo { grid-column: 2 / -1; color: var(--cota); font-size: var(--t-xs); }
+.ranking__vacio { padding: 16px 12px; color: var(--cota); font-size: var(--t-s); }
+.sello { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: var(--t-xs); font-weight: 650; white-space: nowrap; }
+.sello--viable { background: var(--apto-claro); color: var(--apto-oscuro); }
+.sello--condiciones { background: #f6e7cc; color: #7a4c0c; }
+.sello--no-viable { background: #f3d6d9; color: #8a1726; }
+.sello--sin { background: var(--hormigon); color: var(--cota); }
+@media (max-width: 900px) {
+  .ranking { grid-column: 1; width: calc(100% - 32px); max-height: 70vh; }
+}
