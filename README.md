@@ -33,6 +33,18 @@ la ETL del clima anual utiliza Open-Meteo.
 AEMET_API_KEY=tu_clave
 ```
 
+## Arranque de la plataforma
+
+Con el entorno instalado y los Parquet Gold preparados, ejecuta desde la raíz:
+
+```powershell
+python -m src.arrancar
+```
+
+Abre la vista de cliente en `http://127.0.0.1:8765` y el Dashboard en
+`http://127.0.0.1:8501`. Usa `--comprobar` para probar ambos servicios y
+cerrarlos al terminar. Véase [instalación y despliegue](docs/14_instalacion_despliegue.md).
+
 ## Migración de datos existentes
 
 Si tienes datos en `data/raw`, `data/processed` o `data/warehouse`, comprueba si
@@ -222,6 +234,11 @@ entender la proyección.
 | `notebooks/` | Análisis exploratorio |
 
 ## Documentación
+- [Especificación del prototipo](docs/13_especificacion.md)
+- [Instalación, despliegue y mantenimiento](docs/14_instalacion_despliegue.md)
+- [Manual de usuario](docs/15_manual_usuario.md)
+- [Casos de prueba y guion de demostración](docs/16_pruebas_demo.md)
+- [Evaluación común de demanda y viabilidad con movilidad](docs/comparacion/evaluacion_yixin.md)
 - [Informe de origen de datos](docs/01_origen_datos.md)
 - [Data Warehouse](docs/02_data_warehouse.md)
 - [Análisis exploratorio y correlaciones](docs/03_analisis_exploratorio.md)
@@ -239,10 +256,11 @@ entender la proyección.
 - [x] Fase 3: EDA y correlaciones (`notebooks/01_eda_fase3.py`)
 - [x] Fase 4 (parte 1): clasificador de viabilidad, validación temporal y ranking de municipios (`src/models/clasificador.py`, ver `docs/07_modelo_viabilidad.md`)
 - [x] Fase 4 (parte 2): [índice experto con criterios y pesos](docs/08_indice_simulacion.md).
-- [ ] Fase 5: proyectar la demanda eléctrica a 10 años y validar la proyección con la serie histórica de REE.
+- [x] Fase 5 (prototipo): previsión nacional de 120 meses con validación histórica a horizontes de dos años.
 - [x] Fase 6 (prototipo): ranking, demanda nacional y simulación de energía, agua, coste eléctrico y emisiones en las vistas.
 - [ ] Fase 6 (pendiente): retorno estimado y validación de supuestos de emplazamiento.
-- [ ] Fase 7: reunir en la especificación los informes de fuentes, cuadro de mandos, análisis, visualización y almacenamiento. Completar los manuales de instalación, despliegue y usuario, y grabar el prototipo con varios casos de prueba.
+- [x] Fase 7 (borradores): especificación, manuales, arranque conjunto y guion de pruebas.
+- [ ] Fase 7 (pendiente): ensayo en un equipo limpio y grabación final.
 
 ## Autores
 

@@ -68,6 +68,15 @@ def _validar_ine(tabla: pd.DataFrame) -> pd.DataFrame:
     return tabla
 
 
+def unir_movilidad(tabla: pd.DataFrame, ruta: Path) -> pd.DataFrame:
+    """Añade las variables censales conservando el orden y la cobertura del modelo."""
+    tabla = _validar_ine(tabla.copy())
+    movilidad = _validar_ine(pd.read_parquet(ruta, columns=["ine", *INDICADORES_MOVILIDAD]))
+    if set(tabla["ine"]) != set(movilidad["ine"]):
+        raise DataValidationError("La movilidad Gold no cubre los mismos INE que la tabla del modelo")
+    return tabla.merge(movilidad, on="ine", how="left", validate="one_to_one")
+
+
 def _fuera_de_muestra(x: pd.DataFrame, y: pd.Series, grupos: pd.Series, parametros: dict) -> np.ndarray:
     """Puntúa cada provincia con un modelo que no ha entrenado con ella."""
     folds = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=split.SEMILLA)
@@ -120,10 +129,7 @@ def _entrenar(con_movilidad: bool, salidas: tuple[Path, ...]) -> None:
         raise DataValidationError("Las dos instantáneas de Gold no cubren los mismos INE")
     huella_movilidad = None
     if con_movilidad:
-        movilidad = _validar_ine(pd.read_parquet(MOVILIDAD, columns=["ine", *INDICADORES_MOVILIDAD]))
-        if set(tabla["ine"]) != set(movilidad["ine"]):
-            raise DataValidationError("La movilidad Gold no cubre los mismos INE que la tabla del modelo")
-        tabla = tabla.merge(movilidad, on="ine", how="left", validate="one_to_one")
+        tabla = unir_movilidad(tabla, MOVILIDAD)
         huella_movilidad = file_sha256(MOVILIDAD)
     quitar = [*split.FUGA, *split.NO_PREDICTORAS, split.ETIQUETA]
     x = tabla.drop(columns=quitar, errors="ignore")

@@ -30,9 +30,12 @@ async function cargarLibreria(token) {
   return { gl: window.maplibregl, cfg: MAPLIBRE };
 }
 
-function puntos(lista, nombre) {
+function puntos(lista, tipo) {
   return { type: "FeatureCollection", features: lista.map((p) => ({
-    type: "Feature", properties: { nombre: p[nombre] },
+    type: "Feature",
+    properties: { texto: tipo === "nudos"
+      ? `${p.nudo} · ${p.mw_libres == null ? "Capacidad sin dato" : `${p.mw_libres.toLocaleString("es-ES")} MW libres`}`
+      : `${p.nombre}${p.estado ? ` · ${p.estado}` : ""}` },
     geometry: { type: "Point", coordinates: [p.lon, p.lat] },
   })) };
 }
@@ -52,10 +55,15 @@ export async function crearMapa({ contenedor, token, alCambiarVista }) {
     throw error;
   }
   const marcador = new gl.Marker({ color: VERDE });
+  const ficha = new gl.Popup();
   for (const [id, color] of [["nudos", "#fff"], ["cpd", "#13202a"]]) {
     mapa.addSource(id, { type: "geojson", data: puntos([], "") });
     mapa.addLayer({ id, type: "circle", source: id, layout: { visibility: "none" },
       paint: { "circle-radius": 6, "circle-color": color, "circle-stroke-color": VERDE, "circle-stroke-width": 2 } });
+    mapa.on("click", id, (ev) => {
+      const punto = ev.features[0];
+      ficha.setLngLat(punto.geometry.coordinates).setText(punto.properties.texto).addTo(mapa);
+    });
   }
   const e = cfg.edificios;
   if (mapa.getSource(e.fuente)) {
@@ -72,8 +80,9 @@ export async function crearMapa({ contenedor, token, alCambiarVista }) {
   }
   return {
     mostrar(fila, nudos, cpd) {
-      mapa.getSource("nudos").setData(puntos(nudos, "nudo"));
-      mapa.getSource("cpd").setData(puntos(cpd, "nombre"));
+      ficha.remove();
+      mapa.getSource("nudos").setData(puntos(nudos, "nudos"));
+      mapa.getSource("cpd").setData(puntos(cpd, "cpd"));
       inclinada = false;
       alCambiarVista(false);
       if (fila.lon == null || fila.lat == null) {

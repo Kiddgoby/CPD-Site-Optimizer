@@ -83,14 +83,20 @@ def _previsiones_factores(gold: Path) -> dict:
     return previsiones
 
 
-def construir(gold: Path, ranking: Path) -> dict:
+def construir(gold: Path, ranking: Path | None, prevision_demanda: Path | None = None) -> dict:
     """Une el ranking y los hechos municipales; las puntuaciones ausentes quedan a null."""
     columnas = [campo for _, campos in CRITERIOS.values() for campo, *_ in campos]
     columnas += [campo for campo, *_ in CONTEXTO]
     municipios = _ine(pd.read_parquet(gold / "dash_municipios.parquet",
                                       columns=["ine", "municipio", "provincia", "ccaa", "lat", "lon", *columnas]))
-    orden = _ine(pd.read_parquet(ranking))
-    if "indice_viabilidad" in orden:
+    orden = _ine(pd.read_parquet(ranking)) if ranking is not None else pd.DataFrame()
+    origen = ranking.name if ranking is not None else "Población municipal · Gold"
+    if ranking is None:
+        modelo = "referencia_poblacion"
+        orden = municipios[["ine", "poblacion"]].sort_values(["poblacion", "ine"], ascending=[False, True])
+        orden["indice"] = (100 * orden["poblacion"].rank(pct=True)).round(1).fillna(0)
+        orden["puesto"] = range(1, len(orden) + 1)
+    elif "indice_viabilidad" in orden:
         modelo = "clasificador_viabilidad"
         orden = orden.rename(columns={"indice_viabilidad": "indice"})
     elif "puntuacion_modelo" in orden:
@@ -123,14 +129,16 @@ def construir(gold: Path, ranking: Path) -> dict:
     }.items():
         tabla = pd.read_parquet(gold / f"dash_{clave}.parquet", columns=campos)
         capas[clave] = _registros(tabla.dropna(subset=["lat", "lon"]))
-    prevision = gold / "prevision_demanda_yixin.parquet"
+    prevision = prevision_demanda or gold / "prevision_demanda_yixin.parquet"
+    if prevision_demanda is not None and not prevision.is_file():
+        raise FileNotFoundError(prevision)
     previsiones = _previsiones_factores(gold)
     if prevision.is_file():
         previsiones["demanda_electrica"] = {
             "ambito": "España", "unidad": "GWh/mes", "origen": prevision.name,
             "serie": _registros(pd.read_parquet(prevision)),
         }
-    return {"version": 1, "revision": uuid4().hex, "modelo": modelo, "origen": ranking.name, "criterios": CRITERIOS,
+    return {"version": 1, "revision": uuid4().hex, "modelo": modelo, "origen": origen, "criterios": CRITERIOS,
             "contexto": CONTEXTO, "municipios": resultados, "mapa": capas,
             "previsiones": previsiones, "historico": _historico(gold)}
 
@@ -151,11 +159,15 @@ def publicar(datos: dict, salida: Path) -> None:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--gold", type=Path, default=WAREHOUSE_DIR)
-    parser.add_argument("--ranking", type=Path)
+    fuente = parser.add_mutually_exclusive_group()
+    fuente.add_argument("--ranking", type=Path)
+    fuente.add_argument("--referencia-poblacion", action="store_true")
+    parser.add_argument("--prevision-demanda", type=Path)
     parser.add_argument("--salida", type=Path, default=SALIDA)
     args = parser.parse_args()
     try:
-        datos = construir(args.gold, args.ranking or args.gold / "ranking_municipios.parquet")
+        ranking = None if args.referencia_poblacion else args.ranking or args.gold / "ranking_municipios.parquet"
+        datos = construir(args.gold, ranking, args.prevision_demanda)
         publicar(datos, args.salida)
     except (OSError, ValueError) as error:
         parser.exit(1, f"No se pudieron publicar los resultados. {error}\n")

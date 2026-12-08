@@ -13,6 +13,14 @@ El resultado queda en [comparacion/informe.md](comparacion/informe.md)
 (tablas y ganador por tarea), `docs/comparacion/resultados.csv` y
 `docs/img/comparacion/resumen.png`.
 
+La [evaluación con movilidad](comparacion/evaluacion_yixin.md) incorpora los
+candidatos SARIMA y CatBoost de Yixin. Usa `--salida ruta` para guardar una
+comparación parcial con su propio CSV, JSON, informe y gráfico. La opción
+`--movilidad ruta/al/parquet` añade las mismas tres columnas censales a
+todos los clasificadores y verifica la cobertura de INE. La opción
+`--corte-demanda AAAA-MM` fija el último mes confirmado para todos los
+candidatos de demanda. CatBoost requiere `requirements-catboost.txt`.
+
 ## Cómo añadir tus modelos
 
 1. Copia `src/models/candidatos/_plantilla.py` como

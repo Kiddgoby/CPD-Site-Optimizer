@@ -4,10 +4,14 @@ La vista calcula un escenario con los datos municipales publicados desde Gold. E
 ámbito, pulsa **Buscar ubicación** y cambia de municipio en la columna de
 resultados. El [índice y el simulador](../../docs/08_indice_simulacion.md)
 usan el mismo motor que Streamlit. El mapa centra el municipio y muestra los nudos eléctricos y CPD
-a 50 km al llegar al apartado correspondiente. Las puntuaciones por criterio
+a 50 km al llegar al apartado correspondiente. Pulsa un punto para consultar
+el nombre y la capacidad del nudo o el estado del CPD. Las puntuaciones por criterio
 quedan vacías si el modelo de origen solo proporciona un índice global.
 
 ## Puesta en marcha
+
+Para iniciar juntos la web y el Dashboard, ejecuta `python -m src.arrancar`
+desde la raíz. Para abrir solo la web:
 
 ```powershell
 python -m src.warehouse.export_resultados
