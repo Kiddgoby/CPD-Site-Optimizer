@@ -8,6 +8,8 @@ from math import isfinite
 
 import pandas as pd
 
+from src.models.costes import coste_operativo
+
 # Dirección de cada indicador: True cuando un valor mayor es más favorable.
 REGLAS = {
     "energia": {"mw_libres_max_50km": True, "pct_generacion_sin_emisiones": True},
@@ -101,7 +103,8 @@ def _prevision_anual(datos: dict, clave: str, ambito: str, unidad: str):
             "ambito": ambito}
 
 
-def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | None) -> dict:
+def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | None,
+            historico: dict | None = None) -> dict:
     """Estima consumos, coste y emisiones con supuestos y factores trazables."""
     energia = fila["razones"]["energia"]
     if factor is None and energia["co2_kg_mwh"] is not None:
@@ -112,7 +115,7 @@ def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | 
     suelo = fila["razones"]["coste"]["valor_tasado_eur_m2"]
     capex = proyecto.mw * (CAPEX_MW[proyecto.tipo] + SUPERFICIE_MW * suelo / 1e6) if suelo is not None else None
     capacidad = energia["mw_libres_max_50km"]
-    return {
+    resultado = {
         "potencia_mw": proyecto.potencia_total, "energia_mwh": energia_total,
         "agua_m3": energia_ti * WUE[proyecto.refrigeracion], "wue": WUE[proyecto.refrigeracion],
         "coste_eur": energia_total * precio["valor"] if precio else None, "precio": precio,
@@ -121,6 +124,9 @@ def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | 
         "capex_millones": capex, "presupuesto_millones": proyecto.presupuesto,
         "capex_por_mw": CAPEX_MW[proyecto.tipo], "superficie_por_mw": SUPERFICIE_MW,
     }
+    resultado["coste_operativo"] = coste_operativo(resultado, proyecto.mw, proyecto.tipo, fila["ccaa"],
+                                                   (historico or {}).get("precio_electricidad"))
+    return resultado
 
 
 def evaluar(datos: dict, proyecto: Proyecto, puntuaciones: pd.DataFrame) -> dict:
@@ -141,7 +147,7 @@ def evaluar(datos: dict, proyecto: Proyecto, puntuaciones: pd.DataFrame) -> dict
         if proyecto.ambito and fila["ccaa"] != proyecto.ambito:
             continue
         ine = fila["ine"]
-        calculo = simular(fila, proyecto, precios[fila["ccaa"]], factores[fila["ccaa"]])
+        calculo = simular(fila, proyecto, precios[fila["ccaa"]], factores[fila["ccaa"]], datos.get("historico"))
         pct = fila["razones"]["energia"]["pct_generacion_sin_emisiones"]
         valores = puntuaciones.loc[ine]
         cobertura = sum(pesos[clave] for clave in REGLAS if pd.notna(valores[clave]))
