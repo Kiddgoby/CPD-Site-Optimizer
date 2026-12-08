@@ -526,3 +526,12 @@ input[type="number"], select { border-radius: 8px; transition: border-color .15s
 :root[data-tema="oscuro"] .maplibregl-ctrl-attrib, :root[data-tema="oscuro"] .mapboxgl-ctrl-attrib { background: rgba(27, 37, 43, .7); color: var(--cota); }
 :root[data-tema="oscuro"] .maplibregl-ctrl-attrib a, :root[data-tema="oscuro"] .mapboxgl-ctrl-attrib a { color: var(--cota); }
 body, .proyecto, .porque, .escenas, .ranking { transition: background-color .3s ease, color .3s ease; }
+
+/* ---------- Presupuesto por debajo del mínimo ---------- */
+.campo__aviso, .veredicto__presupuesto {
+  margin-top: 10px; padding: 10px 12px; border-radius: 8px; font-size: var(--t-xs); line-height: 1.45;
+  background: var(--no-viable-fondo); color: var(--no-viable-tinta); font-weight: 600;
+}
+.campo__aviso[hidden] { display: none; }
+.veredicto__presupuesto { font-size: var(--t-s); }
+input[aria-invalid="true"] { border-color: var(--no-viable); }

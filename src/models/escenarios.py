@@ -137,6 +137,37 @@ def _prevision_anual(datos: dict, clave: str, ambito: str, unidad: str):
             "ambito": ambito}
 
 
+def inversion(mw: float, tipo: str, tier: int, suelo_eur_m2: float | None) -> float | None:
+    """Inversión inicial en M€: obra según tipo y Tier más el suelo comprado (docs/21_retorno_inversion.md)."""
+    if suelo_eur_m2 is None:
+        return None
+    return mw * (CAPEX_MW[tipo] * entradas.tier(tier)["capex"] + SUPERFICIE_MW * suelo_eur_m2 / 1e6)
+
+
+# El CPD más pequeño que se puede simular: 1 MW (mínimo del formulario) y Tier I (sin equipos de reserva).
+MW_MINIMO = 1
+
+
+def presupuesto_minimo(datos: dict, mw: float, tipo: str, tier: int, ambito: str = "") -> dict | None:
+    """Lo mínimo que cuesta construir ese CPD: la inversión en el municipio con el suelo más barato."""
+    candidatos = [(fila["razones"]["coste"]["valor_tasado_eur_m2"], fila) for fila in datos["municipios"]
+                  if (not ambito or fila["ccaa"] == ambito)
+                  and fila["razones"]["coste"].get("valor_tasado_eur_m2") is not None]
+    if not candidatos:
+        return None
+    suelo, fila = min(candidatos, key=lambda par: (par[0], par[1]["ine"]))
+    return {"millones": round(inversion(mw, tipo, tier, suelo), 2), "mw": mw, "tipo": tipo, "tier": tier,
+            "ine": fila["ine"], "municipio": fila.get("municipio"), "ccaa": fila.get("ccaa"),
+            "suelo_eur_m2": round(suelo, 2)}
+
+
+def cpd_mas_barato(datos: dict) -> dict | None:
+    """Lo mínimo que cuesta cualquier CPD del simulador: 1 MW, Tier I, el tipo y el suelo más baratos."""
+    opciones = [presupuesto_minimo(datos, MW_MINIMO, tipo, 1) for tipo in CAPEX_MW]
+    opciones = [o for o in opciones if o is not None]
+    return min(opciones, key=lambda o: o["millones"]) if opciones else None
+
+
 def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | None,
             historico: dict | None = None, comunidad: dict | None = None) -> dict:
     """Estima consumos, coste y emisiones con supuestos y factores trazables."""
@@ -153,7 +184,7 @@ def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | 
     nivel = entradas.tier(proyecto.tier)
     capex_mw = CAPEX_MW[proyecto.tipo] * nivel["capex"]
     suelo = fila["razones"]["coste"]["valor_tasado_eur_m2"]
-    capex = mw * (capex_mw + SUPERFICIE_MW * suelo / 1e6) if suelo is not None else None
+    capex = inversion(mw, proyecto.tipo, proyecto.tier, suelo)
     capacidad = energia["mw_libres_max_50km"]
     resultado = {
         "potencia_mw": proyecto.potencia_total, "potencia_it": proyecto.potencia, "energia_mwh": energia_total,
@@ -232,5 +263,10 @@ def evaluar(datos: dict, proyecto: Proyecto, puntuaciones: pd.DataFrame) -> dict
             fila["puesto"] = i
         if fila["indice"] is not None:
             fila["indice"] = round(fila["indice"], 4)
+    minimo = presupuesto_minimo(datos, proyecto.mw_it, proyecto.tipo, proyecto.tier, proyecto.ambito)
     return {"revision": datos.get("revision"), "pesos": pesos,
-            "elegibles": sum(fila["elegible"] for fila in resultados), "municipios": resultados}
+            "elegibles": sum(fila["elegible"] for fila in resultados), "municipios": resultados,
+            "presupuesto": {"pedido": proyecto.presupuesto, "minimo": minimo,
+                            "suficiente": minimo is None or proyecto.presupuesto >= minimo["millones"],
+                            "alcanza": sum(1 for f in resultados if f["simulacion"]["capex_millones"] is not None
+                                           and f["simulacion"]["capex_millones"] <= proyecto.presupuesto)}}

@@ -51,3 +51,19 @@ de los dos escenarios.
   Turner & Townsend 2025 da 10,0 US$/W para Madrid.
 - No hay inflación, impuestos ni financiación. Es una herramienta para comparar
   municipios con las mismas reglas, no un plan de negocio.
+
+## Presupuesto mínimo
+
+La inversión inicial de un municipio es `MW × (obra por MW según tipo × factor del Tier + 1.500 m² × precio del suelo)`
+(`inversion()` en `src/models/escenarios.py`). Con eso se calculan dos mínimos:
+
+- **El CPD más barato que se puede hacer** (`cpd_mas_barato()`): 1 MW (el mínimo del formulario), Tier I, el tipo con la
+  obra más barata y el municipio con el suelo más barato de España. Se publica en `resultados.json` como
+  `presupuesto_minimo`. Si el usuario pone menos, la web no busca y dice «El presupuesto mínimo es X».
+- **El mínimo para el proyecto del usuario** (`presupuesto_minimo()`): su potencia, tipo y Tier en el municipio con el
+  suelo más barato (dentro del ámbito, si lo hay). La respuesta del escenario lo trae en `presupuesto` junto con si llega
+  (`suficiente`) y en cuántos municipios alcanza (`alcanza`). En la ficha de cada municipio se avisa si la inversión allí
+  pasa del presupuesto.
+
+Con los datos actuales el CPD más barato cuesta unos 4,5 M€ (Villarrobledo, 665 €/m²) y un colocation de 40 MW Tier III
+necesita al menos unos 380 M€; por eso el formulario empieza en 450 M€.

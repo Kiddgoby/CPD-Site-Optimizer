@@ -218,7 +218,10 @@ def construir(gold: Path, ranking: Path | None, prevision_demanda: Path | None =
     if formula is not None:
         for r in resultados:
             r["formula"] = formula.get(r["ine"])
+    from src.models.escenarios import cpd_mas_barato
+    minimo = cpd_mas_barato({"municipios": resultados})
     return {"version": 1, "revision": uuid4().hex, "modelo": modelo, "origen": origen, "criterios": CRITERIOS,
+            "presupuesto_minimo": minimo,
             "bloques_formula": _bloques_formula() if formula is not None else None,
             "contexto": CONTEXTO, "municipios": resultados, "mapa": capas,
             "previsiones": previsiones, "historico": _historico(gold),

@@ -30,7 +30,7 @@ function leerProyecto() {
   const num = (id, def) => f.elements[id].value === "" ? def : Number(f.elements[id].value);
   return {
     mw: num("mw", 40),
-    presupuesto: num("presupuesto", 350),
+    presupuesto: num("presupuesto", 450),
     pue: num("pue", 1.3),
     tipo: f.elements.tipo.value,
     refrigeracion: f.elements.refrigeracion.value,
@@ -117,6 +117,31 @@ async function iniciar() {
   let quitarPorque = () => {};
   let ranking;
   let previoIne = null; // municipio abierto antes de cambiar de idioma
+
+  // Presupuesto mínimo: lo que cuesta el CPD más barato que se puede hacer (1 MW, Tier I,
+  // con el suelo más barato de España). Por debajo no se busca.
+  let minimoGlobal = null;
+  const avisoPresupuesto = document.createElement("p");
+  avisoPresupuesto.className = "campo__aviso";
+  avisoPresupuesto.id = "aviso-presupuesto";
+  avisoPresupuesto.setAttribute("aria-live", "polite");
+  avisoPresupuesto.hidden = true;
+  $("#presupuesto").closest(".campo").append(avisoPresupuesto);
+  const millones = (v) => `${v.toLocaleString(LOCALE, { maximumFractionDigits: 1 })} M€`;
+  function textoMinimo(m) {
+    return `El presupuesto mínimo es ${millones(m.millones)}: es lo que cuesta el CPD más barato que se puede hacer `
+      + `(${m.mw} MW, Tier I, en ${m.municipio}, el municipio con el suelo más barato).`;
+  }
+  function revisarPresupuesto() {
+    const valor = Number($("#presupuesto").value);
+    const bajo = minimoGlobal && $("#presupuesto").value !== "" && valor < minimoGlobal.millones;
+    avisoPresupuesto.hidden = !bajo;
+    $("#presupuesto").setAttribute("aria-invalid", String(Boolean(bajo)));
+    if (bajo) avisoPresupuesto.textContent = textoMinimo(minimoGlobal);
+    return !bajo;
+  }
+  $("#presupuesto").addEventListener("input", revisarPresupuesto);
+  cargarResultados().then((d) => { minimoGlobal = d.presupuesto_minimo ?? null; revisarPresupuesto(); }).catch(() => {});
   const estado = $("#estado");
 
   function actualizarMapa() {
@@ -140,6 +165,11 @@ async function iniciar() {
   const boton = $("#buscar");
   $("#proyecto").addEventListener("submit", async (ev) => {
     ev.preventDefault();
+    if (!revisarPresupuesto()) {
+      estado.textContent = textoMinimo(minimoGlobal);
+      $("#presupuesto").focus();
+      return;
+    }
     boton.disabled = true;
     estado.textContent = "Cargando el ranking municipal…";
     try {
@@ -154,7 +184,7 @@ async function iniciar() {
       }
       datos = base;
       const porIne = new Map(datos.municipios.map((m) => [m.ine, m]));
-      consulta = { ...datos, espana: datos.municipios, pesos: escenario.pesos, municipios: escenario.municipios.map((m) => {
+      consulta = { ...datos, espana: datos.municipios, pesos: escenario.pesos, presupuesto: escenario.presupuesto, municipios: escenario.municipios.map((m) => {
         const referencia = porIne.get(m.ine);
         return { ...referencia, indice_base: referencia.indice, puesto_base: referencia.puesto, ...m };
       }) };
@@ -166,6 +196,17 @@ async function iniciar() {
       estado.textContent = escenario.elegibles
         ? `${escenario.elegibles.toLocaleString(LOCALE)} municipios pasan el filtro territorial.`
         : "Ningún municipio pasa el filtro. Puedes consultar los motivos y comparar cifras.";
+      // Presupuesto del proyecto: el mínimo para este CPD es la inversión con el suelo más barato.
+      const pres = escenario.presupuesto;
+      avisoPresupuesto.hidden = true;
+      if (pres?.minimo && !pres.suficiente) {
+        avisoPresupuesto.hidden = false;
+        avisoPresupuesto.textContent = `Para este proyecto el presupuesto mínimo es ${millones(pres.minimo.millones)} `
+          + `(en ${pres.minimo.municipio}, el municipio con el suelo más barato). Con ${millones(pres.pedido)} no llega en ningún municipio.`;
+        estado.textContent = avisoPresupuesto.textContent;
+      } else if (pres) {
+        estado.textContent += ` Tu presupuesto alcanza en ${pres.alcanza.toLocaleString(LOCALE)} municipios.`;
+      }
       // Puesto de cada municipio con la fórmula de viabilidad para este proyecto.
       const ordenados = ordenar(consulta.municipios);
       ordenados.forEach((m, i) => { m.puesto_viabilidad = i + 1; m.total_viabilidad = ordenados.length; });
