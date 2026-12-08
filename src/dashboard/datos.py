@@ -92,3 +92,23 @@ def demanda_mensual() -> pd.DataFrame:
 def ccaa_energia() -> pd.DataFrame:
     """Resumen energético por comunidad autónoma."""
     return _leer("dash_ccaa_energia")
+
+
+@st.cache_data(ttl="1h", show_spinner="Leyendo la viabilidad...")
+def viabilidad() -> pd.DataFrame:
+    """Fórmula de viabilidad por municipio (python -m src.models.viabilidad)."""
+    try:
+        return _leer("viabilidad_municipios")
+    except DatosNoDisponibles as error:
+        raise DatosNoDisponibles(f"{error} Después ejecuta `python -m src.models.viabilidad`.") from error
+
+
+@st.cache_data(ttl="1h", show_spinner=False)
+def comprobaciones_viabilidad() -> dict | None:
+    """Resultado de python -m src.models.comprobar_viabilidad (None si aún no se ha ejecutado)."""
+    import json
+
+    from config.settings import ROOT_DIR
+
+    ruta = ROOT_DIR / "docs" / "viabilidad" / "comprobaciones.json"
+    return json.loads(ruta.read_text(encoding="utf-8")) if ruta.is_file() else None
