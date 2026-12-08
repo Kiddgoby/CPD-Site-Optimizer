@@ -124,3 +124,42 @@ AGUA_L_HAB_DIA: dict[str, dict] = {ccaa: {"valor": v, "fuente": _FUENTE_LITROS} 
     "Aragón": 125, "Canarias": 119, "Extremadura": 118, "La Rioja": 116, "Galicia": 115,
     "Cataluña": 100, "País Vasco": 79, "España": 128,
 }.items()}
+
+# --- Riesgo regulatorio -----------------------------------------------------
+# Comunidades con un instrumento autonómico que ya se ha usado para tramitar
+# CPD más deprisa [P]. Las demás no tienen datos verificados: cuentan como «sin
+# vía rápida», no como «prohibido». Detalle en docs/24_riesgo_regulatorio.md.
+VIA_RAPIDA_CCAA: dict[str, dict] = {
+    "Aragón": {"instrumento": "Plan o Proyecto de Interés General de Aragón (PIGA)",
+               "fuente": "https://www.aragon.es/-/lineas-temporales-piga-ampliacion-aws"},
+    "Comunidad de Madrid": {"instrumento": "Aceleradora de Inversiones (proyectos de especial interés)",
+                            "fuente": "https://www.comunidad.madrid/sites/default/files/doc/"
+                                      "guia_de_implantacion_de_centros_de_datos_web.pdf"},
+    "Castilla-La Mancha": {"instrumento": "Declaración de Interés Regional y Proyecto de Singular Interés (PSI)",
+                           "fuente": "https://castillalamancha.es/sites/default/files/documentos/pdf/"
+                                     "20241023/i._resumen_ejecutivo.pdf"},
+    "Extremadura": {"instrumento": "Proyecto Empresarial de Interés Autonómico (PREMIA, Ley 5/2022)",
+                    "fuente": "https://www.juntaex.es/w/premia"},
+    "Cantabria": {"instrumento": "Proyecto Empresarial Estratégico con PSIR",
+                  "fuente": "https://www.datacenterdynamics.com/es/noticias/cantabria-declara-el-campus-"
+                            "tecnol%C3%B3gico-de-datos-altamira-como-su-primer-proyecto-empresarial-estrat%C3%A9gico/"},
+}
+# Restricciones de agua vigentes o recientes que afectan a la industria [P].
+SEQUIA_CCAA: dict[str, dict] = {
+    "Cataluña": {"medida": "Emergencia por sequía de 2024 con recortes industriales del 5 al 25 % "
+                           "y DL 4/2024 de medidas urgentes",
+                 "fuente": "https://boe.es/boe/dias/2024/06/22/pdfs/BOE-A-2024-12640.pdf"},
+}
+# RD 1032/2026 de centros de proceso de datos (BOE 21-11-2026) [P]. Se muestran
+# como avisos, no como filtros: el ámbito exacto (potencia IT o contratada) no
+# está verificado en el texto del BOE.
+RD_CPD = {
+    "norma": "RD 1032/2026",
+    "fuente": "https://www.miteco.gob.es (nota de prensa del 20-11-2026)",
+    "informe_kw": 500,          # informar al MITECO de la eficiencia
+    "codigo_conducta_kw": 1000,  # declarar si sigue el Código de Conducta UE
+    "requisitos_mw": 10,        # requisitos de acceso y conexión a la red
+    "pue_max": 1.25,
+    "wue_max": 0.1,
+    "renovable_min_pct": 80,    # con casación horaria
+}

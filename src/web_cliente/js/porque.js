@@ -4,6 +4,7 @@ const escapar = (valor) => String(valor ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const mostrar = (valor, unidad = "") => {
   if (valor == null) return "Sin dato";
+  if (typeof valor === "boolean") return valor ? "Sí" : "No";
   return escapar([typeof valor === "number" ? numero.format(valor) : valor, unidad].filter(Boolean).join(" "));
 };
 
@@ -84,6 +85,23 @@ function impactoLocal(s) {
   </section>`;
 }
 
+function normativa(s) {
+  const avisos = s.avisos_regulatorios ?? [];
+  const ccaa = s.regulacion_ccaa ?? {};
+  const enlace = (texto, url) => `<a href="${escapar(url)}" target="_blank" rel="noopener">${escapar(texto)}</a>`;
+  const notas = [
+    ccaa.via_rapida && `Vía rápida autonómica: ${enlace(ccaa.via_rapida.instrumento, ccaa.via_rapida.fuente)}.`,
+    ccaa.sequia && `Agua: ${enlace(ccaa.sequia.medida, ccaa.sequia.fuente)}.`,
+  ].filter(Boolean);
+  if (!avisos.length && !notas.length) return "";
+  return `<section class="razon">
+    <h3>Normativa</h3>
+    ${notas.map((n) => `<p>${n}</p>`).join("")}
+    ${avisos.length ? `<ul class="avisos">${avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>
+    <p>Son avisos, no filtros: el ámbito exacto del real decreto está pendiente de confirmar.</p>` : ""}
+  </section>`;
+}
+
 function simulacion(fila) {
   const s = fila.simulacion;
   const campos = [
@@ -125,6 +143,7 @@ export function pintarPorque(contenedor, datos, fila, { alSeleccionar, alActivar
     ${costeOperativo(fila.simulacion)}
     ${retornoInversion(fila.simulacion)}
     ${impactoLocal(fila.simulacion)}
+    ${normativa(fila.simulacion)}
     ${Object.entries(datos.criterios).map(([clave, [titulo, campos]]) => `
       <section class="razon" data-capa="${clave === "energia" ? "nudos" : ""}">
         <h3>${escapar(titulo)}<small>${fila.puntuaciones[clave] == null ? "" : mostrar(fila.puntuaciones[clave], "/ 100")}</small></h3>

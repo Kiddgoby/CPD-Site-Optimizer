@@ -267,6 +267,8 @@ body[data-vista="3d"] .mapa__pista { opacity: 0; }
 .cifras dd { margin: 2px 0 0; font-size: var(--t-l); font-weight: 700; font-stretch: 80%; }
 .razon > p.horquilla { margin-top: 10px; font-size: var(--t-l); color: var(--tinta); max-width: none; }
 .razon > p.horquilla b { font-weight: 700; font-stretch: 80%; }
+.razon > ul.avisos { margin: 10px 0 0; padding-left: 1.2em; color: var(--tinta); }
+.razon > ul.avisos li + li { margin-top: 4px; }
 .cifras .aviso dd { color: var(--aviso); }
 
 .alternativas { list-style: none; margin: 16px 0 0; padding: 0; counter-reset: alt; }

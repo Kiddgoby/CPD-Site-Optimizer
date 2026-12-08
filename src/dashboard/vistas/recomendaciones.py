@@ -105,6 +105,13 @@ def render() -> None:
             ]).round(1), hide_index=True)
             st.caption(f"Demanda REE {elec['anio']} repartida por población; agua: {agua['litros_hab_dia']} "
                        f"L/hab·día ({agua['fuente_litros']}). Ver docs/22_impacto_local.md.")
+        regional = calculo.get("regulacion_ccaa") or {}
+        if via := regional.get("via_rapida"):
+            st.caption(f"Vía rápida autonómica: [{via['instrumento']}]({via['fuente']})")
+        if sequia := regional.get("sequia"):
+            st.caption(f"Agua: [{sequia['medida']}]({sequia['fuente']})")
+        for aviso in calculo.get("avisos_regulatorios", []):
+            st.warning(aviso)
         for nombre, factor in (("Precio", calculo["precio"]), ("Emisiones", calculo["factor"])):
             origen = "Sin dato" if factor is None else " · ".join(filter(None, [factor["origen"], factor["periodo"]]))
             st.caption(f"{nombre}: {origen}")

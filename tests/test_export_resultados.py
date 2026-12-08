@@ -1,6 +1,7 @@
 import pandas as pd
 import pytest
 
+from src.resultados import contrato
 from src.warehouse.export_resultados import CONTEXTO, CRITERIOS, construir, publicar
 
 
@@ -40,7 +41,8 @@ def test_tabla_de_resultados_comun_llena_las_puntuaciones(tmp_path):
     pd.DataFrame([dict.fromkeys(campos) | base]).to_parquet(tmp_path / "dash_municipios.parquet")
     pd.DataFrame(columns=["nudo", "mw_libres", "lat", "lon"]).to_parquet(tmp_path / "dash_nudos.parquet")
     pd.DataFrame(columns=["nombre", "estado", "lat", "lon"]).to_parquet(tmp_path / "dash_cpd.parquet")
-    notas = {f"nota_{clave}": 10.0 * i for i, clave in enumerate(CRITERIOS, 1)}
+    # La tabla común solo puntúa sus criterios; los del simulador que no están quedan sin nota.
+    notas = {f"nota_{clave}": 10.0 * i for i, clave in enumerate(contrato.CRITERIOS, 1)}
     tabla = base | notas | {"fuente": "modelo_marc", "indice": 80.0, "puesto": 1,
                             "fortaleza": "coste", "debilidad": "energia", "datos_faltantes": 0}
     ruta = tmp_path / "resultados_municipio.parquet"
@@ -48,5 +50,6 @@ def test_tabla_de_resultados_comun_llena_las_puntuaciones(tmp_path):
     datos = construir(tmp_path, ruta)
     fila = datos["municipios"][0]
     assert datos["modelo"] == "modelo_marc"
-    assert fila["puntuaciones"] == {clave: notas[f"nota_{clave}"] for clave in CRITERIOS}
+    assert fila["puntuaciones"] == {clave: notas.get(f"nota_{clave}") for clave in CRITERIOS}
+    assert fila["puntuaciones"]["regulacion"] is None
     assert fila["fortaleza"] == "coste" and fila["indice"] == 80.0
