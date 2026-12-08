@@ -4,12 +4,20 @@
 - Agrupada por provincia: todos los municipios de una provincia caen en el mismo bloque, para que
   vecinos casi idénticos (misma red eléctrica, mismo clima) no estén a la vez en train y en test.
 - Semilla fija: todos obtenéis exactamente la misma partición.
+- Fichero fijo: StratifiedGroupKFold reparte distinto según la versión de scikit-learn (la 1.6 y
+  la 1.7 dan otros bloques que la 1.8 y siguientes). Para que no dependa del ordenador, el grupo
+  de cada municipio está guardado en docs/modelo/particion_municipios.csv (hecho con la 1.8+, la
+  partición con la que se publicaron los modelos). Si falta algún municipio se calcula como antes.
 
 Uso:
     from src.models.split import cargar_particion
     X_train, y_train, X_val, y_val, X_test, y_test = cargar_particion()
 """
+import logging
+from pathlib import Path
+
 import duckdb
+import numpy as np
 import pandas as pd
 from config.settings import WAREHOUSE_DIR
 
@@ -20,6 +28,8 @@ DATOS_MODELO = WAREHOUSE_DIR / "features_modelo.parquet"   # sale de python -m s
 ETIQUETA = "tiene_cpd_operativo"
 GRUPO = "provincia"
 SEMILLA = 178  # elegida entre 300 probadas: es la que más se acerca a 60/20/20 (municipios y positivos)
+PARTICION_FIJA = Path(__file__).resolve().parents[2] / "docs" / "modelo" / "particion_municipios.csv"
+log = logging.getLogger(__name__)
 
 # Columnas que NO pueden entrar al modelo.
 # Fuga de la etiqueta: ya contienen (o incluyen al propio municipio en) los CPD operativos.
@@ -52,12 +62,29 @@ def cargar_modelo() -> pd.DataFrame:
     return pd.read_parquet(DATOS_MODELO)
 
 
+def _pliegues_calculados(df: pd.DataFrame) -> np.ndarray:
+    skf = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEMILLA)
+    fold = np.full(len(df), -1)
+    for i, (_, idx) in enumerate(skf.split(df, df[ETIQUETA], groups=df[GRUPO])):
+        fold[idx] = i
+    return fold
+
+
+def pliegues(df: pd.DataFrame) -> np.ndarray:
+    """Grupo de provincias (0-4) de cada fila: 0 = prueba, 1 = validación, 2-4 = entrenamiento."""
+    if PARTICION_FIJA.exists() and "ine" in df.columns:
+        fijo = pd.read_csv(PARTICION_FIJA, dtype={"ine": str}).set_index("ine")["pliegue"]
+        fold = df["ine"].astype(str).map(fijo)
+        if fold.notna().all():
+            return fold.to_numpy(int)
+        log.warning("%d municipios no están en %s: se calcula la partición con esta versión de scikit-learn",
+                    int(fold.isna().sum()), PARTICION_FIJA.name)
+    return _pliegues_calculados(df)
+
+
 def particionar(df: pd.DataFrame) -> dict[str, pd.DataFrame]:
     """Devuelve {'train','val','test'} con 60/20/20 aproximado, estratificado y por provincia."""
-    skf = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=SEMILLA)
-    fold = pd.Series(-1, index=df.index)
-    for i, (_, idx) in enumerate(skf.split(df, df[ETIQUETA], groups=df[GRUPO])):
-        fold.iloc[idx] = i
+    fold = pd.Series(pliegues(df), index=df.index)
     bloque = fold.map({0: "test", 1: "val"}).fillna("train")
     return {b: df[bloque == b] for b in ("train", "val", "test")}
 

@@ -197,6 +197,11 @@ desde el propio fichero. Guía en
 [docs/09_comparar_modelos.md](docs/09_comparar_modelos.md) y resultados en
 [docs/comparacion/informe.md](docs/comparacion/informe.md).
 
+La segunda comprobación (`python -m src.models.robustez`) repite la
+validación en varios cortes, sin tocar la prueba. La decisión final, tarea por
+tarea y con el porqué, está en
+[docs/comparacion/eleccion_modelos.md](docs/comparacion/eleccion_modelos.md).
+
 ## 7. Modelo CatBoost con movilidad
 
 La versión documentada utiliza CatBoost con 107 indicadores y publica una

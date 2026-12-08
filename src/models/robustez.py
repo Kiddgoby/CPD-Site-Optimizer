@@ -39,7 +39,6 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 from sklearn.metrics import average_precision_score, roc_auc_score
-from sklearn.model_selection import StratifiedGroupKFold
 
 from src.models import comparar as cmp
 
@@ -97,11 +96,7 @@ def _clasificacion(t, cands) -> tuple[dict, list[dict]]:
     from src.models import split
     datos = t.cargar()
     X, y, bloque = datos["X"], datos["y"].to_numpy(), datos["bloque"].to_numpy()
-    df = split.cargar_modelo()
-    skf = StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=split.SEMILLA)
-    fold = np.full(len(df), -1)
-    for i, (_, idx) in enumerate(skf.split(df, df[split.ETIQUETA], groups=df[split.GRUPO])):
-        fold[idx] = i
+    fold = split.pliegues(split.cargar_modelo())
     if not ((fold == 0) == (bloque == "test")).all():
         raise ValueError("los grupos de provincias no coinciden con la partición de split.py")
     turnos = [k for k in range(1, 5)]

@@ -37,3 +37,25 @@ def test_serie_con_varios_cortes():
     cands = [cmp.Candidato("x", n, "referencia", f, d, sin_modelo=True) for n, f, d in t.referencias]
     info, filas = rb._serie_o_panel(t, cands, {"x": t})
     assert len(info["cortes"]) == rb.CORTES and all(len(f["por_corte"]) == rb.CORTES for f in filas)
+
+
+def test_particion_fija_no_depende_de_la_version_de_sklearn(tmp_path, monkeypatch):
+    import pandas as pd
+    from src.models import split
+    df = pd.DataFrame({"ine": ["01001", "01002", "08019"], "provincia": ["A", "A", "B"],
+                       split.ETIQUETA: [0, 1, 0]})
+    ruta = tmp_path / "p.csv"
+    pd.DataFrame({"ine": ["01001", "01002", "08019"], "pliegue": [0, 1, 3]}).to_csv(ruta, index=False)
+    monkeypatch.setattr(split, "PARTICION_FIJA", ruta)
+    assert split.pliegues(df).tolist() == [0, 1, 3]
+    partes = split.particionar(df)
+    assert [len(partes[b]) for b in ("test", "val", "train")] == [1, 1, 1]
+    assert split.PARTICION_FIJA.name == "p.csv"
+
+
+def test_fichero_de_particion_del_repo():
+    import pandas as pd
+    from src.models import split
+    p = pd.read_csv(split.PARTICION_FIJA, dtype={"ine": str})
+    assert p["ine"].is_unique and set(p["pliegue"]) == {0, 1, 2, 3, 4}
+    assert (p.groupby("provincia")["pliegue"].nunique() == 1).all()      # una provincia, un solo grupo
