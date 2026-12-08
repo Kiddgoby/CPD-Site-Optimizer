@@ -67,6 +67,7 @@ python -m src.data_migration
 ```bash
 python -m src.ingest.run_all                    # todo (~1 h por AEMET y OSM)
 python -m src.ingest.run_all --nuevas           # solo los datos del enunciado añadidos el 30/11 (~2-3 min)
+python -m src.ingest.run_all --only ree ree_co2 mibgas eurostat_precios ine_ipc   # series de las previsiones
 python -m src.ingest.run_all --only ine sepe    # solo algunas fuentes
 ```
 Las fuentes independientes se descargan a la vez (`--paralelo 4` por defecto;
@@ -116,6 +117,8 @@ python -m src.etl.demografia_empresas  # envejecimiento, nivel educativo y empre
 python -m src.etl.co2_electricidad   # kg de CO2 por MWh por CCAA y año (REE)
 python -m src.etl.peligrosidad_sismica  # NCSE-02 (ab, K) y PGA 2015 del IGN
 python -m src.etl.incendios          # incendios y hectáreas quemadas en el municipio y a < 10 km
+python -m src.etl.series_temporales  # clima mensual de los 150 puntos (30 años) y precio diario: para las previsiones
+python -m src.etl.series_modelos     # series mensuales de precio, CO2, gas (MIBGAS) y agua (IPC): para las previsiones
 python -m src.quality.audit_silver   # informe de calidad: docs/04_calidad_datos.md
 ```
 

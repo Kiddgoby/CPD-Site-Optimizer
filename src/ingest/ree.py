@@ -86,11 +86,14 @@ def download_ccaa() -> None:
 
 def download_precios() -> None:
     """
-    Precio horario del mercado eléctrico (€/MWh) de los últimos 2 años,
-    mes a mes (la API limita los datos horarios a ~1 mes por petición).
-    Sirve para estimar el coste operativo energético del CPD.
+    Precio horario del mercado eléctrico (€/MWh) desde REE_START_YEAR (2014),
+    mes a mes (la API limita los datos horarios a ~1 mes por petición y no
+    admite agregados diarios ni mensuales para la península).
+    Sirve para el coste operativo del CPD y para entrenar la previsión del
+    precio (src/models/prevision.py, F2), que necesita una serie larga.
+    Los meses ya descargados se leen de la caché (~3 min la primera vez).
     """
-    for y in range(CURRENT_YEAR - 2, CURRENT_YEAR + 1):
+    for y in range(REE_START_YEAR, CURRENT_YEAR + 1):
         for m in range(1, 13):
             if y == CURRENT_YEAR and m > date.today().month:
                 break
@@ -101,7 +104,11 @@ def download_precios() -> None:
                 start = f"{y}-{m:02d}-01T00:00"
                 end = f"{y}-{m:02d}-{last}T23:59"
                 params = {"start_date": start, "end_date": end, "time_trunc": "hour"}
-                age = 24 * 60 * 60 if y == CURRENT_YEAR and m == date.today().month else None
+                # El mes en curso y el anterior se refrescan cada día: si el anterior se bajó
+                # a medias (antes de acabar el mes), la caché lo completa.
+                hoy = date.today()
+                meses_atras = (hoy.year - y) * 12 + hoy.month - m
+                age = 24 * 60 * 60 if meses_atras <= 1 else None
                 _download_json(dest, url, params, "precios_hora",
                                f"{y}-{m:02d}", age)
             except Exception as e:
