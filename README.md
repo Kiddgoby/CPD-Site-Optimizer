@@ -201,6 +201,8 @@ La segunda comprobación (`python -m src.models.robustez`) repite la
 validación en varios cortes, sin tocar la prueba. La decisión final, tarea por
 tarea y con el porqué, está en
 [docs/comparacion/eleccion_modelos.md](docs/comparacion/eleccion_modelos.md).
+Las previsiones a 10 años con los métodos elegidos se generan con
+`python -m src.models.eleccion` y `python -m src.previsiones.finales`.
 
 ## 7. Modelo CatBoost con movilidad
 
