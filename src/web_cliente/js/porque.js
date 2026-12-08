@@ -14,7 +14,7 @@ function indicadores(fila, campos) {
 
 const millones = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 const miles = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 });
-const euros = (valor) => valor >= 1e6 ? `${millones.format(valor / 1e6)} M€` : `${miles.format(Math.round(valor / 1000))} k€`;
+const euros = (valor) => Math.abs(valor) >= 1e6 ? `${millones.format(valor / 1e6)} M€` : `${miles.format(Math.round(valor / 1000))} k€`;
 // Horquilla compacta: «34,0 – 44,2 M€» si comparten unidad, «415 k€ – 3,4 M€» si no.
 export const rangoEuros = (rango) => {
   if (!rango) return "Sin dato";
@@ -37,6 +37,30 @@ function costeOperativo(s) {
       `<div><dt>${etiqueta}</dt><dd>${escapar(rangoEuros(c.partidas[clave]))}</dd></div>`).join("")}</dl>
     <p>Plantilla estimada: ${escapar(plantilla)}. El máximo incluye un margen de seguridad del
     ${mostrar(c.margen * 100, "%")}: es una horquilla orientativa, no un presupuesto cerrado.</p>
+  </section>`;
+}
+
+const anios = (v) => v == null ? "no se recupera" : `${numero.format(Math.round(v * 10) / 10)} años`;
+const tasa = (v) => v == null ? "sin TIR" : `${numero.format(v)} %`;
+
+function retornoInversion(s) {
+  const r = s.retorno;
+  if (!r) return "";
+  const [p, o] = [r.pesimista, r.optimista];
+  const tramo = (a, b, f) => `${f(a)} · ${f(b)}`;
+  return `<section class="razon">
+    <h3>Retorno de la inversión</h3>
+    <p class="horquilla">Flujo de caja anual <b>${escapar(rangoEuros({ min: p.flujo_anual, max: o.flujo_anual }))}</b></p>
+    <dl class="cifras">
+      <div><dt>Inversión (obra y suelo)</dt><dd>${escapar(euros(r.inversion))}</dd></div>
+      <div><dt>VAN (pesimista · optimista)</dt><dd>${escapar(tramo(p.van, o.van, euros))}</dd></div>
+      <div><dt>TIR (pesimista · optimista)</dt><dd>${escapar(tramo(p.tir, o.tir, tasa))}</dd></div>
+      <div><dt>Recuperación (pesimista · optimista)</dt><dd>${escapar(tramo(p.recuperacion_anios, o.recuperacion_anios, anios))}</dd></div>
+    </dl>
+    <p>Pesimista: renta de ${mostrar(r.precio_kw_mes.min, "€/kW·mes")} con un ${mostrar(r.ocupacion_pct.min, "%")} vendido,
+    coste operativo máximo, ${mostrar(r.vida_util.min, "años")} y descuento del ${mostrar(r.descuento_pct.max, "%")}.
+    Optimista: ${mostrar(r.precio_kw_mes.max, "€/kW·mes")}, ${mostrar(r.ocupacion_pct.max, "%")}, coste mínimo,
+    ${mostrar(r.vida_util.max, "años")} y ${mostrar(r.descuento_pct.min, "%")}. Orientativo para comparar municipios.</p>
   </section>`;
 }
 
@@ -79,6 +103,7 @@ export function pintarPorque(contenedor, datos, fila, { alSeleccionar, alActivar
     </header>
     ${simulacion(fila)}
     ${costeOperativo(fila.simulacion)}
+    ${retornoInversion(fila.simulacion)}
     ${Object.entries(datos.criterios).map(([clave, [titulo, campos]]) => `
       <section class="razon" data-capa="${clave === "energia" ? "nudos" : ""}">
         <h3>${escapar(titulo)}<small>${fila.puntuaciones[clave] == null ? "" : mostrar(fila.puntuaciones[clave], "/ 100")}</small></h3>

@@ -77,3 +77,37 @@ SALARIO_INDICE_CCAA: dict[str, float] = {ccaa: round(valor / 29_540, 3) for ccaa
 # Computer»): 240-960 $/kW·año de opex de instalación sin electricidad, y con
 # 10 US$/W de construcción en Madrid (Turner & Townsend 2025) × 2-4 %.
 MANTENIMIENTO_PCT_CAPEX = {"min": 2.0, "max": 4.0}
+
+# --- Retorno de la inversión ------------------------------------------------
+# Precio de mercado del kW IT contratado, €/kW·mes, por tipo de CPD.
+# [S] de soporte bajo: no hay índice mayorista publicado para España
+# (https://coloprice.com/data-centers/spain/). Madrid 130-160 €/kW·mes según
+# Voltarione 2026 (sin metodología); CBRE (mayo 2026) da 145 €/kW para 20 MW o más
+# en Frankfurt, Ámsterdam, París y Dublín, que se toma como techo mayorista.
+# - colocation: mayorista en Madrid, 110-160 [C sobre S].
+# - hiperescala: contratos grandes, 110-145 (techo FLAPD de CBRE) [C sobre S].
+# - empresa: no vende capacidad; el «ingreso» es lo que se ahorra frente a
+#   alquilar la misma potencia en colocation, 110-160 [C].
+# - edge: minorista, 300-500 €/kW·mes (rack de 1 kW en Madrid a 500 €/mes,
+#   datacentermap 2026) [C sobre S].
+PRECIO_KW_MES: dict[str, dict] = {
+    "colocation": {"min": 110, "max": 160},
+    "hiperescala": {"min": 110, "max": 145},
+    "empresa": {"min": 110, "max": 160},
+    "edge": {"min": 300, "max": 500},
+}
+
+# % de la potencia IT que se llega a vender (ocupación comercial) [C]: sin fuente
+# pública; se usa un rango prudente.
+OCUPACION_PCT = {"min": 70, "max": 95}
+
+# Vida útil de la instalación, años [P]: 10-15 años (Barroso y Hölzle 2009,
+# «The Datacenter as a Computer»); la tabla fiscal española (Ley 27/2014, art.
+# 12) da hasta 20 años a «resto de instalaciones». Pesimista 10, optimista 15.
+VIDA_UTIL_ANIOS = {"min": 10, "max": 15}
+
+# Tasa de descuento nominal, % [D]: entre la retribución de redes eléctricas de la
+# CNMC 2026-2031 (6,58 %) y el coste de capital de servicios informáticos de
+# Damodaran (7,83 %, enero 2026) más una prima de desarrollo. No hay un WACC
+# publicado para CPD en España. https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/wacc.html
+DESCUENTO_PCT = {"min": 6.0, "max": 10.0}

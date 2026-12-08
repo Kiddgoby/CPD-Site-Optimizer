@@ -85,6 +85,16 @@ def render() -> None:
             ]), hide_index=True)
             st.caption(f"El máximo incluye un margen de seguridad del {calculo['coste_operativo']['margen']:.0%}. "
                        "Es una horquilla orientativa, no un presupuesto cerrado.")
+        if (r := calculo.get("retorno")) is not None:
+            st.markdown(f"Retorno de la inversión (inversión {r['inversion'] / 1e6:,.0f} M€)")
+            st.dataframe(pd.DataFrame([
+                {"Escenario": nombre.capitalize(), "Flujo anual (M€)": round(e["flujo_anual"] / 1e6, 1),
+                 "VAN (M€)": round(e["van"] / 1e6, 1), "TIR (%)": e["tir"],
+                 "Recuperación (años)": None if e["recuperacion_anios"] is None else round(e["recuperacion_anios"], 1)}
+                for nombre, e in (("pesimista", r["pesimista"]), ("optimista", r["optimista"]))
+            ]), hide_index=True)
+            st.caption("Pesimista: renta y ocupación bajas, coste máximo, vida útil corta y descuento alto. "
+                       "Optimista: lo contrario. Ver docs/21_retorno_inversion.md.")
         for nombre, factor in (("Precio", calculo["precio"]), ("Emisiones", calculo["factor"])):
             origen = "Sin dato" if factor is None else " · ".join(filter(None, [factor["origen"], factor["periodo"]]))
             st.caption(f"{nombre}: {origen}")
