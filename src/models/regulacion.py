@@ -20,6 +20,10 @@ def contexto(ccaa: str) -> dict:
     return {"via_rapida": VIA_RAPIDA_CCAA.get(ccaa), "sequia": SEQUIA_CCAA.get(ccaa)}
 
 
+def _n(valor: float) -> str:
+    return f"{valor:g}".replace(".", ",")
+
+
 def avisos(potencia_it_mw: float, potencia_total_mw: float, pue: float, wue: float,
            renovable_pct: float) -> list[str]:
     """Obligaciones del RD 1032/2026 que alcanzarían al proyecto. No excluyen municipios."""
@@ -32,10 +36,10 @@ def avisos(potencia_it_mw: float, potencia_total_mw: float, pue: float, wue: flo
     if potencia_it_mw > RD_CPD["requisitos_mw"] or potencia_total_mw > RD_CPD["requisitos_mw"]:
         salida.append(f"{rd}: por encima de {RD_CPD['requisitos_mw']} MW aplican requisitos de acceso a la red.")
         if pue > RD_CPD["pue_max"]:
-            salida.append(f"{rd}: el PUE {pue:g} supera el máximo transitorio de {RD_CPD['pue_max']:g}.")
+            salida.append(f"{rd}: el PUE {_n(pue)} supera el máximo transitorio de {_n(RD_CPD['pue_max'])}.")
         if wue > RD_CPD["wue_max"]:
-            salida.append(f"{rd}: el WUE {wue:g} L/kWh supera el máximo transitorio de {RD_CPD['wue_max']:g}.")
+            salida.append(f"{rd}: el WUE {_n(wue)} L/kWh supera el máximo transitorio de {_n(RD_CPD['wue_max'])}.")
         if renovable_pct < RD_CPD["renovable_min_pct"]:
             salida.append(f"{rd}: se exige un {RD_CPD['renovable_min_pct']} % de consumo renovable con "
-                          f"casación horaria; el proyecto pide un {renovable_pct:g} %.")
+                          f"casación horaria; el proyecto pide un {_n(renovable_pct)} %.")
     return salida

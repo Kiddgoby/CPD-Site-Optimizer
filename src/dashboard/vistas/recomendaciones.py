@@ -29,9 +29,24 @@ def _formulario(datos):
         tipo = a.selectbox("Tipo de CPD", list(CAPEX_MW), index=1)
         presupuesto = b.number_input("Presupuesto (M€)", 0.0, 1_000_000.0, 350.0)
         renovable = c.number_input("Generación sin emisiones mínima (%)", 0, 100, 0)
+        with st.expander("Opciones avanzadas (docs/23_entradas_simulador.md)"):
+            d, e, f = st.columns(3)
+            tier = d.selectbox("Nivel Tier", [1, 2, 3, 4], index=2, format_func=lambda n: f"Tier {'I' * n if n < 4 else 'IV'}")
+            racks = e.number_input("Racks (0 = sin indicar)", 0, 1_000_000, 0)
+            kw_rack = f.number_input("kW por rack", 0.0, 200.0, 7.5)
+            servidores = d.number_input("Servidores (0 = sin indicar)", 0, 10_000_000, 0)
+            w_servidor = e.number_input("W por servidor", 0.0, 20_000.0, 300.0)
+            latencia = f.number_input("Latencia máxima al IX (ms, 0 = sin límite)", 0.0, 1000.0, 0.0)
+            solar = d.number_input("Fotovoltaica propia (kWp)", 0.0, 5_000_000.0, 0.0)
+            eolica = e.number_input("Eólica propia (MW)", 0.0, 5_000.0, 0.0)
         if st.form_submit_button("Calcular escenario") or "proyecto_cpd_datos" not in st.session_state:
-            st.session_state["proyecto_cpd_datos"] = Proyecto(mw, pue, carga, refrigeracion, prioridad, ambito,
-                                                            renovable, tipo, presupuesto)
+            try:
+                st.session_state["proyecto_cpd_datos"] = Proyecto(
+                    mw, pue, carga, refrigeracion, prioridad, ambito, renovable, tipo, presupuesto,
+                    tier, racks, kw_rack, servidores, w_servidor, solar, eolica, latencia)
+            except ValueError as error:
+                st.error(str(error))
+                st.session_state.setdefault("proyecto_cpd_datos", Proyecto())
     return st.session_state["proyecto_cpd_datos"]
 
 
@@ -75,6 +90,13 @@ def render() -> None:
         detalle[etiqueta] = {rotulo: calculo[campo] for campo, rotulo in MAGNITUDES.items()}
         st.markdown(f"**{etiqueta}** · {fila['estado']} · Cobertura {fila['cobertura']:.1%}")
         st.caption(f"Índice de referencia: {base['indice']} · Puesto nacional: {base['puesto']}")
+        tier, lat, propia = calculo["tier"], calculo["latencia"], calculo["autoconsumo"]
+        st.caption(" · ".join(filter(None, [
+            f"Tier {tier['nivel']} ({tier['disponibilidad_pct']} %, inversión ×{tier['capex']})",
+            f"Potencia IT {calculo['potencia_it']['mw']:g} MW según {calculo['potencia_it']['origen']}",
+            propia["max"] and f"Generación propia {propia['min']:,.0f}-{propia['max']:,.0f} MWh/año",
+            lat and f"Latencia al IX {lat['min']:.1f}-{lat['max']:.1f} ms",
+        ])))
         if (total := calculo["coste_operativo"]["total"]) is not None:
             st.markdown(f"Coste operativo anual: **entre {total['min'] / 1e6:,.1f} y {total['max'] / 1e6:,.1f} M€**"
                         .replace(",", "X").replace(".", ",").replace("X", "."))

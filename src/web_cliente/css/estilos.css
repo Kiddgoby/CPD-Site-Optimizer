@@ -172,6 +172,9 @@ body[data-rail="mini"] .proyecto::after {
 .campo { border: 0; margin: 0; padding: 0; min-width: 0; }
 .campo label, .campo legend { display: block; font-size: var(--t-s); font-weight: 600; margin-bottom: 8px; padding: 0; }
 .campo--fila { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: end; }
+.avanzadas > summary { cursor: pointer; font-size: var(--t-s); font-weight: 600; padding: 4px 0; }
+.avanzadas[open] > summary { margin-bottom: 12px; }
+.avanzadas > .campo, .avanzadas > .proyecto__nota { margin-bottom: 14px; }
 .campo__doble { display: grid; grid-template-columns: 1fr auto; gap: 16px; align-items: center; }
 input[type="number"], select {
   width: 100%; height: 42px; padding: 0 12px;

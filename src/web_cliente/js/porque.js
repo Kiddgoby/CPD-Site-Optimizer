@@ -102,6 +102,30 @@ function normativa(s) {
   </section>`;
 }
 
+const ORIGEN_POTENCIA = { racks: "racks × kW por rack", servidores: "servidores × W por servidor", formulario: "formulario" };
+
+function entradasAvanzadas(s) {
+  const { tier: t, potencia_it: p, autoconsumo: a, latencia: l } = s;
+  if (!t) return "";
+  const ms = (v) => `${numero.format(Math.round(v * 10) / 10)} ms`;
+  const LAT = { excluye: "supera el máximo incluso en el caso optimista", aviso: "puede superar el máximo",
+    cumple: "cumple el máximo" };
+  return `<section class="razon">
+    <h3>Diseño del CPD</h3>
+    <dl class="cifras">
+      <div><dt>Nivel Tier</dt><dd>${mostrar(t.nivel)} · ${t.disponibilidad_pct.toLocaleString("es-ES", { minimumFractionDigits: 3 })} %</dd></div>
+      <div><dt>Potencia IT</dt><dd>${mostrar(p.mw, "MW")}</dd></div>
+      <div><dt>Generación propia</dt><dd>${!a.max ? "Ninguna" : Math.round(a.min) === Math.round(a.max) ? mostrar(Math.round(a.max), "MWh/año")
+        : `${mostrar(Math.round(a.min))} – ${mostrar(Math.round(a.max), "MWh/año")}`}</dd></div>
+      <div><dt>Latencia al punto neutro</dt><dd>${l ? `${ms(l.min)} – ${ms(l.max)}` : "Sin dato"}</dd></div>
+    </dl>
+    <p>Potencia IT según ${escapar(ORIGEN_POTENCIA[p.origen])}. Redundancia ${escapar(t.redundancia)}; la inversión
+    de construcción se multiplica por ${mostrar(t.capex)} frente al Tier III.
+    ${a.max ? `Fotovoltaica con ${mostrar(a.solar.valor, "kWh/kWp")} al año (${escapar(a.solar.ciudad ?? "media nacional")}, ${escapar(a.solar.fuente)}); se compra a la red ${mostrar(Math.round(s.energia_red_mwh), "MWh")} al año.` : ""}
+    ${l?.estado ? `Latencia: ${LAT[l.estado]} de ${ms(l.maximo)}.` : ""}</p>
+  </section>`;
+}
+
 function simulacion(fila) {
   const s = fila.simulacion;
   const campos = [
@@ -140,6 +164,7 @@ export function pintarPorque(contenedor, datos, fila, { alSeleccionar, alActivar
       <p>Ranking de referencia: ${mostrar(fila.puesto_base)} · Índice ${mostrar(fila.indice_base, "/ 100")}</p>
     </header>
     ${simulacion(fila)}
+    ${entradasAvanzadas(fila.simulacion)}
     ${costeOperativo(fila.simulacion)}
     ${retornoInversion(fila.simulacion)}
     ${impactoLocal(fila.simulacion)}
