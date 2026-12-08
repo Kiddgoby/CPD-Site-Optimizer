@@ -11,6 +11,9 @@
   --apto-oscuro: #146b3e;
   --apto-claro: #d3ecdc;
   --aviso: #a86a12;
+  /* Gráficos: verde = el centro de datos; rojo = todo lo demás (validados para daltonismo) */
+  --cpd: #1f8f55;
+  --otro: #a51d2d;
 
   --fuente: "Archivo", system-ui, sans-serif;
   --t-xs: 0.78rem;
@@ -22,7 +25,7 @@
 
   --rail: 340px;
   --rail-min: 64px;
-  --porque: 420px;
+  --porque: 540px; /* más ancha para que quepan los gráficos */
   --curva: cubic-bezier(.65, 0, .25, 1);
 }
 
@@ -292,6 +295,28 @@ body[data-vista="3d"] .mapa__pista { opacity: 0; }
 .razon > ul.avisos li + li { margin-top: 4px; }
 .cifras .aviso dd { color: var(--aviso); }
 
+/* ---------- Gráficos ---------- */
+.grafico { display: block; width: 100%; height: auto; margin-top: 10px; overflow: visible; font-family: var(--fuente); }
+.grafico .rejilla { stroke: #e3e7e9; stroke-width: 1; }
+.grafico .cero { stroke: var(--cota); stroke-width: 1; }
+.grafico .eje { font-size: 11.5px; fill: var(--cota); }
+.grafico .rotulo { font-size: 12.5px; fill: var(--cota); }
+.grafico .valor { font-size: 12.5px; font-weight: 650; fill: var(--tinta); }
+.grafico .pista { fill: #eef1f2; }
+.razon > p.grafico__titulo { margin-top: 18px; color: var(--tinta); font-weight: 600; max-width: none; }
+.razon > p.grafico__titulo b { font-weight: 750; }
+.grafico__sentido { font-weight: 400; color: var(--cota); white-space: nowrap; }
+.grafico__sentido::before { content: "· "; }
+/* En móvil el dibujo se encoge: letra algo mayor para que siga leyéndose */
+@media (max-width: 600px) {
+  .grafico .eje { font-size: 13px; }
+  .grafico .rotulo, .grafico .valor { font-size: 14px; }
+}
+.leyenda { list-style: none; display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 14px 0 0; padding: 0; font-size: var(--t-xs); color: var(--cota); }
+.leyenda li { display: flex; align-items: center; gap: 6px; }
+.leyenda i { display: inline-block; width: 14px; height: 10px; border-radius: 3px; background: var(--c); }
+.leyenda i.discontinua { height: 0; border-top: 2px dashed var(--c); background: none; border-radius: 0; }
+
 .alternativas { list-style: none; margin: 16px 0 0; padding: 0; counter-reset: alt; }
 .alternativas li { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; padding: 10px 0; border-top: 1px solid var(--linea); font-size: var(--t-s); counter-increment: alt; }
 .alternativas li::before { content: counter(alt); color: var(--cota); }
@@ -301,7 +326,7 @@ body[data-vista="3d"] .mapa__pista { opacity: 0; }
 
 /* ---------- Pantallas estrechas ---------- */
 @media (max-width: 1100px) {
-  :root { --rail: 300px; --porque: 360px; }
+  :root { --rail: 300px; --porque: 440px; }
   .portada { grid-template-columns: minmax(0, 1fr) 400px; }
 }
 @media (max-width: 820px) {

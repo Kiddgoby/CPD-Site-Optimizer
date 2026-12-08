@@ -32,10 +32,8 @@ function leerProyecto() {
     pue: num("pue", 1.3),
     tipo: f.elements.tipo.value,
     refrigeracion: f.elements.refrigeracion.value,
-    ambito: f.elements.ambito.value,
     carga: num("carga", 75),
     renovable: num("renovable", 0),
-    prioridad: f.elements.prioridad.value,
     tier: num("tier", 3),
     racks: num("racks", 0),
     kw_por_rack: num("kw_por_rack", 7.5),
@@ -107,7 +105,7 @@ async function iniciar() {
       }
       datos = base;
       const porIne = new Map(datos.municipios.map((m) => [m.ine, m]));
-      consulta = { ...datos, pesos: escenario.pesos, municipios: escenario.municipios.map((m) => {
+      consulta = { ...datos, espana: datos.municipios, pesos: escenario.pesos, municipios: escenario.municipios.map((m) => {
         const referencia = porIne.get(m.ine);
         return { ...referencia, indice_base: referencia.indice, puesto_base: referencia.puesto, ...m };
       }) };

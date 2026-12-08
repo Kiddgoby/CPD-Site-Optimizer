@@ -5,7 +5,7 @@
 1. Abre la web de cliente. Indica potencia IT, PUE, carga media y tipo de
    refrigeración. Indica el tipo de centro y presupuesto si quieres
    consultar la estimación de obra y suelo.
-2. Elige la prioridad y el ámbito. El mínimo sin emisiones se compara con
+2. La búsqueda recorre toda España y todos los criterios cuentan lo mismo. El mínimo sin emisiones se compara con
    el mix de generación de la comunidad autónoma.
 3. Pulsa **Buscar ubicación**. El primer municipio de la lista pasa el
    filtro territorial si hay candidatos elegibles. Para consultar otro,

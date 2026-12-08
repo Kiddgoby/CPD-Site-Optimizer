@@ -40,14 +40,6 @@ export const CAMPOS = {
     ayuda: "Qué parte de su potencia máxima usan los servidores de media durante el año. "
       + "75 % quiere decir que trabajan a tres cuartos de su máximo.",
   },
-  prioridad: {
-    etiqueta: "Qué te importa más", tecnico: "prioridad",
-    ayuda: "El criterio elegido cuenta el doble al ordenar los municipios.",
-  },
-  ambito: {
-    etiqueta: "Dónde buscar",
-    ayuda: "Busca en toda España o solo en una comunidad autónoma.",
-  },
   tier: {
     etiqueta: "Fiabilidad del centro", tecnico: "nivel Tier",
     ayuda: "Cuánto tiempo puede estar parado al año. Más fiabilidad quiere decir más equipos "
@@ -108,16 +100,6 @@ export const OPCIONES = {
     2: "Tier II: algunos equipos de reserva (N+1). Hasta unas 23 horas parado al año. Inversión × 0,54.",
     3: "Tier III: se puede arreglar cualquier equipo sin apagar el centro. Hasta 1,6 horas parado al año. Inversión de referencia.",
     4: "Tier IV: todo duplicado (2N), aguanta averías. Hasta unos 26 minutos parado al año. Inversión × 1,09.",
-  },
-  prioridad: {
-    equilibrado: "Equilibrado: todos los criterios cuentan lo mismo.",
-    energia: "Energía: electricidad libre en la red cercana y electricidad limpia en la comunidad.",
-    conectividad: "Conectividad: fibra óptica y cercanía a los puntos donde se conecta internet.",
-    agua: "Agua: zonas con menos falta de agua y con embalses cerca.",
-    clima: "Clima: menos días de calor, así enfriar cuesta menos.",
-    coste: "Coste del suelo: suelo más barato.",
-    riesgo: "Riesgo natural: menos inundaciones y terremotos.",
-    regulacion: "Trámites: menos espacios protegidos, red sin saturar y comunidades con trámites rápidos.",
   },
 };
 

@@ -1,5 +1,25 @@
 // Presenta la fila del contrato común y activa las capas de apoyo al navegar.
 import { CRITERIOS, INDICADORES, SUPUESTOS } from "./textos.js";
+import { cajaAcumulada, comparacion, euros, facturaMensual, horquillas, leyenda } from "./graficos.js";
+
+// Peajes y cargos de empresa sobre el precio de mercado, €/MWh: el mismo valor que
+// DIFERENCIAL_EMPRESA_EUR_MWH en src/models/supuestos.py (cambiar los dos a la vez).
+const PEAJES_EUR_MWH = 27.68;
+
+// Mediana de España de cada indicador, calculada una vez por conjunto de datos.
+const medianas = new WeakMap();
+function mediana(municipios, clave, campo) {
+  if (!medianas.has(municipios)) medianas.set(municipios, new Map());
+  const cache = medianas.get(municipios);
+  const id = `${clave}.${campo}`;
+  if (!cache.has(id)) {
+    const valores = municipios.map((m) => m.razones?.[clave]?.[campo])
+      .filter((v) => typeof v === "number" && Number.isFinite(v)).sort((a, b) => a - b);
+    const mitad = valores.length >> 1;
+    cache.set(id, !valores.length ? null : valores.length % 2 ? valores[mitad] : (valores[mitad - 1] + valores[mitad]) / 2);
+  }
+  return cache.get(id);
+}
 
 const numero = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
 const escapar = (valor) => String(valor ?? "").replace(/[&<>"']/g, (c) =>
@@ -15,6 +35,28 @@ function indicadores(fila, campos) {
     `<div><dt>${escapar(INDICADORES[campo] ?? etiqueta)}</dt><dd>${mostrar(fila[campo], unidad)}</dd></div>`).join("")}</dl>`;
 }
 
+// Sentido de cada indicador en la nota: el mismo que REGLAS en src/models/escenarios.py
+// (true = cuanto más, mejor; false = cuanto menos, mejor). Cambiar los dos a la vez.
+const SENTIDO = {
+  mw_libres_max_50km: true, pct_generacion_sin_emisiones: true, bws_score: false, dist_embalse_km: false,
+  dias_tmax_mayor_30_anual: false, pct_ftth: true, dist_ix_km: false, pct_inundable_t100: false,
+  pga475_g: false, valor_tasado_eur_m2: false, n_espacios_protegidos_10km: false,
+};
+const sentido = (campo) => campo in SENTIDO
+  ? `<span class="grafico__sentido">${SENTIDO[campo] ? "cuanto más, mejor" : "cuanto menos, mejor"}</span>` : "";
+
+// Cada indicador numérico: el municipio (verde) frente a la mediana de España (rojo).
+// Los de sí/no se quedan como cifras.
+function comparativas(razones, campos, municipios, clave) {
+  const numericos = campos.filter(([campo]) => typeof razones[campo] === "number");
+  const resto = campos.filter(([campo]) => typeof razones[campo] !== "number");
+  return `${numericos.length ? leyenda([["cpd", "Este municipio"], ["otro", "Mediana de España"]]) : ""}
+    ${numericos.map(([campo, etiqueta, unidad]) => `<p class="grafico__titulo">${escapar(INDICADORES[campo] ?? etiqueta)} ${sentido(campo)}</p>
+      ${comparacion([{ nombre: "Este municipio", valor: razones[campo], cpd: true },
+        { nombre: "Mediana de España", valor: mediana(municipios, clave, campo) }], unidad)}`).join("")}
+    ${resto.length ? indicadores(razones, resto) : ""}`;
+}
+
 // Bloque plegado con qué incluye cada supuesto y de dónde sale.
 const explica = (claves, titulo = "Qué incluye y de dónde sale") => `<details class="explica">
     <summary>${escapar(titulo)}</summary>
@@ -22,11 +64,11 @@ const explica = (claves, titulo = "Qué incluye y de dónde sale") => `<details 
 
 const millones = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
 const miles = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 });
-const euros = (valor) => Math.abs(valor) >= 1e6 ? `${millones.format(valor / 1e6)} M€` : `${miles.format(Math.round(valor / 1000))} k€`;
+const eurosCorto = (valor) => Math.abs(valor) >= 1e6 ? `${millones.format(valor / 1e6)} M€` : `${miles.format(Math.round(valor / 1000))} k€`;
 // Horquilla compacta: «34,0 – 44,2 M€» si comparten unidad, «415 k€ – 3,4 M€» si no.
 export const rangoEuros = (rango) => {
   if (!rango) return "Sin dato";
-  const [a, b] = [euros(rango.min), euros(rango.max)];
+  const [a, b] = [eurosCorto(rango.min), eurosCorto(rango.max)];
   const unidad = (t) => t.split(" ").at(-1);
   return unidad(a) === unidad(b) ? `${a.split(" ")[0]} – ${b}` : `${a} – ${b}`;
 };
@@ -43,6 +85,8 @@ function costeOperativo(s) {
     <h3>Lo que cuesta funcionar cada año</h3>
     <p>Gastos anuales una vez construido el centro (coste operativo).</p>
     <p class="horquilla">Entre <b>${escapar(rangoEuros(c.total))}</b> al año</p>
+    ${horquillas(Object.entries(PARTIDAS).filter(([clave]) => c.partidas[clave])
+      .map(([clave, nombre]) => ({ nombre: nombre.replace(/ \(.*\)$/, ""), ...c.partidas[clave] })))}
     <dl class="cifras">${Object.entries(PARTIDAS).map(([clave, etiqueta]) =>
       `<div><dt>${etiqueta}</dt><dd>${escapar(rangoEuros(c.partidas[clave]))}</dd></div>`).join("")}</dl>
     <p>Plantilla estimada: ${escapar(plantilla)}. El máximo lleva un ${mostrar(c.margen * 100, "%")} extra
@@ -64,9 +108,16 @@ function retornoInversion(s) {
     <p>Lo que se gana y en cuánto tiempo se recupera lo invertido (retorno de la inversión). Primero el caso malo y
     después el bueno.</p>
     <p class="horquilla">Ganancia de cada año <b>${escapar(rangoEuros({ min: p.flujo_anual, max: o.flujo_anual }))}</b></p>
+    <p class="grafico__titulo">Dinero acumulado año a año: empieza en negativo por la inversión. Donde la línea
+    cruza el 0 se ha recuperado el dinero (círculo blanco). Suma simple, sin descontar el paso del tiempo.</p>
+    ${leyenda([["cpd", "Caso bueno"], ["cpd", "Caso malo", true]])}
+    ${cajaAcumulada(r.inversion, [
+      { nombre: "Caso bueno", flujo: o.flujo_anual, vida: r.vida_util.max },
+      { nombre: "Caso malo", flujo: p.flujo_anual, vida: r.vida_util.min, discontinua: true },
+    ])}
     <dl class="cifras">
-      <div><dt>Dinero que hay que poner al principio (inversión: obra y suelo)</dt><dd>${escapar(euros(r.inversion))}</dd></div>
-      <div><dt>Ganancia total en dinero de hoy, ya restada la inversión (VAN)</dt><dd>${escapar(tramo(p.van, o.van, euros))}</dd></div>
+      <div><dt>Dinero que hay que poner al principio (inversión: obra y suelo)</dt><dd>${escapar(eurosCorto(r.inversion))}</dd></div>
+      <div><dt>Ganancia total en dinero de hoy, ya restada la inversión (VAN)</dt><dd>${escapar(tramo(p.van, o.van, eurosCorto))}</dd></div>
       <div><dt>Rentabilidad de cada año (TIR)</dt><dd>${escapar(tramo(p.tir, o.tir, tasa))}</dd></div>
       <div><dt>Años hasta recuperar el dinero (periodo de recuperación)</dt><dd>${escapar(tramo(p.recuperacion_anios, o.recuperacion_anios, anios))}</dd></div>
     </dl>
@@ -79,6 +130,14 @@ function retornoInversion(s) {
   </section>`;
 }
 
+// «: el centro gasta 260 veces lo del municipio» o «: el 4 % de lo del municipio».
+const veces = (cpd, local) => {
+  if (!cpd || !local) return "";
+  const r = cpd / local;
+  return r >= 1 ? `: el centro gastaría ${numero.format(r >= 10 ? Math.round(r) : Math.round(r * 10) / 10)} veces lo del municipio`
+    : `: el centro gastaría el ${numero.format(Math.round(r * 1000) / 10)} % de lo del municipio`;
+};
+
 const porcentaje = (v) => v == null ? "Sin dato" : `${numero.format(v < 10 ? Math.round(v * 10) / 10 : Math.round(v))} %`;
 
 function impactoLocal(s) {
@@ -89,6 +148,16 @@ function impactoLocal(s) {
   return `<section class="razon">
     <h3>Cuánto pesa el centro en la zona</h3>
     <p>Lo que gastaría el centro comparado con lo que ya se gasta allí (impacto local).</p>
+    ${leyenda([["cpd", "El centro de datos"], ["otro", "El municipio o la comunidad"]])}
+    <p class="grafico__titulo">Electricidad al año${veces(s.energia_mwh, e.demanda_municipio_mwh)}</p>
+    ${comparacion([{ nombre: "El centro de datos", valor: s.energia_mwh, cpd: true },
+      { nombre: "Todo el municipio", valor: e.demanda_municipio_mwh }], "MWh")}
+    <p class="grafico__titulo">Electricidad al año frente a toda la comunidad${e.pct_ccaa ? `: el ${escapar(porcentaje(e.pct_ccaa))}` : ""}</p>
+    ${comparacion([{ nombre: "El centro de datos", valor: s.energia_mwh, cpd: true },
+      { nombre: "Toda la comunidad autónoma", valor: e.demanda_ccaa_mwh }], "MWh")}
+    <p class="grafico__titulo">Agua al año${veces(s.agua_m3, a.consumo_municipio_m3)}</p>
+    ${comparacion([{ nombre: "El centro de datos", valor: s.agua_m3, cpd: true },
+      { nombre: "Las casas del municipio", valor: a.consumo_municipio_m3 }], "m³")}
     <dl class="cifras">
       <div><dt>Respecto a la electricidad del municipio</dt><dd>${porcentaje(e.pct_municipio)}${nivel(e.nivel)}</dd></div>
       <div><dt>Respecto a la electricidad de la comunidad</dt><dd>${porcentaje(e.pct_ccaa)}</dd></div>
@@ -143,7 +212,28 @@ function entradasAvanzadas(s) {
   </section>`;
 }
 
-function simulacion(fila) {
+// Factura mensual prevista: energía comprada a la red de cada mes × (precio previsto + peajes).
+function facturaPrevista(datos, fila) {
+  const s = fila.simulacion;
+  const prevision = datos.previsiones?.precio_electricidad?.[fila.ccaa] ?? datos.previsiones?.precio_electricidad?.["España"];
+  const serie = [...(prevision?.serie ?? [])].sort((a, b) => a.mes.localeCompare(b.mes)).slice(0, 12);
+  if (serie.length < 12 || !s.energia_red_mwh) return "";
+  const horasAnio = serie.reduce((t, m) => t + new Date(+m.mes.slice(0, 4), +m.mes.slice(5, 7), 0).getDate() * 24, 0);
+  const puntos = serie.map((m) => {
+    const energia = s.energia_red_mwh * (new Date(+m.mes.slice(0, 4), +m.mes.slice(5, 7), 0).getDate() * 24) / horasAnio;
+    const coste = (precio) => precio == null ? null : energia * (precio + PEAJES_EUR_MWH);
+    return { mes: m.mes, valor: coste(m.valor), p10: coste(m.p10), p90: coste(m.p90) };
+  });
+  const total = puntos.reduce((t, p) => t + p.valor, 0);
+  return `<p class="grafico__titulo">Factura de la luz del centro, mes a mes: unos <b>${escapar(euros(total))}</b> en 12 meses.
+    La banda es el margen de la previsión (entre el caso barato y el caro).</p>
+    ${facturaMensual(puntos)}
+    <p>Precio previsto de la electricidad en el mercado (modelo de previsión del proyecto) más ${mostrar(PEAJES_EUR_MWH, "€ por MWh")} de peajes
+    y cargos de empresa. El precio de mercado es el mismo en toda la península; lo que cambia de una zona a otra es si la
+    red tiene sitio para el centro (ver «Energía»), el CO₂ de la electricidad, el precio del agua y los sueldos.</p>`;
+}
+
+function simulacion(fila, datos) {
   const s = fila.simulacion;
   const campos = [
     ["potencia_mw", "Electricidad máxima a la vez, servidores y refrigeración (potencia total)", "MW"],
@@ -159,7 +249,8 @@ function simulacion(fila) {
     : "Sin dato";
   return `<section class="razon">
     <h3>Qué gastaría en un año</h3>
-    <p>Electricidad, agua y CO₂ del centro en este municipio (simulación anual).</p>${indicadores(s, campos)}
+    <p>Electricidad, agua y CO₂ del centro en este municipio (simulación anual).</p>
+    ${facturaPrevista(datos, fila)}${indicadores(s, campos)}
     <p>Precio de la electricidad: ${fuente(s.precio, "€ por MWh")}</p>
     <p>CO₂ por cada MWh (factor de emisión): ${fuente(s.factor, "kg")}</p>
     <p>Agua por cada kWh de los servidores (WUE): ${mostrar(s.wue, "litros")}. Construir cuesta
@@ -182,7 +273,7 @@ export function pintarPorque(contenedor, datos, fila, { alSeleccionar, alActivar
       <p>${escapar(fila.estado)} · Datos disponibles: ${mostrar(fila.cobertura * 100, "%")} (cobertura)</p>
       <p>Sin tener en cuenta tu proyecto: puesto ${mostrar(fila.puesto_base)} y nota ${mostrar(fila.indice_base, "de 100")} (ranking de referencia)</p>
     </header>
-    ${simulacion(fila)}
+    ${simulacion(fila, datos)}
     ${entradasAvanzadas(fila.simulacion)}
     ${costeOperativo(fila.simulacion)}
     ${retornoInversion(fila.simulacion)}
@@ -193,7 +284,7 @@ export function pintarPorque(contenedor, datos, fila, { alSeleccionar, alActivar
         <h3>${escapar(titulo)}<small>${fila.puntuaciones[clave] == null ? "" : mostrar(fila.puntuaciones[clave], "/ 100")}</small></h3>
         <p>${escapar(CRITERIOS[clave] ?? "")} Cuenta un ${mostrar(datos.pesos[clave] * 100, "%")} de la nota (peso) y
         le suma ${mostrar(fila.contribuciones[clave], "puntos")}.</p>
-        ${indicadores(fila.razones[clave], campos)}
+        ${comparativas(fila.razones[clave], campos, datos.espana ?? datos.municipios, clave)}
       </section>`).join("")}
     <section class="razon" data-capa="cpd"><h3>Cómo es el municipio</h3>
       ${indicadores(fila.razones.contexto, datos.contexto)}
