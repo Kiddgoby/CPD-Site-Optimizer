@@ -5,8 +5,8 @@ Generado con `python -m src.models.viabilidad --documentar` a partir de `VARIABL
 
 | Papel | Variables | Qué significa |
 |---|---|---|
-| nota | 102 | puntúa en su bloque |
-| eliminatoria | 3 | puntúa y puede descartar el proyecto |
+| nota | 103 | puntúa en su bloque |
+| eliminatoria | 2 | puntúa y puede descartar el proyecto |
 | modelo | 1 | la usa el modelo CatBoost |
 | contexto | 26 | se enseña, no puntúa |
 | comprobacion | 12 | sirve para comprobar la fórmula |
@@ -26,7 +26,7 @@ Generado con `python -m src.models.viabilidad --documentar` a partir de `VARIABL
 | ine_extra | 20 | 18 nota, 2 contexto |
 | ine_ipc | 0 | simulador: IPC del agua: coste del agua y previsión F4 |
 | ine_movilidad | 3 | 2 nota, 1 modelo |
-| inundaciones | 2 | 1 eliminatoria, 1 nota |
+| inundaciones | 2 | 2 nota |
 | manual | 2 | 1 nota, 1 contexto |
 | mibgas | 0 | simulador: Precio del gas: previsión F5, contexto del precio eléctrico |
 | nasa_power | 16 | 14 nota, 2 contexto; simulador: Clima mensual: previsiones de temperatura, lluvia, calor y humedad |
@@ -119,7 +119,7 @@ Generado con `python -m src.models.viabilidad --documentar` a partir de `VARIABL
 
 | Variable | Papel | Sentido | Fuente | Qué es |
 |---|---|---|---|---|
-| `pct_inundable_t100` | eliminatoria | menos es mejor | inundaciones | % de suelo inundable cada 100 años |
+| `pct_inundable_t100` | nota | menos es mejor | inundaciones | % inundable cada 100 años en 4 × 4 km alrededor del núcleo |
 | `pct_inundable_t500` | nota | menos es mejor | inundaciones | % de suelo inundable cada 500 años |
 | `pga475_g` | nota | menos es mejor | riesgo_sismico | Aceleración sísmica de cálculo (475 años) |
 | `ab_ncse02_g` | nota | menos es mejor | riesgo_sismico | Aceleración básica de la norma sísmica NCSE-02 |

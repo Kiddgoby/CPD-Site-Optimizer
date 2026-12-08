@@ -7,7 +7,7 @@ Cada dato que el proyecto descargó tiene un papel en la decisión (tabla VARIAB
   orientado (0-100, más es siempre mejor) y la nota del bloque es la media de sus
   variables. Un dato que falta se imputa con 50 (ni premia ni castiga) y se cuenta.
 - **eliminatoria**: además de puntuar, puede hacer el proyecto «no viable»
-  (capacidad de la red, estrés hídrico con refrigeración por agua, inundación).
+  (capacidad de la red, estrés hídrico con refrigeración por agua).
 - **modelo**: solo la usa el modelo de ML (CatBoost de Yixin, 107 variables), que
   entra en la nota como un bloque más con su puntuación fuera de muestra.
 - **coste**: la usa el simulador para el coste de operación y el retorno (VAN).
@@ -128,7 +128,8 @@ VARIABLES: dict[str, tuple[str, str | None, int, str, str]] = {
     "cables_intl_amarre_cercano": ("nota", "conectividad", +1, "cables", "Cables internacionales del amarre cercano"),
     "pct_ftth_anio_anterior": ("contexto", None, 0, "banda_ancha", "Fibra del año anterior (repite pct_ftth)"),
     # ---------------------------------------------------------------- riesgo natural
-    "pct_inundable_t100": ("eliminatoria", "riesgo", -1, "inundaciones", "% de suelo inundable cada 100 años"),
+    "pct_inundable_t100": ("nota", "riesgo", -1, "inundaciones",
+                           "% inundable cada 100 años en 4 × 4 km alrededor del núcleo"),
     "pct_inundable_t500": ("nota", "riesgo", -1, "inundaciones", "% de suelo inundable cada 500 años"),
     "pga475_g": ("nota", "riesgo", -1, "riesgo_sismico", "Aceleración sísmica de cálculo (475 años)"),
     "ab_ncse02_g": ("nota", "riesgo", -1, "riesgo_sismico", "Aceleración básica de la norma sísmica NCSE-02"),
@@ -230,7 +231,7 @@ FUENTES_COSTE = {
 
 # Condiciones eliminatorias (para un proyecto concreto)
 ESTRES_HIDRICO_MAX = 4.0        # Aqueduct: 4-5 = «extremadamente alto»
-INUNDABLE_MAX_PCT = 50.0        # si la mitad del municipio es inundable cada 100 años
+INUNDABLE_MAX_PCT = 50.0        # la mitad de los 4 × 4 km alrededor del núcleo inundable cada 100 años: condición
 NOTA_VIABLE = 60.0              # nota global (percentil) para «viable»; ver la validación
 NOTA_FLOJA = 25.0               # un bloque por debajo de esto es una condición a resolver
 
@@ -344,14 +345,25 @@ def eliminatorias(fila: dict, potencia_mw: float, refrigeracion: str = "aire") -
     bws = fila.get("bws_score")
     if refrigeracion == "agua" and bws is not None and not np.isnan(bws) and bws >= ESTRES_HIDRICO_MAX:
         fallos.append(f"refrigeración por agua con estrés hídrico extremo ({bws:.1f} de 5)")
-    inund = fila.get("pct_inundable_t100")
-    if inund is not None and not np.isnan(inund) and inund >= INUNDABLE_MAX_PCT:
-        fallos.append(f"el {inund:.0f} % del municipio es inundable cada 100 años")
     return fallos
 
 
+def condiciones_terreno(fila: dict) -> list[str]:
+    """Problemas que no descartan el municipio pero obligan a elegir bien la parcela.
+
+    La inundación se mide en 4 × 4 km alrededor del núcleo (src/ingest/inundaciones.py), no en
+    todo el término municipal: un municipio grande como Zaragoza tiene suelo fuera de esa zona.
+    """
+    inund = fila.get("pct_inundable_t100")
+    if inund is not None and not np.isnan(inund) and inund >= INUNDABLE_MAX_PCT:
+        return [f"el {inund:.0f} % del entorno del núcleo es inundable cada 100 años: "
+                "hay que buscar parcela fuera de la zona inundable"]
+    return []
+
+
 def veredicto(nota_global: float, fallos: list[str], van_optimista: float | None = None,
-              van_pesimista: float | None = None, notas: dict | None = None) -> dict:
+              van_pesimista: float | None = None, notas: dict | None = None,
+              otras_condiciones: list[str] | None = None) -> dict:
     """Junta las tres capas en un veredicto con sus motivos y avisos.
 
     El escenario pesimista del retorno es muy duro (sale negativo en casi todos los
@@ -368,7 +380,7 @@ def veredicto(nota_global: float, fallos: list[str], van_optimista: float | None
     if van_optimista is not None and van_optimista < 0:
         return {"veredicto": "no viable", "avisos": avisos,
                 "motivos": [f"el VAN es negativo incluso en el escenario optimista ({van_optimista / 1e6:.0f} M€)"]}
-    condiciones = []
+    condiciones = list(otras_condiciones or [])
     if nota_global < NOTA_VIABLE:
         condiciones.append(f"nota global {nota_global:.0f}: mejor que el {nota_global:.0f} % de municipios, "
                            f"por debajo de {NOTA_VIABLE:.0f}")
@@ -393,7 +405,7 @@ def evaluar_proyecto(fila: dict, simulacion: dict, potencia_mw: float, refrigera
     van_pes = (ret.get("pesimista") or {}).get("van")
     nota = fila.get("indice")
     v = veredicto(float(nota) if nota is not None else 0.0, eliminatorias(datos, potencia_mw, refrigeracion),
-                  van_opt, van_pes, fila.get("puntuaciones"))
+                  van_opt, van_pes, fila.get("puntuaciones"), condiciones_terreno(datos))
     v["nota_global"] = nota
     return v
 
@@ -440,7 +452,7 @@ def run(gold: Path = WAREHOUSE_DIR, potencia_mw: float = 26.0, refrigeracion: st
         fila = base.loc[r.ine].to_dict()
         fallos = eliminatorias(fila, potencia_mw, refrigeracion)
         bloques = {b: getattr(r, f"nota_{b}", None) for b in BLOQUES if hasattr(r, f"nota_{b}")}
-        v = veredicto(r.nota_global, fallos, notas=bloques)
+        v = veredicto(r.nota_global, fallos, notas=bloques, otras_condiciones=condiciones_terreno(fila))
         filas.append({"ine": r.ine, "veredicto_referencia": v["veredicto"], "motivos": " · ".join(v["motivos"]),
                       "avisos": " · ".join(v["avisos"]), "eliminatorias": len(fallos)})
     out = notas.merge(pd.DataFrame(filas), on="ine")

@@ -22,8 +22,12 @@ vio en clase, y el modelo de ML entra como una parte más de la nota.
    - la red no tiene capacidad: MW libres en el mejor nudo a ≤ 50 km por
      debajo de la potencia del CPD (potencia IT × PUE);
    - refrigeración por agua en un sitio con estrés hídrico extremo (Aqueduct
-     ≥ 4 de 5);
-   - la mitad o más del municipio es inundable cada 100 años.
+     ≥ 4 de 5).
+
+   La inundación no descarta: el dato mide 4 × 4 km alrededor del núcleo, no
+   todo el término municipal. Si la mitad de esa zona es inundable cada 100
+   años, el municipio queda *con condiciones*: hay que buscar parcela fuera de
+   la zona inundable. Es el caso de Zaragoza.
 2. **Nota global (0-100).** Cada variable se pasa a percentil orientado, así
    que 100 es siempre lo mejor. La nota de un bloque es la media de sus
    variables. La nota global es la media ponderada de los bloques, pasada otra
@@ -77,7 +81,7 @@ PUE 1,3, 26 MW, refrigeración por aire):
 | Nota global mediana | 92 | 80 | 50 |
 | ROC-AUC de la nota global | 0,88 | 0,79 | — |
 | Veredicto «viable» | 66 % | 52 % | 28 % |
-| Veredicto «no viable» | 19 % (casi todo por falta de red) | 26 % | 34 % |
+| Veredicto «no viable» | 15 % (por falta de red) | 26 % | 34 % |
 
 Los municipios donde ya hay CPD sacan notas mucho más altas que el resto. Los
 que tienen un CPD operativo y salen *no viables* es porque su nudo eléctrico ya
@@ -88,6 +92,22 @@ Ordenar por población tiene una ROC-AUC mayor (0,95) porque los CPD de hoy
 están en las grandes ciudades. La fórmula no busca copiar eso, sino puntuar si
 un sitio es adecuado. Por eso el clima y el riesgo natural restan en Madrid o
 Barcelona aunque allí haya muchos CPD.
+
+Las comprobaciones completas están en
+[viabilidad/comprobaciones.md](viabilidad/comprobaciones.md)
+(`python -m src.models.comprobar_viabilidad`):
+
+- **Pesos al azar.** En 200 pruebas cambiando cada peso entre la mitad y una
+  vez y media, la correlación con la fórmula original no baja de 0,94.
+- **Bloques.** Quitar cualquier bloque cambia poco el resultado. El que más
+  pesa en la comprobación es el CatBoost.
+- **Proyectos nuevos.** El 93 % de los MW en cartera están en municipios con
+  nota de 60 o más.
+- **Aragón.** Es la comunidad con más MW en cartera (2.986). Su nota media es
+  baja porque tiene 731 municipios, casi todos pueblos pequeños sin red libre
+  cerca. El corredor de Zaragoza (Cuarte de Huerva, Pinseque, Utebo, La
+  Joyosa, Zaragoza…) saca notas de 96 a 99. De sus 2.986 MW en cartera, 2.586
+  están en municipios con nota de 60 o más.
 
 ## Cómo se usa
 

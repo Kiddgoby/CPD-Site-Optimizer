@@ -55,7 +55,9 @@ def test_eliminatorias():
     assert v.eliminatorias(ok, 26, "aire") == []
     assert any("agua" in f for f in v.eliminatorias(ok, 26, "agua"))
     assert any("red" in f for f in v.eliminatorias(ok, 130, "aire"))
-    assert any("inundable" in f for f in v.eliminatorias({**ok, "pct_inundable_t100": 60.0}, 26, "aire"))
+    assert v.eliminatorias({**ok, "pct_inundable_t100": 60.0}, 26, "aire") == []       # no descarta...
+    cond = v.condiciones_terreno({**ok, "pct_inundable_t100": 60.0})                    # ...pero es condición
+    assert cond and v.veredicto(90, [], 1e6, otras_condiciones=cond)["veredicto"] == "viable con condiciones"
     assert any("sin dato" in f for f in v.eliminatorias({**ok, "mw_libres_max_50km": np.nan}, 26, "aire"))
 
 
@@ -83,3 +85,15 @@ def test_documentacion_se_genera(tmp_path):
     ruta = v.documentar(tmp_path / "variables.md")
     texto = ruta.read_text(encoding="utf-8")
     assert "Por fuente descargada" in texto and "mw_libres_max_50km" in texto
+
+
+def test_mejorar_un_dato_nunca_baja_la_nota():
+    t = _tabla(80, semilla=3)
+    antes = v.calcular(t)
+    t2 = t.copy()
+    t2.loc[5, "mw_libres_max_50km"] = t["mw_libres_max_50km"].max() + 1     # más capacidad: mejor
+    t2.loc[5, "dias_tmax_mayor_35_anual"] = t["dias_tmax_mayor_35_anual"].min() - 1   # menos calor: mejor
+    despues = v.calcular(t2)
+    assert despues.loc[5, "nota_energia"] >= antes.loc[5, "nota_energia"]
+    assert despues.loc[5, "nota_clima"] >= antes.loc[5, "nota_clima"]
+    assert despues.loc[5, "nota_bruta"] >= antes.loc[5, "nota_bruta"]
