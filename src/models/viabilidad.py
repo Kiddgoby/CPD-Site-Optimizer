@@ -287,7 +287,14 @@ def puntuacion_modelo(tabla: pd.DataFrame, gold: Path = WAREHOUSE_DIR) -> pd.Ser
     x = df.drop(columns=[*split.FUGA, *split.NO_PREDICTORAS, split.ETIQUETA], errors="ignore")
     x = x.select_dtypes(include=["number", "bool"])
     y = df[split.ETIQUETA].astype(int)
-    oof = cb._fuera_de_muestra(x, y, df[split.GRUPO], {"depth": 4, "auto_class_weights": None})
+    # Los 5 grupos de provincias fijos de split.py (docs/modelo/particion_municipios.csv): así la
+    # puntuación es la misma en cualquier ordenador, sea cual sea la versión de scikit-learn.
+    pliegue = split.pliegues(df)
+    oof = np.full(len(df), np.nan)
+    for k in np.unique(pliegue):
+        ent, ev = pliegue != k, pliegue == k
+        modelo = cb._ajustar(x[ent], y[ent], {"depth": 4, "auto_class_weights": None})
+        oof[ev] = cb._puntuacion(modelo, x[ev])
     return pd.Series(oof, index=df["ine"]).reindex(tabla["ine"]).to_numpy()
 
 
