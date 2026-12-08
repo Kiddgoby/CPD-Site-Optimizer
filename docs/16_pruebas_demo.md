@@ -21,7 +21,7 @@ y usa la misma instantánea Gold durante toda la grabación.
 - Se comprobó el arranque conjunto y el cambio de municipio en Chrome con
   MapLibre. En Streamlit se compararon los dos municipios a 50 MW y se abrió
   el panel de previsión.
-- La [prueba común](comparacion/evaluacion_yixin.md) publica los resultados
+- La [prueba común](comparacion/informe.md) publica los resultados
   de los candidatos y referencias en los mismos bloques.
 
 La grabación final se realiza después de fijar la instantánea y probar el

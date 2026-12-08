@@ -152,27 +152,22 @@ y `split.py` lo usa. Las validaciones cruzadas internas de
 recomendable es trabajar todos con Python 3.11 o superior y scikit-learn 1.8
 o superior.
 
-## Qué limpiar al unir a main
+## Limpieza hecha al unir a main
 
-Esto se ha hecho en una rama aparte (`comparativa-final`). Al unirla a `main`
-conviene revisar:
-
-- `docs/comparacion/evaluacion_yixin.md`: es una comparación parcial (solo
-  demanda y viabilidad, con otra instantánea de datos). Queda sustituida por
-  este documento, `informe.md` y `robustez.md`. Se puede borrar, o dejar con
-  un aviso al principio que remita aquí.
-- `docs/09_catboost_yixin.md` comparte el número 09 con
-  `docs/09_comparar_modelos.md`, así que hay que renumerarlo. Los números 10 y
-  11 los usa la rama `arnau-modelos`.
-- `README.md`: la sección de la evaluación con movilidad tiene que apuntar a
-  este documento.
-- La aplicación (`src/warehouse/export_resultados.py`) usa por defecto la
-  previsión de demanda del SARIMA logarítmico (`prevision_demanda_yixin.parquet`).
-  Si se aplica la regla, debería ser la media de cada mes. Como las dos
-  previsiones a 10 años son casi iguales, no es urgente: basta con decidirlo y
-  documentarlo.
-- `src/models/demanda_yixin.py` y `src/models/catboost_yixin.py` no se borran:
+- Se ha borrado `docs/comparacion/evaluacion_yixin.md`: era una comparación
+  parcial (solo demanda y viabilidad, con otra instantánea de datos) y queda
+  sustituida por este documento, `informe.md` y `robustez.md`.
+- `docs/09_catboost_yixin.md` pasa a ser `docs/10_catboost_movilidad.md`, porque
+  compartía el número 09 con `docs/09_comparar_modelos.md`.
+- Los enlaces del README, la especificación, las pruebas y el índice apuntan a
+  los documentos nuevos.
+- `src/models/demanda_yixin.py` y `src/models/catboost_yixin.py` se mantienen:
   los usan la prueba común y la aplicación.
+
+Queda por decidir: la aplicación (`src/warehouse/export_resultados.py`) usa
+por defecto la previsión de demanda del SARIMA logarítmico
+(`prevision_demanda_yixin.parquet`). Si se aplica la regla, debería ser la media
+de cada mes. Como las dos previsiones a 10 años son casi iguales, no es urgente.
 
 ## Reproducir
 
