@@ -101,7 +101,7 @@
         </div>
 
         <button type="submit" class="boton" id="buscar">Buscar ubicación</button>
-        <p class="proyecto__nota">Versión de prueba: el resultado es siempre Barcelona y las cifras son de ejemplo.</p>
+        <p class="proyecto__nota" id="estado" role="status">Selecciona un ámbito y consulta el ranking municipal.</p>
       </div>
     </form>
   </section>
@@ -111,14 +111,10 @@
     <div class="mapa" id="mapa" role="region" aria-label="Mapa de España con la zona recomendada"></div>
 
     <div class="mapa__capa mapa__capa--arriba">
-      <div class="conmutador" role="radiogroup" aria-label="Zona pintada">
-        <button type="button" role="radio" aria-checked="true" data-zona="ccaa">Comunidad</button>
-        <button type="button" role="radio" aria-checked="false" data-zona="municipio">Municipio</button>
-      </div>
-      <p class="mapa__pista" id="pista">Pasa el ratón por la zona verde para verla a pie de calle</p>
+      <p class="mapa__pista">El marcador indica el centro del municipio.</p>
     </div>
     <div class="mapa__capa mapa__capa--abajo">
-      <button type="button" class="boton boton--claro" id="vista3d">Ver a pie de calle</button>
+      <button type="button" class="boton boton--claro" id="vista3d" disabled>Vista inclinada</button>
       <p class="mapa__leyenda" id="leyenda"></p>
     </div>
 

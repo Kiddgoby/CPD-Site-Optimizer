@@ -1,0 +1,129 @@
+"""Publica el contrato de recomendación que comparten la web y Streamlit."""
+from __future__ import annotations
+
+import argparse
+import json
+from pathlib import Path
+from tempfile import NamedTemporaryFile
+
+import pandas as pd
+
+from config.settings import ROOT_DIR, WAREHOUSE_DIR
+
+SALIDA = ROOT_DIR / "src/web_cliente/datos/resultados.json"
+CRITERIOS = {
+    "energia": ("Energía", [
+        ("mw_libres_max_50km", "Capacidad máxima de un nudo a ≤ 50 km", "MW"),
+        ("dist_nudo_ree_km", "Distancia al nudo más próximo", "km"),
+        ("pct_generacion_sin_emisiones", "Generación sin emisiones en la comunidad", "%"),
+        ("co2_kg_mwh", "Factor de generación de la comunidad", "kg CO₂/MWh"),
+    ]),
+    "agua": ("Agua", [("bws_score", "Estrés hídrico Aqueduct", "/ 5"),
+                     ("dist_embalse_km", "Distancia al embalse más próximo", "km")]),
+    "clima": ("Clima", [("temp_media_30a_c", "Temperatura media histórica", "°C"),
+                       ("dias_tmax_mayor_30_anual", "Días cálidos al año", "días")]),
+    "conectividad": ("Conectividad", [("pct_ftth", "Cobertura de fibra", "%"),
+                                     ("dist_ix_km", "Distancia al punto de intercambio", "km")]),
+    "riesgo": ("Riesgo", [("pct_inundable_t100", "Superficie inundable T100", "%"),
+                         ("pga475_g", "Peligrosidad sísmica PGA", "g")]),
+    "coste": ("Coste", [("valor_tasado_eur_m2", "Valor tasado de referencia", "€/m²")]),
+}
+CONTEXTO = [
+    ("poblacion", "Población", "habitantes"),
+    ("n_cpd_operativos_50km", "CPD operativos a ≤ 50 km", ""),
+    ("n_cpd_cartera_50km", "CPD en cartera a ≤ 50 km", ""),
+    ("valor_tasado_origen", "Ámbito del valor tasado", ""),
+]
+
+
+def _registros(tabla: pd.DataFrame) -> list[dict]:
+    return json.loads(tabla.to_json(orient="records", force_ascii=False, date_format="iso"))
+
+
+def _ine(tabla: pd.DataFrame) -> pd.DataFrame:
+    ine = tabla["ine"].astype("string")
+    if not ine.str.fullmatch(r"[0-9]{5}").fillna(False).all() or ine.duplicated().any():
+        raise ValueError("Se necesita un INE de cinco dígitos único por municipio")
+    return tabla
+
+
+def construir(gold: Path, ranking: Path) -> dict:
+    """Une el ranking y los hechos municipales; las puntuaciones ausentes quedan a null."""
+    columnas = [campo for _, campos in CRITERIOS.values() for campo, *_ in campos]
+    columnas += [campo for campo, *_ in CONTEXTO]
+    municipios = _ine(pd.read_parquet(gold / "dash_municipios.parquet",
+                                      columns=["ine", "municipio", "provincia", "ccaa", "lat", "lon", *columnas]))
+    orden = _ine(pd.read_parquet(ranking))
+    if "indice_viabilidad" in orden:
+        modelo = "clasificador_viabilidad"
+        orden = orden.rename(columns={"indice_viabilidad": "indice"})
+    elif "puntuacion_modelo" in orden:
+        modelo = "catboost" if "version_modelo" not in orden else str(orden["version_modelo"].iloc[0])
+        orden["indice"] = (100 * orden["puntuacion_modelo"].rank(pct=True)).round(1)
+        orden = orden.sort_values(["puntuacion_modelo", "ine"], ascending=[False, True])
+        orden["puesto"] = range(1, len(orden) + 1)
+    else:
+        raise ValueError("El ranking debe incluir indice_viabilidad o puntuacion_modelo")
+    if not orden["indice"].between(0, 100).all() or sorted(orden["puesto"]) != list(range(1, len(orden) + 1)):
+        raise ValueError("Índices o puestos no válidos")
+    campos_ranking = [c for c in ("prob_cpd", "saturacion_50km", "puntuacion_ajustada", "puntuacion_modelo") if c in orden]
+    filas = municipios.merge(orden[["ine", "puesto", "indice", *campos_ranking]], on="ine",
+                             how="outer", validate="one_to_one", indicator=True)
+    if not (filas["_merge"] == "both").all() or filas.empty:
+        raise ValueError("El ranking y Gold deben cubrir los mismos municipios")
+    filas = filas.drop(columns="_merge").sort_values("puesto")
+    resultados = []
+    for fila in _registros(filas):
+        razones = {}
+        for clave, (_, campos) in CRITERIOS.items():
+            razones[clave] = {campo: fila.pop(campo) for campo, *_ in campos}
+        razones["contexto"] = {campo: fila.pop(campo) for campo, *_ in CONTEXTO}
+        resultados.append({**fila, "puntuaciones": dict.fromkeys(CRITERIOS), "razones": razones})
+
+    capas = {}
+    for clave, campos in {
+        "nudos": ["nudo", "mw_libres", "lat", "lon"],
+        "cpd": ["nombre", "estado", "lat", "lon"],
+    }.items():
+        tabla = pd.read_parquet(gold / f"dash_{clave}.parquet", columns=campos)
+        capas[clave] = _registros(tabla.dropna(subset=["lat", "lon"]))
+    prevision = gold / "prevision_demanda_yixin.parquet"
+    previsiones = {}
+    if prevision.is_file():
+        previsiones["demanda_electrica"] = {
+            "ambito": "España", "unidad": "GWh/mes", "origen": prevision.name,
+            "serie": _registros(pd.read_parquet(prevision)),
+        }
+    return {"version": 1, "modelo": modelo, "origen": ranking.name, "criterios": CRITERIOS,
+            "contexto": CONTEXTO, "municipios": resultados, "mapa": capas, "previsiones": previsiones}
+
+
+def publicar(datos: dict, salida: Path) -> None:
+    """Sustituye el JSON completo tras escribirlo en el mismo directorio."""
+    salida.parent.mkdir(parents=True, exist_ok=True)
+    with NamedTemporaryFile(mode="w", encoding="utf-8", dir=salida.parent, delete=False) as archivo:
+        temporal = Path(archivo.name)
+    try:
+        temporal.write_text(json.dumps(datos, ensure_ascii=False, allow_nan=False, separators=(",", ":")),
+                            encoding="utf-8")
+        temporal.replace(salida)
+    finally:
+        temporal.unlink(missing_ok=True)
+
+
+def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--gold", type=Path, default=WAREHOUSE_DIR)
+    parser.add_argument("--ranking", type=Path)
+    parser.add_argument("--salida", type=Path, default=SALIDA)
+    args = parser.parse_args()
+    try:
+        datos = construir(args.gold, args.ranking or args.gold / "ranking_municipios.parquet")
+        publicar(datos, args.salida)
+    except (OSError, ValueError) as error:
+        parser.exit(1, f"No se pudieron publicar los resultados. {error}\n")
+    print(f"{len(datos['municipios'])} municipios publicados en {args.salida}")
+
+
+if __name__ == "__main__":
+    main()
