@@ -64,6 +64,26 @@ function retornoInversion(s) {
   </section>`;
 }
 
+const porcentaje = (v) => v == null ? "Sin dato" : `${numero.format(v < 10 ? Math.round(v * 10) / 10 : Math.round(v))} %`;
+
+function impactoLocal(s) {
+  const i = s.impacto_local;
+  if (!i) return "";
+  const { electricidad: e, agua: a } = i;
+  const nivel = (n) => n ? ` · impacto ${escapar(n)}` : "";
+  return `<section class="razon">
+    <h3>Impacto en el municipio</h3>
+    <dl class="cifras">
+      <div><dt>Electricidad del municipio</dt><dd>${porcentaje(e.pct_municipio)}${nivel(e.nivel)}</dd></div>
+      <div><dt>Electricidad de la comunidad</dt><dd>${porcentaje(e.pct_ccaa)}</dd></div>
+      <div><dt>Agua doméstica del municipio</dt><dd>${porcentaje(a.pct_municipio)}${nivel(a.nivel)}</dd></div>
+    </dl>
+    <p>Consumo del CPD frente al de la zona. Electricidad: demanda de la comunidad en ${mostrar(e.anio)} (REE),
+    repartida por población para el municipio. Agua: ${mostrar(a.litros_hab_dia, "litros por habitante y día")}
+    (${escapar(a.fuente_litros)}). Bajo: menos del 1 %; moderado: hasta el 10 %; alto: hasta el 50 %; muy alto: más.</p>
+  </section>`;
+}
+
 function simulacion(fila) {
   const s = fila.simulacion;
   const campos = [
@@ -104,6 +124,7 @@ export function pintarPorque(contenedor, datos, fila, { alSeleccionar, alActivar
     ${simulacion(fila)}
     ${costeOperativo(fila.simulacion)}
     ${retornoInversion(fila.simulacion)}
+    ${impactoLocal(fila.simulacion)}
     ${Object.entries(datos.criterios).map(([clave, [titulo, campos]]) => `
       <section class="razon" data-capa="${clave === "energia" ? "nudos" : ""}">
         <h3>${escapar(titulo)}<small>${fila.puntuaciones[clave] == null ? "" : mostrar(fila.puntuaciones[clave], "/ 100")}</small></h3>

@@ -111,3 +111,16 @@ VIDA_UTIL_ANIOS = {"min": 10, "max": 15}
 # Damodaran (7,83 %, enero 2026) más una prima de desarrollo. No hay un WACC
 # publicado para CPD en España. https://pages.stern.nyu.edu/~adamodar/New_Home_Page/datafile/wacc.html
 DESCUENTO_PCT = {"min": 6.0, "max": 10.0}
+
+# --- Impacto local ----------------------------------------------------------
+# Agua que gastan los hogares, litros por habitante y día [P]: INE, Estadística
+# sobre el suministro y saneamiento del agua 2024 (Ceuta y Melilla publicadas juntas).
+# https://www.ine.es/dyngs/Prensa/es/ESSA2024.htm
+_FUENTE_LITROS = "INE ESSA 2024, hogares"
+AGUA_L_HAB_DIA: dict[str, dict] = {ccaa: {"valor": v, "fuente": _FUENTE_LITROS} for ccaa, v in {
+    "Cantabria": 186, "Castilla-La Mancha": 172, "Principado de Asturias": 161, "Castilla y León": 161,
+    "Comunidad Foral de Navarra": 153, "Comunitat Valenciana": 151, "Región de Murcia": 141,
+    "Illes Balears": 136, "Andalucía": 130, "Ceuta": 129, "Melilla": 129, "Comunidad de Madrid": 128,
+    "Aragón": 125, "Canarias": 119, "Extremadura": 118, "La Rioja": 116, "Galicia": 115,
+    "Cataluña": 100, "País Vasco": 79, "España": 128,
+}.items()}
