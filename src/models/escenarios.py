@@ -10,6 +10,7 @@ import pandas as pd
 
 from src.models.costes import coste_operativo
 from src.models.impacto_local import impacto
+from src.models.regulacion import avisos, contexto
 from src.models.roi import retorno
 
 # Dirección de cada indicador: True cuando un valor mayor es más favorable.
@@ -20,6 +21,8 @@ REGLAS = {
     "conectividad": {"pct_ftth": True, "dist_ix_km": False},
     "riesgo": {"pct_inundable_t100": False, "pga475_g": False},
     "coste": {"valor_tasado_eur_m2": False},
+    "regulacion": {"n_espacios_protegidos_10km": False, "nudo_cercano_en_concurso": False,
+                   "via_rapida": True, "restriccion_sequia": False},
 }
 WUE = {"aire": 0.2, "agua": 1.8, "liquida": 0.1}  # L/kWh TI, supuestos de la beta
 CAPEX_MW = {"edge": 12, "empresa": 10, "colocation": 8.5, "hiperescala": 7}  # M€/MW TI
@@ -58,7 +61,8 @@ def puntuar(datos: dict) -> pd.DataFrame:
     filas = {fila["ine"]: fila["razones"] for fila in datos["municipios"]}
     puntuaciones = {}
     for criterio, indicadores in REGLAS.items():
-        tabla = pd.DataFrame.from_dict({ine: r[criterio] for ine, r in filas.items()}, orient="index")
+        # Un JSON publicado antes de añadir un criterio no lo trae: queda sin dato.
+        tabla = pd.DataFrame.from_dict({ine: r.get(criterio) or {} for ine, r in filas.items()}, orient="index")
         tabla = tabla.reindex(columns=indicadores).astype(float)
         columnas = []
         for campo, ascendente in indicadores.items():
@@ -130,6 +134,9 @@ def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | 
                                                    (historico or {}).get("precio_electricidad"))
     resultado["retorno"] = retorno(capex, resultado["coste_operativo"], proyecto.mw, proyecto.tipo,
                                     proyecto.pue)
+    resultado["avisos_regulatorios"] = avisos(proyecto.mw, proyecto.potencia_total, proyecto.pue,
+                                              WUE[proyecto.refrigeracion], proyecto.renovable)
+    resultado["regulacion_ccaa"] = contexto(fila["ccaa"])
     resultado["impacto_local"] = impacto(resultado, fila["razones"].get("contexto", {}).get("poblacion"),
                                          fila["ccaa"], comunidad or {})
     return resultado

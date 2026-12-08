@@ -10,6 +10,7 @@ from uuid import uuid4
 import pandas as pd
 
 from config.settings import ROOT_DIR, WAREHOUSE_DIR
+from src.models.regulacion import indicadores_ccaa
 
 SALIDA = ROOT_DIR / "src/web_cliente/datos/resultados.json"
 CRITERIOS = {
@@ -28,7 +29,13 @@ CRITERIOS = {
     "riesgo": ("Riesgo", [("pct_inundable_t100", "Superficie inundable T100", "%"),
                          ("pga475_g", "Peligrosidad sísmica PGA", "g")]),
     "coste": ("Coste", [("valor_tasado_eur_m2", "Valor tasado de referencia", "€/m²")]),
+    "regulacion": ("Regulación", [("n_espacios_protegidos_10km", "Espacios protegidos a ≤ 10 km", ""),
+                                  ("nudo_cercano_en_concurso", "Nudo cercano en concurso de capacidad", ""),
+                                  ("via_rapida", "Vía rápida autonómica para CPD", ""),
+                                  ("restriccion_sequia", "Restricción de agua por sequía", "")]),
 }
+# Indicadores que no están en Gold: salen de la comunidad (src/models/regulacion.py).
+DERIVADOS = {"via_rapida", "restriccion_sequia"}
 CONTEXTO = [
     ("poblacion", "Población", "habitantes"),
     ("n_cpd_operativos_50km", "CPD operativos a ≤ 50 km", ""),
@@ -111,10 +118,12 @@ def _comunidades(gold: Path, municipios: pd.DataFrame) -> dict:
 
 def construir(gold: Path, ranking: Path | None, prevision_demanda: Path | None = None) -> dict:
     """Une el ranking y los hechos municipales; las puntuaciones ausentes quedan a null."""
-    columnas = [campo for _, campos in CRITERIOS.values() for campo, *_ in campos]
+    columnas = [campo for _, campos in CRITERIOS.values() for campo, *_ in campos if campo not in DERIVADOS]
     columnas += [campo for campo, *_ in CONTEXTO]
     municipios = _ine(pd.read_parquet(gold / "dash_municipios.parquet",
                                       columns=["ine", "municipio", "provincia", "ccaa", "lat", "lon", *columnas]))
+    derivados = pd.DataFrame([indicadores_ccaa(c) for c in municipios["ccaa"]], index=municipios.index)
+    municipios = pd.concat([municipios, derivados], axis=1)
     orden = _ine(pd.read_parquet(ranking)) if ranking is not None else pd.DataFrame()
     origen = ranking.name if ranking is not None else "Población municipal · Gold"
     if ranking is None:
