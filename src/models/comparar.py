@@ -507,8 +507,11 @@ def decidir(tipo: str, filas: list[dict]) -> dict:
             r, v = ref["val"][met], f["val"][met]
             f["mejora_pct"] = round(100 * ((v - r) / abs(r) if mayor else (r - v) / abs(r)), 2) if r else None
     if not mods:
+        fallan = [f["candidato"] + " (" + f["autor"] + ")" for f in filas if "error" in f and not f["sin_modelo"]]
         return {"metrica": met, "ganador": ref["candidato"] if ref else None, "autor": "referencia",
-                "es_modelo": False, "motivo": "no hay candidatos para esta tarea todavía"}
+                "es_modelo": False,
+                "motivo": ("los modelos no se pueden evaluar con estos datos: " + ", ".join(fallan)) if fallan
+                else "no hay candidatos para esta tarea todavía"}
     mejor = min(mods, key=clave)
     if ref is None:
         return {"metrica": met, "ganador": mejor["candidato"], "autor": mejor["autor"], "es_modelo": True,
@@ -622,9 +625,9 @@ def figura_resumen(res: list[dict], ruta) -> None:
         ax.axvline(100 * MEJORA_MINIMA, color="#999", lw=0.8, ls="--")
         ax.set_xlabel("Mejora sobre la mejor referencia sin modelo en validación (%)")
         ax.set_xlim(max(-100, min(m for *_, m in filas) - 5), max(15, max(m for *_, m in filas) + 5))
-        for a, c in colores.items():
-            ax.barh([], [], color=c, label=a)
-        ax.legend(fontsize=8, loc="lower right", frameon=False)
+        from matplotlib.patches import Patch
+        ax.legend(handles=[Patch(color=c, label=a) for a, c in colores.items()], fontsize=8,
+                  loc="upper left", bbox_to_anchor=(1.01, 1), frameon=False)
         ax.set_title(f"A la derecha de la línea discontinua ({100 * MEJORA_MINIMA:.0f} %) el modelo compensa", fontsize=10)
     fig.tight_layout()
     fig.savefig(ruta, dpi=130)

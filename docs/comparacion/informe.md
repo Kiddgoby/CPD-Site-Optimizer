@@ -1,6 +1,6 @@
 # Comparación de modelos
 
-Generado por `python -m src.models.comparar` el 07/12/2026 03:56. Candidatos de: Arnau, Marc.
+Generado por `python -m src.models.comparar` el 08/12/2026 19:19. Candidatos de: Arnau, Marc, Yixin.
 
 Todos los candidatos pasan por la misma partición y las mismas métricas. El ganador se elige en **validación**: un modelo tiene que bajar el error de la mejor referencia sin modelo al menos un 5 %. La prueba se enseña para comprobar que el resultado se mantiene, no para elegir.
 
@@ -10,13 +10,13 @@ Todos los candidatos pasan por la misma partición y las mismas métricas. El ga
 |---|---|---|---|
 | temperatura | media_mensual_3a | referencia | ningún modelo gana a la referencia (el mejor, sarima de Marc, queda un 0,3 % peor) |
 | lluvia | media_mensual_3a | referencia | ningún modelo gana a la referencia (el mejor, sarima de Marc, queda un 0,9 % peor) |
-| calor_extremo | media_mensual | referencia | el mejor modelo (sarima, Marc) solo mejora un 3,8 % (hace falta un 5 %): no compensa |
+| calor_extremo | climatologia_tendencia | referencia | el mejor modelo (sarima, Marc) solo mejora un 0,3 % (hace falta un 5 %): no compensa |
 | humedad | media_mensual | referencia | el mejor modelo (regresion_tendencia, Marc) solo mejora un 4,5 % (hace falta un 5 %): no compensa |
 | precio | media_30_dias | referencia | ningún modelo gana a la referencia (el mejor, holt_winters_semanal de Marc, queda un 41,1 % peor) |
 | demanda | sarima | Marc | mejora la referencia un 30,4 % en validación |
 | poblacion | regresion_global | Marc | mejora la referencia un 10,0 % en validación |
-| viabilidad | ordenar_por_poblacion | referencia | el mejor modelo (random_forest, Arnau) solo mejora un 3,7 % (hace falta un 5 %): no compensa |
-| precio_mensual | media_mensual | referencia | no hay candidatos para esta tarea todavía |
+| viabilidad | ordenar_por_poblacion | referencia | el mejor modelo (catboost, Yixin) solo mejora un 4,4 % (hace falta un 5 %): no compensa |
+| precio_mensual | media_mensual | referencia | los modelos no se pueden evaluar con estos datos: gradient_boosting (Arnau) |
 | co2 | media_mensual_3a | referencia | ningún modelo gana a la referencia (el mejor, gradient_boosting de Arnau, queda un 5,5 % peor) |
 | gas | media_mensual_3a | referencia | ningún modelo gana a la referencia (el mejor, gradient_boosting de Arnau, queda un 64,8 % peor) |
 | agua | gradient_boosting | Arnau | mejora la referencia un 51,0 % en validación |
@@ -31,10 +31,12 @@ Bloques: entrenamiento 1996-01-01 a 2013-12-01 (216); validación 2014-01-01 a 2
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | **media_mensual_3a** | referencia | ref. | 1,05 | 0,84 | 6,4 % | 0,964 | 1,20 | 6,7 % | 0,953 | -0,65 |
 | 2 | sarima | Marc | -0,3 % | 1,05 | 0,85 | 6,4 % | 0,964 | 1,15 | 6,4 % | 0,957 | -0,58 |
-| 3 | regresion_tendencia | Marc | -1,3 % | 1,06 | 0,85 | 6,4 % | 0,964 | 1,18 | 6,6 % | 0,955 | -0,63 |
-| 4 | holt_winters | Marc | -2,7 % | 1,08 | 0,86 | 6,5 % | 0,962 | 1,25 | 7,0 % | 0,949 | -0,74 |
-| 5 | media_mensual | referencia | ref. | 1,09 | 0,87 | 6,5 % | 0,962 | 1,43 | 7,9 % | 0,934 | -1,02 |
-| 6 | ingenuo_estacional | referencia | ref. | 1,51 | 1,20 | 8,7 % | 0,926 | 1,25 | 7,0 % | 0,949 | -0,62 |
+| 3 | climatologia_tendencia | Arnau | ref. | 1,06 | 0,85 | 6,4 % | 0,964 | 1,18 | 6,6 % | 0,955 | -0,63 |
+| 4 | regresion_tendencia | Marc | -1,3 % | 1,06 | 0,85 | 6,4 % | 0,964 | 1,18 | 6,6 % | 0,955 | -0,63 |
+| 5 | holt_winters | Marc | -2,7 % | 1,08 | 0,86 | 6,5 % | 0,962 | 1,25 | 7,0 % | 0,949 | -0,74 |
+| 6 | media_mensual | referencia | ref. | 1,09 | 0,87 | 6,5 % | 0,962 | 1,43 | 7,9 % | 0,934 | -1,02 |
+| 7 | gradient_boosting_clima | Arnau | -10,5 % | 1,16 | 0,93 | 7,0 % | 0,957 | 1,39 | 7,4 % | 0,938 | -0,87 |
+| 8 | ingenuo_estacional | referencia | ref. | 1,51 | 1,20 | 8,7 % | 0,926 | 1,25 | 7,0 % | 0,949 | -0,62 |
 
 ## lluvia
 
@@ -47,7 +49,7 @@ Bloques: entrenamiento 1996-01-01 a 2013-12-01 (216); validación 2014-01-01 a 2
 | 1 | **media_mensual_3a** | referencia | ref. | 20,41 | 15,94 | 42,2 % | 0,382 | 21,63 | 53,4 % | 0,373 | -1,30 |
 | 2 | sarima | Marc | -0,9 % | 20,60 | 15,71 | 42,1 % | 0,371 | 21,82 | 46,1 % | 0,361 | -3,70 |
 | 3 | media_mensual | referencia | ref. | 21,03 | 15,90 | 45,8 % | 0,344 | 21,56 | 46,2 % | 0,377 | -2,65 |
-| 4 | holt_winters | Marc | -3,3 % | 21,09 | 16,00 | 45,4 % | 0,341 | 21,62 | 45,5 % | 0,373 | -3,19 |
+| 4 | holt_winters | Marc | -3,3 % | 21,08 | 15,99 | 45,4 % | 0,341 | 21,62 | 45,5 % | 0,373 | -3,19 |
 | 5 | regresion_tendencia | Marc | -4,2 % | 21,27 | 16,21 | 43,3 % | 0,330 | 21,93 | 43,2 % | 0,355 | -4,81 |
 | 6 | ingenuo_estacional | referencia | ref. | 29,43 | 20,51 | 55,1 % | -0,284 | 30,25 | 54,3 % | -0,227 | -2,48 |
 
@@ -59,12 +61,14 @@ Bloques: entrenamiento 1996-01-01 a 2013-12-01 (216); validación 2014-01-01 a 2
 
 | # | Candidato | De quién | Mejora | RMSE val | MAE val | MAPE val | R² val | RMSE prueba | MAPE prueba | R² prueba | Sesgo prueba |
 |---|---|---|---|---|---|---|---|---|---|---|---|
-| 1 | sarima | Marc | 3,8 % | 0,86 | 0,39 | 58,6 % | 0,828 | 1,27 | 142,3 % | 0,799 | -0,26 |
-| 2 | regresion_tendencia | Marc | 3,5 % | 0,86 | 0,53 | 148,0 % | 0,827 | 1,36 | 187,3 % | 0,768 | -0,23 |
-| 3 | holt_winters | Marc | 2,1 % | 0,87 | 0,45 | 80,2 % | 0,822 | 1,41 | 108,9 % | 0,749 | -0,43 |
-| 4 | **media_mensual** | referencia | ref. | 0,89 | 0,41 | 55,2 % | 0,815 | 1,45 | 77,3 % | 0,738 | -0,53 |
-| 5 | media_mensual_3a | referencia | ref. | 0,94 | 0,40 | 68,1 % | 0,794 | 1,27 | 89,2 % | 0,797 | -0,35 |
-| 6 | ingenuo_estacional | referencia | ref. | 0,98 | 0,43 | 54,1 % | 0,776 | 1,20 | 132,9 % | 0,820 | -0,33 |
+| 1 | sarima | Marc | 0,3 % | 0,86 | 0,39 | 58,6 % | 0,828 | 1,27 | 142,3 % | 0,799 | -0,26 |
+| 2 | climatologia_tendencia | Arnau | ref. | 0,86 | 0,53 | 148,0 % | 0,827 | 1,36 | 187,3 % | 0,768 | -0,23 |
+| 3 | regresion_tendencia | Marc | -0,0 % | 0,86 | 0,53 | 148,0 % | 0,827 | 1,36 | 187,3 % | 0,768 | -0,23 |
+| 4 | holt_winters | Marc | -1,5 % | 0,87 | 0,45 | 80,2 % | 0,822 | 1,41 | 108,9 % | 0,749 | -0,43 |
+| 5 | media_mensual | referencia | ref. | 0,89 | 0,41 | 55,2 % | 0,815 | 1,45 | 77,3 % | 0,738 | -0,53 |
+| 6 | gradient_boosting_clima | Arnau | -8,0 % | 0,93 | 0,42 | 51,1 % | 0,798 | 1,47 | 187,1 % | 0,729 | -0,15 |
+| 7 | media_mensual_3a | referencia | ref. | 0,94 | 0,40 | 68,1 % | 0,794 | 1,27 | 89,2 % | 0,797 | -0,35 |
+| 8 | ingenuo_estacional | referencia | ref. | 0,98 | 0,43 | 54,1 % | 0,776 | 1,20 | 132,9 % | 0,820 | -0,33 |
 
 ## humedad
 
@@ -105,12 +109,13 @@ Bloques: entrenamiento 2014-01-01 a 2021-08-01 (92); validación 2021-09-01 a 20
 | # | Candidato | De quién | Mejora | RMSE val | MAE val | MAPE val | R² val | RMSE prueba | MAPE prueba | R² prueba | Sesgo prueba |
 |---|---|---|---|---|---|---|---|---|---|---|---|
 | 1 | **sarima** | Marc | 30,4 % | 658,18 | 515,82 | 2,5 % | 0,699 | 1.346,98 | 5,0 % | 0,283 | -1.073,72 |
-| 2 | holt_winters | Marc | 21,3 % | 744,25 | 631,34 | 3,1 % | 0,615 | 1.230,52 | 4,4 % | 0,401 | -946,91 |
+| 2 | holt_winters | Marc | 18,2 % | 773,26 | 652,19 | 3,2 % | 0,584 | 1.145,90 | 4,1 % | 0,481 | -863,12 |
 | 3 | ingenuo_estacional | referencia | ref. | 945,18 | 763,44 | 3,7 % | 0,379 | 1.095,23 | 3,9 % | 0,526 | -817,45 |
 | 4 | media_mensual_3a | referencia | ref. | 1.088,85 | 898,33 | 4,4 % | 0,175 | 906,51 | 3,3 % | 0,675 | -475,75 |
 | 5 | gradient_boosting | Arnau | -19,6 % | 1.130,93 | 883,41 | 4,3 % | 0,111 | 1.745,39 | 5,9 % | -0,204 | -1.275,24 |
-| 6 | regresion_tendencia | Marc | -22,3 % | 1.156,38 | 1.015,79 | 5,0 % | 0,070 | 1.078,34 | 3,7 % | 0,540 | -664,15 |
-| 7 | media_mensual | referencia | ref. | 1.203,82 | 1.056,15 | 5,2 % | -0,008 | 778,87 | 3,1 % | 0,760 | 191,20 |
+| 6 | sarima_log | Yixin | -20,5 % | 1.138,70 | 980,13 | 4,8 % | 0,098 | 681,59 | 2,4 % | 0,816 | -79,44 |
+| 7 | regresion_tendencia | Marc | -22,3 % | 1.156,38 | 1.015,79 | 5,0 % | 0,070 | 1.078,34 | 3,7 % | 0,540 | -664,15 |
+| 8 | media_mensual | referencia | ref. | 1.203,82 | 1.056,15 | 5,2 % | -0,008 | 778,87 | 3,1 % | 0,760 | 191,20 |
 
 ## poblacion
 
@@ -131,14 +136,15 @@ Bloques: entrenamiento 2015 a 2021 (7); validación 2022 a 2023 (2); prueba 2024
 
 Municipios con CPD operativo (partición por provincias de split.py).
 
-Bloques: entrenamiento  (4977, 51 positivos); validación  (1562, 15 positivos); prueba  (1596, 18 positivos).
+Bloques: entrenamiento  (4985, 51 positivos); validación  (1599, 16 positivos); prueba  (1551, 17 positivos).
 
 | # | Candidato | De quién | Mejora | PR-AUC val | ROC-AUC val | recall@50 val | PR-AUC prueba | recall@50 prueba |
 |---|---|---|---|---|---|---|---|---|
-| 1 | random_forest | Arnau | 3,7 % | 0,529 | 0,985 | 0,800 | 0,514 | 0,722 |
-| 2 | **ordenar_por_poblacion** | referencia | ref. | 0,510 | 0,980 | 0,800 | 0,390 | 0,722 |
-| 3 | logistica | Arnau | -32,5 % | 0,344 | 0,975 | 0,733 | 0,552 | 0,722 |
-| 4 | gradient_boosting | Arnau | -41,0 % | 0,301 | 0,940 | 0,667 | 0,536 | 0,722 |
+| 1 | catboost | Yixin | 4,4 % | 0,502 | 0,982 | 0,750 | 0,562 | 0,824 |
+| 2 | **ordenar_por_poblacion** | referencia | ref. | 0,481 | 0,965 | 0,688 | 0,450 | 0,824 |
+| 3 | random_forest | Arnau | -7,7 % | 0,444 | 0,971 | 0,688 | 0,544 | 0,824 |
+| 4 | gradient_boosting | Arnau | -11,2 % | 0,427 | 0,968 | 0,625 | 0,544 | 0,882 |
+| 5 | logistica | Arnau | -20,0 % | 0,385 | 0,960 | 0,625 | 0,577 | 0,941 |
 
 ## precio_mensual
 

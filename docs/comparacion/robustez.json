@@ -1,0 +1,1220 @@
+{
+  "cortes": 3,
+  "desde": 0.4,
+  "mejora_minima": 0.05,
+  "tareas": [
+    {
+      "tarea": "temperatura",
+      "tipo": "serie",
+      "unidad": "°C",
+      "info": {
+        "cortes": [
+          "2007-12-01",
+          "2010-12-01",
+          "2013-12-01"
+        ],
+        "horizonte": 72
+      },
+      "filas": [
+        {
+          "candidato": "ingenuo_estacional",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            1.1961504779174825,
+            1.3994316120189296,
+            1.5140784971818317
+          ],
+          "valor": 1.3698868623727478,
+          "segundos": 0.0,
+          "puesto": 8
+        },
+        {
+          "candidato": "media_mensual",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            0.986114924456646,
+            1.1155446565220606,
+            1.0864710958924966
+          ],
+          "valor": 1.0627102256237344,
+          "segundos": 0.0,
+          "puesto": 4
+        },
+        {
+          "candidato": "media_mensual_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            1.0680927620958602,
+            1.1530129116661836,
+            1.0512974662488024
+          ],
+          "valor": 1.090801046670282,
+          "segundos": 0.0,
+          "puesto": 6
+        },
+        {
+          "candidato": "gradient_boosting_clima",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "por_corte": [
+            0.9424514948227183,
+            1.1938804103837168,
+            1.1620487945548317
+          ],
+          "valor": 1.0994602332537557,
+          "segundos": 0.94,
+          "puesto": 7,
+          "mejora_pct": -3.68
+        },
+        {
+          "candidato": "climatologia_tendencia",
+          "autor": "Arnau",
+          "sin_modelo": true,
+          "por_corte": [
+            1.0091045417537898,
+            1.1076664980640618,
+            1.0645880324358097
+          ],
+          "valor": 1.0604530240845538,
+          "segundos": 0.01,
+          "puesto": 3
+        },
+        {
+          "candidato": "regresion_tendencia",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            1.0091045417537927,
+            1.107666498064036,
+            1.0645880324358155
+          ],
+          "valor": 1.0604530240845482,
+          "segundos": 0.03,
+          "puesto": 2,
+          "mejora_pct": 0.0
+        },
+        {
+          "candidato": "holt_winters",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            0.990100695832207,
+            1.1261175372476337,
+            1.0798929328267481
+          ],
+          "valor": 1.0653703886355297,
+          "segundos": 0.19,
+          "puesto": 5,
+          "mejora_pct": -0.46
+        },
+        {
+          "candidato": "sarima",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            0.9978546980531476,
+            1.107667393252239,
+            1.0541672349462075
+          ],
+          "valor": 1.053229775417198,
+          "segundos": 0.67,
+          "puesto": 1,
+          "mejora_pct": 0.68
+        }
+      ],
+      "decision": {
+        "ganador": "climatologia_tendencia",
+        "autor": "referencia",
+        "es_modelo": false,
+        "referencia": "climatologia_tendencia",
+        "mejor_modelo": "sarima",
+        "autor_mejor_modelo": "Marc",
+        "mejora_pct": 0.68
+      }
+    },
+    {
+      "tarea": "lluvia",
+      "tipo": "serie",
+      "unidad": "mm",
+      "info": {
+        "cortes": [
+          "2007-12-01",
+          "2010-12-01",
+          "2013-12-01"
+        ],
+        "horizonte": 72
+      },
+      "filas": [
+        {
+          "candidato": "ingenuo_estacional",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            27.18564808698598,
+            30.4179338573592,
+            29.429315046394443
+          ],
+          "valor": 29.010965663579878,
+          "segundos": 0.0,
+          "puesto": 6
+        },
+        {
+          "candidato": "media_mensual",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            20.830025406724708,
+            21.12421843474294,
+            21.027882089433096
+          ],
+          "valor": 20.994041976966912,
+          "segundos": 0.0,
+          "puesto": 1
+        },
+        {
+          "candidato": "media_mensual_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            23.11983706552002,
+            25.892045476711306,
+            20.413014520830426
+          ],
+          "valor": 23.141632354353916,
+          "segundos": 0.0,
+          "puesto": 4
+        },
+        {
+          "candidato": "regresion_tendencia",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            22.362713296871355,
+            20.888448235694202,
+            21.26597613512043
+          ],
+          "valor": 21.50571255589533,
+          "segundos": 0.01,
+          "puesto": 3,
+          "mejora_pct": -2.44
+        },
+        {
+          "candidato": "holt_winters",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            21.054604740055186,
+            21.1070554042834,
+            21.0808906755728
+          ],
+          "valor": 21.080850273303795,
+          "segundos": 0.22,
+          "puesto": 2,
+          "mejora_pct": -0.41
+        },
+        {
+          "candidato": "sarima",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            34.204110150683476,
+            25.798614760547856,
+            20.60221279049019
+          ],
+          "valor": 26.86831256724051,
+          "segundos": 0.34,
+          "puesto": 5,
+          "mejora_pct": -27.98
+        }
+      ],
+      "decision": {
+        "ganador": "media_mensual",
+        "autor": "referencia",
+        "es_modelo": false,
+        "referencia": "media_mensual",
+        "mejor_modelo": "holt_winters",
+        "autor_mejor_modelo": "Marc",
+        "mejora_pct": -0.41
+      }
+    },
+    {
+      "tarea": "calor_extremo",
+      "tipo": "serie",
+      "unidad": "días",
+      "info": {
+        "cortes": [
+          "2007-12-01",
+          "2010-12-01",
+          "2013-12-01"
+        ],
+        "horizonte": 72
+      },
+      "filas": [
+        {
+          "candidato": "ingenuo_estacional",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            0.8361112956810428,
+            0.8916540324477017,
+            0.9782543030733275
+          ],
+          "valor": 0.902006543734024,
+          "segundos": 0.0,
+          "puesto": 8
+        },
+        {
+          "candidato": "media_mensual",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            0.5993979103552761,
+            0.8092077210472409,
+            0.8906772390803646
+          ],
+          "valor": 0.7664276234942938,
+          "segundos": 0.0,
+          "puesto": 3
+        },
+        {
+          "candidato": "media_mensual_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            0.6520573644890165,
+            0.7577851091206124,
+            0.9386574336667121
+          ],
+          "valor": 0.782833302425447,
+          "segundos": 0.0,
+          "puesto": 6
+        },
+        {
+          "candidato": "gradient_boosting_clima",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "por_corte": [
+            0.5948926008338004,
+            0.9564084959875833,
+            0.9285123029457235
+          ],
+          "valor": 0.8266044665890356,
+          "segundos": 0.93,
+          "puesto": 7,
+          "mejora_pct": -7.85
+        },
+        {
+          "candidato": "climatologia_tendencia",
+          "autor": "Arnau",
+          "sin_modelo": true,
+          "por_corte": [
+            0.6586657131834465,
+            0.803158965474124,
+            0.8595253559587445
+          ],
+          "valor": 0.773783344872105,
+          "segundos": 0.01,
+          "puesto": 4
+        },
+        {
+          "candidato": "regresion_tendencia",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            0.6586657131834474,
+            0.8031589654741249,
+            0.8595253559587448
+          ],
+          "valor": 0.7737833448721058,
+          "segundos": 0.01,
+          "puesto": 5,
+          "mejora_pct": -0.96
+        },
+        {
+          "candidato": "holt_winters",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            0.5955509827088937,
+            0.7962453587781065,
+            0.8723281505134857
+          ],
+          "valor": 0.7547081640001619,
+          "segundos": 0.26,
+          "puesto": 2,
+          "mejora_pct": 1.53
+        },
+        {
+          "candidato": "sarima",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            0.6485293092968955,
+            0.7568778539451537,
+            0.8570004785957626
+          ],
+          "valor": 0.754135880612604,
+          "segundos": 0.31,
+          "puesto": 1,
+          "mejora_pct": 1.6
+        }
+      ],
+      "decision": {
+        "ganador": "media_mensual",
+        "autor": "referencia",
+        "es_modelo": false,
+        "referencia": "media_mensual",
+        "mejor_modelo": "sarima",
+        "autor_mejor_modelo": "Marc",
+        "mejora_pct": 1.6
+      }
+    },
+    {
+      "tarea": "humedad",
+      "tipo": "serie",
+      "unidad": "%",
+      "info": {
+        "cortes": [
+          "2007-12-01",
+          "2010-12-01",
+          "2013-12-01"
+        ],
+        "horizonte": 72
+      },
+      "filas": [
+        {
+          "candidato": "ingenuo_estacional",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            4.290332443652377,
+            4.01464860197973,
+            4.218295814277595
+          ],
+          "valor": 4.1744256199699015,
+          "segundos": 0.0,
+          "puesto": 5
+        },
+        {
+          "candidato": "media_mensual",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            3.06398018204267,
+            3.155122687738609,
+            3.092833032994054
+          ],
+          "valor": 3.1039786342584446,
+          "segundos": 0.0,
+          "puesto": 2
+        },
+        {
+          "candidato": "media_mensual_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            3.318232692177633,
+            3.3160296692950246,
+            3.175502485613103
+          ],
+          "valor": 3.2699216156952535,
+          "segundos": 0.0,
+          "puesto": 3
+        },
+        {
+          "candidato": "regresion_tendencia",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            3.2208367391509927,
+            3.0035648281024216,
+            2.9537521419720445
+          ],
+          "valor": 3.0593845697418196,
+          "segundos": 0.02,
+          "puesto": 1,
+          "mejora_pct": 1.44
+        },
+        {
+          "candidato": "holt_winters",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            4.3288153986666815,
+            3.029913033084956,
+            3.3189004290584214
+          ],
+          "valor": 3.55920962027002,
+          "segundos": 0.19,
+          "puesto": 4,
+          "mejora_pct": -14.67
+        },
+        {
+          "candidato": "sarima",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            6.3452657188728185,
+            3.0038734459481775,
+            3.8519005290973123
+          ],
+          "valor": 4.400346564639436,
+          "segundos": 0.21,
+          "puesto": 6,
+          "mejora_pct": -41.76
+        }
+      ],
+      "decision": {
+        "ganador": "media_mensual",
+        "autor": "referencia",
+        "es_modelo": false,
+        "referencia": "media_mensual",
+        "mejor_modelo": "regresion_tendencia",
+        "autor_mejor_modelo": "Marc",
+        "mejora_pct": 1.44
+      }
+    },
+    {
+      "tarea": "precio",
+      "tipo": "serie",
+      "unidad": "€/MWh",
+      "info": {
+        "cortes": [
+          "2025-02-21",
+          "2025-06-05",
+          "2025-09-18"
+        ],
+        "horizonte": 209
+      },
+      "filas": [
+        {
+          "candidato": "ultimo_valor",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            31.578387876829964,
+            25.821591997626058,
+            52.98700638659819
+          ],
+          "valor": 36.795662087018066,
+          "segundos": 0.0,
+          "puesto": 3
+        },
+        {
+          "candidato": "media_30_dias",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            53.64608952316197,
+            53.02582937907509,
+            33.9679555079722
+          ],
+          "valor": 46.87995813673641,
+          "segundos": 0.0,
+          "puesto": 5
+        },
+        {
+          "candidato": "ingenuo_semanal",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            56.75565751771309,
+            35.092554578595085,
+            38.228049714335704
+          ],
+          "valor": 43.35875393688129,
+          "segundos": 0.0,
+          "puesto": 4
+        },
+        {
+          "candidato": "media_historica",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            34.405413309118174,
+            24.97369522958013,
+            34.368339434553455
+          ],
+          "valor": 31.24914932441725,
+          "segundos": 0.0,
+          "puesto": 1
+        },
+        {
+          "candidato": "regresion_calendario",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            49.549165339630406,
+            45.76222332587971,
+            48.073629616859336
+          ],
+          "valor": 47.79500609412315,
+          "segundos": 0.02,
+          "puesto": 6,
+          "mejora_pct": -52.95
+        },
+        {
+          "candidato": "holt_winters_semanal",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            31.00648993675054,
+            27.010869750114576,
+            47.9324992467768
+          ],
+          "valor": 35.31661964454731,
+          "segundos": 0.66,
+          "puesto": 2,
+          "mejora_pct": -13.02
+        }
+      ],
+      "decision": {
+        "ganador": "media_historica",
+        "autor": "referencia",
+        "es_modelo": false,
+        "referencia": "media_historica",
+        "mejor_modelo": "holt_winters_semanal",
+        "autor_mejor_modelo": "Marc",
+        "mejora_pct": -13.02
+      }
+    },
+    {
+      "tarea": "demanda",
+      "tipo": "serie",
+      "unidad": "GWh",
+      "info": {
+        "cortes": [
+          "2019-02-01",
+          "2020-05-01",
+          "2021-08-01"
+        ],
+        "horizonte": 31
+      },
+      "filas": [
+        {
+          "candidato": "ingenuo_estacional",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            1378.077334106309,
+            1342.354731775354,
+            945.1846404971734
+          ],
+          "valor": 1221.8722354596123,
+          "segundos": 0.0,
+          "puesto": 4
+        },
+        {
+          "candidato": "media_mensual",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            1102.2285123947895,
+            1049.9082891305509,
+            1203.819722862932
+          ],
+          "valor": 1118.6521747960908,
+          "segundos": 0.0,
+          "puesto": 2
+        },
+        {
+          "candidato": "media_mensual_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            1277.1138292362505,
+            1224.9232719728745,
+            1088.8526209710506
+          ],
+          "valor": 1196.9632407267252,
+          "segundos": 0.0,
+          "puesto": 3
+        },
+        {
+          "candidato": "gradient_boosting",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "por_corte": [
+            2062.7765561755728,
+            1068.0604862185276,
+            1130.9259900584398
+          ],
+          "valor": 1420.58767748418,
+          "segundos": 0.54,
+          "puesto": 6,
+          "mejora_pct": -26.99
+        },
+        {
+          "candidato": "regresion_tendencia",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            1772.4963390938003,
+            1554.8389598513056,
+            1156.3766815803874
+          ],
+          "valor": 1494.5706601751644,
+          "segundos": 0.01,
+          "puesto": 7,
+          "mejora_pct": -33.6
+        },
+        {
+          "candidato": "holt_winters",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            1558.163794977155,
+            1680.308074104312,
+            773.2585864938138
+          ],
+          "valor": 1337.2434851917603,
+          "segundos": 0.15,
+          "puesto": 5,
+          "mejora_pct": -19.54
+        },
+        {
+          "candidato": "sarima",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            847.3396508935177,
+            4428.21047794862,
+            658.1801391778318
+          ],
+          "valor": 1977.9100893399898,
+          "segundos": 0.23,
+          "puesto": 8,
+          "mejora_pct": -76.81
+        },
+        {
+          "candidato": "sarima_log",
+          "autor": "Yixin",
+          "sin_modelo": false,
+          "por_corte": [
+            1279.622186138543,
+            868.4446292657318,
+            1138.7028107331766
+          ],
+          "valor": 1095.5898753791505,
+          "segundos": 0.8,
+          "puesto": 1,
+          "mejora_pct": 2.06
+        }
+      ],
+      "decision": {
+        "ganador": "media_mensual",
+        "autor": "referencia",
+        "es_modelo": false,
+        "referencia": "media_mensual",
+        "mejor_modelo": "sarima_log",
+        "autor_mejor_modelo": "Yixin",
+        "mejora_pct": 2.06
+      }
+    },
+    {
+      "tarea": "poblacion",
+      "tipo": "panel",
+      "unidad": "habitantes",
+      "info": {
+        "cortes": [
+          "2018",
+          "2020",
+          "2021"
+        ],
+        "horizonte": 2
+      },
+      "filas": [
+        {
+          "candidato": "ultimo_valor",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            1075.179993232924,
+            647.9532117832782,
+            497.44213896930114
+          ],
+          "valor": 740.1917813285012,
+          "segundos": 0.0,
+          "puesto": 2
+        },
+        {
+          "candidato": "crecimiento_medio",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            612.5628066897833,
+            1354.1765479104815,
+            561.238806390113
+          ],
+          "valor": 842.6593869967927,
+          "segundos": 0.0,
+          "puesto": 4
+        },
+        {
+          "candidato": "crecimiento_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            612.5628066897833,
+            1586.1405586412748,
+            553.9786023244072
+          ],
+          "valor": 917.5606558851551,
+          "segundos": 0.0,
+          "puesto": 6
+        },
+        {
+          "candidato": "tendencia_lineal",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            682.2934192180791,
+            1034.7507854364069,
+            880.813177029783
+          ],
+          "valor": 865.952460561423,
+          "segundos": 0.0,
+          "puesto": 5,
+          "mejora_pct": -16.99
+        },
+        {
+          "candidato": "tendencia_amortiguada",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            740.9926288152858,
+            1192.4911918179544,
+            543.9216399306712
+          ],
+          "valor": 825.8018201879704,
+          "segundos": 0.0,
+          "puesto": 3,
+          "mejora_pct": -11.57
+        },
+        {
+          "candidato": "regresion_global",
+          "autor": "Marc",
+          "sin_modelo": false,
+          "por_corte": [
+            1075.179993232924,
+            529.0990393993962,
+            447.5182185483315
+          ],
+          "valor": 683.9324170602172,
+          "segundos": 0.01,
+          "puesto": 1,
+          "mejora_pct": 7.6
+        }
+      ],
+      "decision": {
+        "ganador": "regresion_global",
+        "autor": "Marc",
+        "es_modelo": true,
+        "referencia": "ultimo_valor",
+        "mejor_modelo": "regresion_global",
+        "autor_mejor_modelo": "Marc",
+        "mejora_pct": 7.6
+      }
+    },
+    {
+      "tarea": "viabilidad",
+      "tipo": "clasificacion",
+      "unidad": "",
+      "info": {
+        "turnos": 4,
+        "positivos": 67
+      },
+      "filas": [
+        {
+          "candidato": "ordenar_por_poblacion",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "valor": 0.4409168597145104,
+          "roc_auc": 0.9515297534118574,
+          "por_corte": [
+            0.48122762999968666,
+            0.43533234311512214,
+            0.47650395433965653,
+            0.4144350707919366
+          ],
+          "segundos": 0.03,
+          "puesto": 2
+        },
+        {
+          "candidato": "logistica",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "valor": 0.3372997119158061,
+          "roc_auc": 0.9308410380199662,
+          "por_corte": [
+            0.3849547145123995,
+            0.4241970971842335,
+            0.2554581903467363,
+            0.38687628425570786
+          ],
+          "segundos": 0.49,
+          "puesto": 5,
+          "mejora_pct": -23.5
+        },
+        {
+          "candidato": "random_forest",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "valor": 0.35235368390915844,
+          "roc_auc": 0.941786006288948,
+          "por_corte": [
+            0.44416459370678607,
+            0.3026914736746194,
+            0.3914662392760759,
+            0.4211994270106923
+          ],
+          "segundos": 9.54,
+          "puesto": 4,
+          "mejora_pct": -20.09
+        },
+        {
+          "candidato": "gradient_boosting",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "valor": 0.4084916344616503,
+          "roc_auc": 0.9201010445699994,
+          "por_corte": [
+            0.42725145071565385,
+            0.4580891473330236,
+            0.5167946714750205,
+            0.3114482128923342
+          ],
+          "segundos": 21.26,
+          "puesto": 3,
+          "mejora_pct": -7.35
+        },
+        {
+          "candidato": "catboost",
+          "autor": "Yixin",
+          "sin_modelo": false,
+          "valor": 0.4475765062094243,
+          "roc_auc": 0.9514724978758197,
+          "por_corte": [
+            0.5022858848684044,
+            0.448435771846104,
+            0.6163767528872175,
+            0.32453632822746115
+          ],
+          "segundos": 5.11,
+          "puesto": 1,
+          "mejora_pct": 1.51
+        }
+      ],
+      "decision": {
+        "ganador": "ordenar_por_poblacion",
+        "autor": "referencia",
+        "es_modelo": false,
+        "referencia": "ordenar_por_poblacion",
+        "mejor_modelo": "catboost",
+        "autor_mejor_modelo": "Yixin",
+        "mejora_pct": 1.51
+      }
+    },
+    {
+      "tarea": "precio_mensual",
+      "tipo": "serie",
+      "unidad": "€/MWh",
+      "info": {
+        "cortes": [
+          "2025-02-01",
+          "2025-05-01",
+          "2025-08-01"
+        ],
+        "horizonte": 7
+      },
+      "filas": [
+        {
+          "candidato": "ingenuo_estacional",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            18.332889247002427,
+            24.44270566330285,
+            42.41352718178483
+          ],
+          "valor": 28.396374030696702,
+          "segundos": 0.0,
+          "puesto": 3
+        },
+        {
+          "candidato": "media_mensual",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            18.332889247002427,
+            24.44270566330285,
+            31.489587676495773
+          ],
+          "valor": 24.755060862267015,
+          "segundos": 0.0,
+          "puesto": 1
+        },
+        {
+          "candidato": "media_mensual_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            18.332889247002427,
+            24.44270566330285,
+            31.489587676495773
+          ],
+          "valor": 24.755060862267015,
+          "segundos": 0.0,
+          "puesto": 2
+        },
+        {
+          "candidato": "gradient_boosting",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "error": "ValueError: historia demasiado corta (14 meses)",
+          "segundos": 0.0
+        }
+      ],
+      "decision": {
+        "ganador": "media_mensual",
+        "es_modelo": false
+      }
+    },
+    {
+      "tarea": "co2",
+      "tipo": "serie",
+      "unidad": "kg CO2/MWh",
+      "info": {
+        "cortes": [
+          "2019-10-01",
+          "2020-12-01",
+          "2022-02-01"
+        ],
+        "horizonte": 29
+      },
+      "filas": [
+        {
+          "candidato": "ingenuo_estacional",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            83.73391061344675,
+            28.831932988053126,
+            40.82356884498682
+          ],
+          "valor": 51.129804148828896,
+          "segundos": 0.0,
+          "puesto": 2
+        },
+        {
+          "candidato": "media_mensual",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            122.29542006762094,
+            90.43620133480162,
+            95.28241026898398
+          ],
+          "valor": 102.67134389046885,
+          "segundos": 0.0,
+          "puesto": 4
+        },
+        {
+          "candidato": "media_mensual_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            118.69433130537722,
+            58.32175053014427,
+            37.55537266587561
+          ],
+          "valor": 71.52381816713238,
+          "segundos": 0.0,
+          "puesto": 3
+        },
+        {
+          "candidato": "gradient_boosting",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "por_corte": [
+            44.44940853058875,
+            59.12384866467714,
+            39.62526419701079
+          ],
+          "valor": 47.73284046409223,
+          "segundos": 0.51,
+          "puesto": 1,
+          "mejora_pct": 6.64
+        }
+      ],
+      "decision": {
+        "ganador": "gradient_boosting",
+        "autor": "Arnau",
+        "es_modelo": true,
+        "referencia": "ingenuo_estacional",
+        "mejor_modelo": "gradient_boosting",
+        "autor_mejor_modelo": "Arnau",
+        "mejora_pct": 6.64
+      }
+    },
+    {
+      "tarea": "gas",
+      "tipo": "serie",
+      "unidad": "€/MWh",
+      "info": {
+        "cortes": [
+          "2020-04-01",
+          "2021-06-01",
+          "2022-07-01"
+        ],
+        "horizonte": 26
+      },
+      "filas": [
+        {
+          "candidato": "ingenuo_estacional",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            48.440988204523336,
+            66.48044210720346,
+            53.561113376001835
+          ],
+          "valor": 56.16084789590954,
+          "segundos": 0.0,
+          "puesto": 4
+        },
+        {
+          "candidato": "media_mensual",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            43.63129337008743,
+            64.52180590399115,
+            39.875368950774124
+          ],
+          "valor": 49.34282274161757,
+          "segundos": 0.0,
+          "puesto": 2
+        },
+        {
+          "candidato": "media_mensual_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            43.77740427854902,
+            65.49243214109865,
+            38.13663795127325
+          ],
+          "valor": 49.13549145697365,
+          "segundos": 0.0,
+          "puesto": 1
+        },
+        {
+          "candidato": "gradient_boosting",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "por_corte": [
+            53.897479365230794,
+            31.64690413589465,
+            62.85796423144377
+          ],
+          "valor": 49.467449244189744,
+          "segundos": 0.54,
+          "puesto": 3,
+          "mejora_pct": -0.68
+        }
+      ],
+      "decision": {
+        "ganador": "media_mensual_3a",
+        "autor": "referencia",
+        "es_modelo": false,
+        "referencia": "media_mensual_3a",
+        "mejor_modelo": "gradient_boosting",
+        "autor_mejor_modelo": "Arnau",
+        "mejora_pct": -0.68
+      }
+    },
+    {
+      "tarea": "agua",
+      "tipo": "serie",
+      "unidad": "índice",
+      "info": {
+        "cortes": [
+          "2011-11-01",
+          "2014-05-01",
+          "2016-11-01"
+        ],
+        "horizonte": 60
+      },
+      "filas": [
+        {
+          "candidato": "ingenuo_estacional",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            10.934454439217959,
+            2.604568217574651,
+            0.23624341260657575
+          ],
+          "valor": 4.591755356466396,
+          "segundos": 0.0,
+          "puesto": 1
+        },
+        {
+          "candidato": "media_mensual",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            22.25267479566179,
+            20.960899428700447,
+            17.695434807281377
+          ],
+          "valor": 20.30300301054787,
+          "segundos": 0.0,
+          "puesto": 4
+        },
+        {
+          "candidato": "media_mensual_3a",
+          "autor": "referencia",
+          "sin_modelo": true,
+          "por_corte": [
+            12.705783762610722,
+            7.00286862332541,
+            0.6584713624639955
+          ],
+          "valor": 6.78904124946671,
+          "segundos": 0.0,
+          "puesto": 3
+        },
+        {
+          "candidato": "gradient_boosting",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "por_corte": [
+            3.55046653610674,
+            15.162615548023677,
+            0.11585589940697559
+          ],
+          "valor": 6.276312661179131,
+          "segundos": 1.19,
+          "puesto": 2,
+          "mejora_pct": -36.69
+        }
+      ],
+      "decision": {
+        "ganador": "ingenuo_estacional",
+        "autor": "referencia",
+        "es_modelo": false,
+        "referencia": "ingenuo_estacional",
+        "mejor_modelo": "gradient_boosting",
+        "autor_mejor_modelo": "Arnau",
+        "mejora_pct": -36.69
+      }
+    }
+  ],
+  "errores": [],
+  "movilidad": "features_movilidad.parquet"
+}
