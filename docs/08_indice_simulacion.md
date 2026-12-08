@@ -55,3 +55,7 @@ se muestra por separado en GWh/mes.
   evaporativa en lugar de aire, con los mismos supuestos eléctricos.
 - **Fuentes**. Comprueba que cada factor indica su procedencia y que la
   ausencia de una previsión anual válida activa el histórico correspondiente.
+
+La [comparación con CatBoost](comparacion/indice_catboost.md) mide cuántos
+proyectos en cartera aparecen entre los 50 primeros municipios con el
+mismo filtro territorial de la aplicación.
