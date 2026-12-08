@@ -36,7 +36,7 @@ y `coste`.
 Para probar el modelo que se elija basta con que escriba esta tabla:
 
 ```powershell
-.venv\Scripts\python -m src.arrancar --ranking rutaesultados_del_modelo.parquet
+.venv\Scripts\python -m src.arrancar --ranking ruta\al\resultados_del_modelo.parquet
 ```
 
 ## Cómo se genera
