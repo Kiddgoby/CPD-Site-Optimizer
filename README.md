@@ -214,7 +214,7 @@ indicadores de nacimiento y empleo local, ejecuta
 `python -m src.models.catboost_yixin --movilidad` en ese orden.
 Si `features_movilidad.parquet` ya está generado, basta el último comando.
 Las salidas de esta versión llevan el sufijo `_movilidad`. El
-[informe del modelo](docs/09_catboost_yixin.md) recoge los indicadores, las
+[informe del modelo](docs/10_catboost_movilidad.md) recoge los indicadores, las
 decisiones de entrenamiento y los escenarios verificados.
 
 ## 8. Previsión de demanda eléctrica a diez años
@@ -245,7 +245,7 @@ entender la proyección.
 - [Instalación, despliegue y mantenimiento](docs/14_instalacion_despliegue.md)
 - [Manual de usuario](docs/15_manual_usuario.md)
 - [Casos de prueba y guion de demostración](docs/16_pruebas_demo.md)
-- [Evaluación común de demanda y viabilidad con movilidad](docs/comparacion/evaluacion_yixin.md)
+- [Elección de los modelos: comparación final y por qué](docs/comparacion/eleccion_modelos.md)
 - [Informe de origen de datos](docs/01_origen_datos.md)
 - [Data Warehouse](docs/02_data_warehouse.md)
 - [Análisis exploratorio y correlaciones](docs/03_analisis_exploratorio.md)
@@ -254,7 +254,7 @@ entender la proyección.
 - [Dataset de CPD de España: diccionario de variables](docs/06_dataset_cpd.md)
 - [Modelo de viabilidad: resultados, importancia y ranking](docs/07_modelo_viabilidad.md)
 - [Prueba común para comparar modelos](docs/09_comparar_modelos.md)
-- [CatBoost con movilidad: entrenamiento y resultados](docs/09_catboost_yixin.md)
+- [CatBoost con movilidad: entrenamiento y resultados](docs/10_catboost_movilidad.md)
 - [Previsión de la demanda eléctrica a diez años](docs/12_demanda_yixin.md)
 - [Tabla de resultados común entre modelos y aplicación](docs/17_tabla_resultados.md)
 - [Registro de errores y aprendizajes](docs/18_registro_errores.md)

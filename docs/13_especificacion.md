@@ -26,7 +26,7 @@ flowchart LR
 | Fuentes, acceso, frecuencia y límites | [Fuentes](01_origen_datos.md), [calidad y cobertura](04_calidad_datos.md) |
 | Gestión, almacenamiento y claves | [Modelo estrella y DuckDB](02_data_warehouse.md), [diccionario de CPD](06_dataset_cpd.md) |
 | Análisis, limpieza y visualización | [Análisis exploratorio](03_analisis_exploratorio.md), [limpieza](05_limpieza_modelo.md); seis pestañas exploratorias y una de recomendaciones |
-| Clasificador y validación | [Clasificador](07_modelo_viabilidad.md), [protocolo común](09_comparar_modelos.md), [evaluación con movilidad](comparacion/evaluacion_yixin.md) |
+| Clasificador y validación | [Clasificador](07_modelo_viabilidad.md), [protocolo común](09_comparar_modelos.md), [elección de los modelos](comparacion/eleccion_modelos.md) |
 | Índice y simulación | [Reglas, pesos, unidades y supuestos](08_indice_simulacion.md), [contrato web](../src/web_cliente/README.md) |
 | Previsión | [Demanda nacional a diez años](12_demanda_yixin.md); el índice experto usa indicadores territoriales |
 | Instalación, operación y uso | [Instalación y despliegue](14_instalacion_despliegue.md), [manual de usuario](15_manual_usuario.md) |
