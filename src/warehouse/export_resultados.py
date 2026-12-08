@@ -173,7 +173,10 @@ def construir(gold: Path, ranking: Path | None, prevision_demanda: Path | None =
     }.items():
         tabla = pd.read_parquet(gold / f"dash_{clave}.parquet", columns=campos)
         capas[clave] = _registros(tabla.dropna(subset=["lat", "lon"]))
-    prevision = prevision_demanda or gold / "prevision_demanda_yixin.parquet"
+    # la de los métodos elegidos (src/previsiones/finales.py) y, si no está, la del módulo de demanda
+    prevision = prevision_demanda or next((gold / f for f in ("prevision_demanda.parquet",
+                                                             "prevision_demanda_yixin.parquet")
+                                           if (gold / f).is_file()), gold / "prevision_demanda.parquet")
     if prevision_demanda is not None and not prevision.is_file():
         raise FileNotFoundError(prevision)
     previsiones = _previsiones_factores(gold)

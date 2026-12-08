@@ -37,8 +37,9 @@ python -m src.models.robustez --movilidad data/gold/features_movilidad.parquet
 - **Viabilidad:** los 4 grupos de provincias que no son prueba se turnan como
   validación, así la PR-AUC se calcula con 67 municipios con CPD en vez de 16.
 
-Un modelo se queda si mejora la mejor referencia un 5 % en la validación
-oficial **y** también en la de varios cortes. El resultado está en
+Para la decisión final (`python -m src.models.eleccion`) se usa el mejor modelo
+si, con varios cortes, no es peor que la mejor referencia; si además mejora un
+5 % en las dos validaciones, gana claro. El resultado está en
 [comparacion/robustez.md](comparacion/robustez.md) y la decisión final, con el
 porqué de cada tarea, en [comparacion/eleccion_modelos.md](comparacion/eleccion_modelos.md).
 
