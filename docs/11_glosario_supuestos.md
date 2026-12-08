@@ -28,7 +28,7 @@ Fiabilidad: **[P]** fuente oficial o primaria · **[S]** fuente secundaria ·
 | Supuesto | Qué es | Incluye | No incluye | Valor | Fuente | Fiab. |
 |---|---|---|---|---|---|---|
 | Obra (construcción) | Coste de construir por MW de servidores | Edificio, instalación eléctrica y refrigeración | Servidores, suelo | Edge 12, empresa 10, colocation 8,5, hiperescala 7 M€/MW | Versión beta del proyecto; referencia: ~10 $/W en Madrid (Turner & Townsend 2025) | [C] |
-| Suelo | Terreno que hay que comprar | Compra: 1.500 m² por MW × valor tasado de la vivienda del municipio | Alquiler del terreno (no se contempla), urbanización | Según municipio | Valor tasado de la vivienda (MIVAU; media provincial en municipios de menos de 25.000 habitantes) | [C] |
+| Suelo | Terreno que hay que comprar | Compra: superficie construida (o 1.500 m² por MW) × precio del suelo industrial = 10 % del valor tasado de la vivienda | Alquiler del terreno (no se contempla), urbanización | Según municipio | Valor tasado de la vivienda (MIVAU; media provincial en municipios de menos de 25.000 habitantes); proporción industrial/vivienda de 10 municipios de Madrid (El Debate, 18-06-2026) | [D] |
 | Nivel Tier | Multiplica la obra | Equipos de reserva | Efecto en el PUE o en la plantilla | ×0,50 / ×0,54 / ×1,00 / ×1,09 | Uptime vía 365 Data Centers | [D] |
 | Electricidad | Factura anual | Toda la del centro a precio de mercado + peajes y cargos de empresa (27,68 €/MWh) | La que dan las placas o molinos propios (se resta) | Según precio | REE (mercado) y Eurostat nrg_pc_205 (diferencia empresa) | [P]/[D] |
 | Agua | Agua de la refrigeración | Precio medio del agua de la comunidad | Tarifa industrial (no hay oficial) | Según comunidad | INE ESSA 2022 y 2024 | [P] |

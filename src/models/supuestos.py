@@ -240,3 +240,10 @@ WUE_NUEVAS = {"adiabatica": 0.5, "inmersion": 0.02}
 TRANSITO_EUR_MBPS_MES = {"min": 0.10, "max": 0.50}
 # Más allá de esta distancia a un punto neutro (IX) es difícil tener varios operadores [C].
 IX_KM_VARIOS_OPERADORES = 100
+
+# Precio del suelo industrial frente al de la vivienda [D]. No hay una estadística oficial de suelo
+# industrial por municipio; el proyecto solo tiene el valor tasado de la vivienda (MITMA). En 10
+# municipios de Madrid con precio de suelo industrial publicado (El Debate, 18-06-2026, mesa de
+# Madrid Foro Empresarial: Coslada 500 €/m², Getafe 350, Alcalá 225-250, Valdemoro <200…) el
+# suelo industrial vale entre el 7 y el 15 % de la vivienda, con mediana del 9 %. Se usa el 10 %.
+SUELO_INDUSTRIAL_FRACCION = 0.10

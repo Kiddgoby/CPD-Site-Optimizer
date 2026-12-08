@@ -149,3 +149,35 @@ La web puede pintar el veredicto con su color y listar motivos y avisos.
   exige tocar las constantes del principio del fichero.
 - La comprobación es retrospectiva: dice que la fórmula valora bien los sitios
   donde ya se ha construido, no garantiza dónde se construirá.
+
+
+## Preguntas que nos pueden hacer
+
+**¿Por qué el top 10 sale de Cantabria y País Vasco y no de Aragón o Madrid?** La nota global es un percentil:
+dice qué parte de los municipios queda por debajo. Por encima de 98 todos son excelentes y el orden entre ellos
+lo deciden diferencias pequeñas. Media de las notas por bloque:
+
+| Bloque | Cantabria (El Astillero, Santander, Bezana) | Aragón (Zaragoza, Cuarte, Pinseque, Utebo) | Madrid (Madrid, Alcobendas, Getafe, S. Fernando) |
+|---|---|---|---|
+| Energía | 69,5 | 73,4 | 53,2 |
+| Refrigeración y clima | 57,7 | 40,0 | 33,4 |
+| Agua | 67,1 | 65,1 | 38,5 |
+| Conectividad | 76,0 | 62,6 | 69,5 |
+| Riesgo natural | 59,5 | 55,2 | 57,2 |
+| Suelo, coste y logística | 66,4 | 68,5 | 58,5 |
+| Población, formación y empleo | 75,9 | 80,8 | 80,8 |
+| Economía local | 80,7 | 77,4 | 83,0 |
+| Patrón de los CPD existentes | 97,8 | 94,4 | 99,5 |
+| **Nota global** | **100** | **98,7** | **88,6** |
+
+Aragón gana en energía y suelo, pero Cantabria tiene un clima más fresco (enfriar cuesta menos) y mejor
+conectividad. La fórmula no se ha tocado para que salga una comunidad concreta: Aragón queda en el 1-2 % mejor de
+España y el corredor de Zaragoza concentra 2.586 de los 2.986 MW de cartera con nota ≥ 60. Zaragoza capital sale
+«con condiciones» porque el 79 % del entorno del núcleo es inundable (Ebro): hay que buscar parcela fuera.
+
+**¿Por qué el caso malo del retorno siempre pierde dinero?** Ver `docs/21_retorno_inversion.md`: junta lo peor de
+cada supuesto a la vez. Es un aviso de riesgo, no un descarte.
+
+**¿Por qué Madrid salía «no viable»?** Porque el suelo se valoraba con el precio de la vivienda. Ahora se usa el
+suelo industrial estimado (10 % del valor de la vivienda, calibrado con precios publicados de 10 municipios de
+Madrid) y Madrid sale viable para el proyecto por defecto.

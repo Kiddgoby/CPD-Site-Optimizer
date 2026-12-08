@@ -1,7 +1,7 @@
 // Textos fijos de la vista de cliente: un solo sitio para todo lo que se lee.
 // Regla: primero en lenguaje de calle y, entre paréntesis, el término técnico.
 // Las cifras de los supuestos coinciden con src/models/supuestos.py y
-// docs/25_glosario_supuestos.md: si cambia una, hay que cambiar las tres.
+// docs/11_glosario_supuestos.md: si cambia una, hay que cambiar las tres.
 
 // Campos del formulario: etiqueta, término técnico y ayuda de una o dos líneas.
 export const CAMPOS = {
@@ -202,8 +202,9 @@ export const SUPUESTOS = {
   refacturacion: "La electricidad de los servidores se cobra aparte a los clientes, como es habitual en el sector.",
   obra: "Obra: millones de € por MW de servidores según el tipo de centro (valores de la versión beta, sin "
     + "fuente; como referencia, unos 10 $ por W en Madrid según Turner & Townsend 2025).",
-  suelo: "Suelo: se compra. 1.500 m² por MW × precio de la vivienda del municipio. No se contempla "
-    + "alquilarlo.",
+  suelo: "Suelo: se compra. La superficie construida (o 1.500 m² por MW) × precio del suelo industrial, "
+    + "estimado como el 10 % del precio de la vivienda del municipio (en Madrid el industrial vale entre el 7 y el "
+    + "15 % de la vivienda). No se contempla alquilarlo.",
   conectividad: "Conexión a internet: tráfico medio × de 0,10 a 0,50 € por Mbps al mes (tránsito IP en Europa para "
     + "grandes volúmenes). Supuesto del proyecto, sin fuente oficial. Solo si indicas el tráfico.",
   plazos: "Vida útil de 10 a 15 años y tasa de descuento del 6 al 10 % (el dinero de mañana vale menos que el de hoy).",

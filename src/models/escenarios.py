@@ -10,7 +10,7 @@ import pandas as pd
 
 from src.models.costes import coste_operativo
 from src.models import entradas
-from src.models.supuestos import (IX_KM_VARIOS_OPERADORES, LIMITES, MW_TIPO, PERSONAL, TIER,
+from src.models.supuestos import (IX_KM_VARIOS_OPERADORES, LIMITES, MW_TIPO, PERSONAL, SUELO_INDUSTRIAL_FRACCION, TIER,
                                   TRANSITO_EUR_MBPS_MES, WUE_NUEVAS)
 from src.models.impacto_local import impacto
 from src.models.regulacion import avisos, contexto
@@ -215,11 +215,12 @@ def _prevision_anual(datos: dict, clave: str, ambito: str, unidad: str):
 def inversion(mw: float, tipo: str, tier: int, suelo_eur_m2: float | None, superficie_m2: float = 0) -> float | None:
     """Inversión inicial en M€: obra según tipo y Tier más el suelo comprado (docs/21_retorno_inversion.md).
 
-    El suelo es la superficie construida indicada o, si no se indica, 1.500 m² por MW IT."""
+    El suelo es la superficie construida indicada o, si no se indica, 1.500 m² por MW IT, al precio del
+    suelo industrial: el valor tasado de la vivienda × SUELO_INDUSTRIAL_FRACCION (supuestos.py)."""
     if suelo_eur_m2 is None:
         return None
     suelo_m2 = superficie_m2 or SUPERFICIE_MW * mw
-    return mw * CAPEX_MW[tipo] * entradas.tier(tier)["capex"] + suelo_m2 * suelo_eur_m2 / 1e6
+    return mw * CAPEX_MW[tipo] * entradas.tier(tier)["capex"] + suelo_m2 * suelo_eur_m2 * SUELO_INDUSTRIAL_FRACCION / 1e6
 
 
 # El CPD más pequeño que se puede simular: 1 MW (mínimo del formulario) y Tier I (sin equipos de reserva).
@@ -237,7 +238,7 @@ def presupuesto_minimo(datos: dict, mw: float, tipo: str, tier: int, ambito: str
     suelo, fila = min(candidatos, key=lambda par: (par[0], par[1]["ine"]))
     return {"millones": round(inversion(mw, tipo, tier, suelo, superficie_m2), 2), "mw": mw, "tipo": tipo, "tier": tier,
             "ine": fila["ine"], "municipio": fila.get("municipio"), "ccaa": fila.get("ccaa"),
-            "suelo_eur_m2": round(suelo, 2)}
+            "suelo_eur_m2": round(suelo * SUELO_INDUSTRIAL_FRACCION, 2)}
 
 
 def cpd_mas_barato(datos: dict) -> dict | None:
