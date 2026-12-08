@@ -11,6 +11,16 @@ import pytest
 from src.models import comparar as cmp
 
 
+def test_corte_de_demanda_excluye_el_mes_sin_confirmar(tmp_path, monkeypatch):
+    ruta = tmp_path / "demanda.parquet"
+    pd.DataFrame({"mes": pd.date_range("2026-08-01", periods=4, freq="MS"),
+                  "demanda_mwh": [1000, 2000, 3000, 4000]}).to_parquet(ruta)
+    monkeypatch.setattr(cmp, "DEMANDA", ruta)
+    serie = cmp.cargar_demanda(pd.Period("2026-10", freq="M"))
+    assert serie.index[-1] == pd.Timestamp("2026-10-01")
+    assert serie.tolist() == [1, 2, 3]
+
+
 def test_particion_60_20_20_en_orden():
     tr, va, te = cmp.particion_temporal(360)
     assert (tr.stop, va.stop - va.start, te.stop - te.start) == (216, 72, 72)

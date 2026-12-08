@@ -50,8 +50,10 @@ import sys
 import time
 import traceback
 import warnings
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime
+from functools import partial
+from pathlib import Path
 from typing import Callable
 
 import matplotlib
@@ -253,8 +255,11 @@ def cargar_precio() -> pd.Series:
     return s.rename("precio_eur_mwh")
 
 
-def cargar_demanda() -> pd.Series:
+def cargar_demanda(corte: pd.Period | None = None) -> pd.Series:
     d = pd.read_parquet(DEMANDA)
+    if corte is not None:
+        from src.models.demanda_yixin import cargar_serie
+        return cargar_serie(d, corte).to_timestamp()
     s = d.assign(mes=pd.to_datetime(d["mes"])).set_index("mes")["demanda_mwh"].sort_index() / 1e3  # GWh
     ultimo = s.index[-1]                           # el mes en curso viene a medias: fuera
     mismos = s[(s.index.month == ultimo.month) & (s.index < ultimo)]
@@ -272,9 +277,12 @@ def cargar_poblacion() -> pd.DataFrame:
     return w
 
 
-def cargar_viabilidad() -> dict:
+def cargar_viabilidad(movilidad: Path | None = None) -> dict:
     from src.models import split
     df = split.cargar_modelo()
+    if movilidad is not None:
+        from src.models.catboost_yixin import unir_movilidad
+        df = unir_movilidad(df, movilidad)
     partes = split.particionar(df)
     bloque = pd.Series("", index=df.index)
     for b, d in partes.items():
@@ -624,8 +632,15 @@ def figura_resumen(res: list[dict], ruta) -> None:
 
 
 def run(tareas_pedidas: list[str] | None = None, autores_pedidos: list[str] | None = None,
-        paquete: str = "src.models.candidatos", guardar: bool = True) -> dict:
+        paquete: str = "src.models.candidatos", guardar: bool = True,
+        directorio: Path | None = None, movilidad: Path | None = None,
+        corte_demanda: pd.Period | None = None) -> dict:
+    _CACHE.clear()
     tareas, candidatos, errores = descubrir(paquete)
+    if movilidad is not None and "viabilidad" in tareas:
+        tareas["viabilidad"] = replace(tareas["viabilidad"], cargar=partial(cargar_viabilidad, movilidad))
+    if corte_demanda is not None and "demanda" in tareas:
+        tareas["demanda"] = replace(tareas["demanda"], cargar=partial(cargar_demanda, corte_demanda))
     if tareas_pedidas:
         desconocidas = set(tareas_pedidas) - set(tareas)
         if desconocidas:
@@ -649,14 +664,23 @@ def run(tareas_pedidas: list[str] | None = None, autores_pedidos: list[str] | No
     autores = sorted({c.autor for c in candidatos if c.autor != "referencia"})
     salida = {"generado": datetime.now().isoformat(timespec="seconds"), "reparto": REPARTO,
               "mejora_minima": MEJORA_MINIMA, "autores": autores, "tareas": res, "errores": errores}
+    if movilidad is not None:
+        salida["movilidad"] = movilidad.name
+    if corte_demanda is not None:
+        salida["corte_demanda"] = str(corte_demanda)
     if guardar:
-        SALIDA.mkdir(parents=True, exist_ok=True)
-        tabla_plana(res).to_csv(SALIDA / "resultados.csv", index=False) if res else None
-        (SALIDA / "resultados.json").write_text(json.dumps(salida, ensure_ascii=False, indent=2, default=str),
+        destino = directorio or SALIDA
+        destino.mkdir(parents=True, exist_ok=True)
+        if res:
+            tabla_plana(res).to_csv(destino / "resultados.csv", index=False)
+        (destino / "resultados.json").write_text(json.dumps(salida, ensure_ascii=False, indent=2, default=str),
                                                 encoding="utf-8")
-        figura_resumen(res, FIGURAS / "resumen.png")
-        (SALIDA / "informe.md").write_text(informe(res, errores, autores), encoding="utf-8")
-        log.info("Comparación guardada en %s", SALIDA)
+        figura_resumen(res, (directorio or FIGURAS) / "resumen.png")
+        marcador = informe(res, errores, autores)
+        if directorio is not None:
+            marcador = marcador.replace("../img/comparacion/resumen.png", "resumen.png")
+        (destino / "informe.md").write_text(marcador, encoding="utf-8")
+        log.info("Comparación guardada en %s", destino)
     return salida
 
 
@@ -682,6 +706,10 @@ def main(argv=None) -> None:
     ap.add_argument("--tarea", action="append", help="solo estas tareas (se puede repetir)")
     ap.add_argument("--autor", action="append", help="solo los candidatos de estas personas (y las referencias)")
     ap.add_argument("--listar", action="store_true", help="enseña tareas y candidatos sin evaluar")
+    ap.add_argument("--salida", type=Path, help="escribe un informe separado sin sustituir el del equipo")
+    ap.add_argument("--movilidad", type=Path, help="Parquet Gold de movilidad para todos los clasificadores")
+    ap.add_argument("--corte-demanda", type=lambda mes: pd.Period(mes, freq="M"),
+                    help="último mes confirmado de demanda (AAAA-MM)")
     a = ap.parse_args(argv)
     if hasattr(sys.stdout, "reconfigure"):   # consola de Windows (cp1252) no imprime ★ ni —
         sys.stdout.reconfigure(encoding="utf-8", errors="replace")
@@ -695,7 +723,7 @@ def main(argv=None) -> None:
         for e in errores:
             print(f"! {e['origen']} {e['tarea']} {e['candidato']}: {e['error']}")
         return
-    _imprimir(run(a.tarea, a.autor))
+    _imprimir(run(a.tarea, a.autor, directorio=a.salida, movilidad=a.movilidad, corte_demanda=a.corte_demanda))
 
 
 if __name__ == "__main__":

@@ -21,6 +21,9 @@ def test_resultado_preserva_ine_cero_y_rechaza_ranking_de_otra_instantanea(tmp_p
     assert fila["razones"]["energia"]["mw_libres_max_50km"] == 0
     assert fila["razones"]["agua"]["bws_score"] is None
     assert fila["puntuaciones"]["energia"] is None
+    referencia = construir(tmp_path, None)
+    assert referencia["modelo"] == "referencia_poblacion"
+    assert referencia["municipios"][0]["puesto"] == 1
     salida = tmp_path / "resultados.json"
     publicar(datos, salida)
     assert '"ine":"01001"' in salida.read_text(encoding="utf-8")
