@@ -238,9 +238,10 @@ entender la proyección.
 - [x] Fase 2: ETL, Data Lake y Data Warehouse (esquema estrella)
 - [x] Fase 3: EDA y correlaciones (`notebooks/01_eda_fase3.py`)
 - [x] Fase 4 (parte 1): clasificador de viabilidad, validación temporal y ranking de municipios (`src/models/clasificador.py`, ver `docs/07_modelo_viabilidad.md`)
-- [ ] Fase 4 (parte 2): definir el índice global con criterios energéticos, hídricos, ambientales y territoriales.
+- [x] Fase 4 (parte 2): [índice experto con criterios y pesos](docs/08_indice_simulacion.md).
 - [ ] Fase 5: proyectar la demanda eléctrica a 10 años y validar la proyección con la serie histórica de REE.
-- [ ] Fase 6: integrar en el dashboard el ranking, las proyecciones y el simulador de escenarios. Comparar el impacto energético e hídrico, el coste operativo, el retorno estimado y los riesgos.
+- [x] Fase 6 (prototipo): ranking, demanda nacional y simulación de energía, agua, coste eléctrico y emisiones en las vistas.
+- [ ] Fase 6 (pendiente): retorno estimado y validación de supuestos de emplazamiento.
 - [ ] Fase 7: reunir en la especificación los informes de fuentes, cuadro de mandos, análisis, visualización y almacenamiento. Completar los manuales de instalación, despliegue y usuario, y grabar el prototipo con varios casos de prueba.
 
 ## Autores

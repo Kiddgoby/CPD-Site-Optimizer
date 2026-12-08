@@ -6,8 +6,18 @@ export async function cargarResultados() {
   return datos;
 }
 
-export function dentroDelAmbito(filas, ambito) {
-  return filas.filter((fila) => !ambito || fila.ccaa === ambito);
+export async function consultarEscenario(proyecto) {
+  const respuesta = await fetch("api/escenario", {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(proyecto),
+  });
+  if (!respuesta.headers.get("Content-Type")?.includes("application/json")) {
+    throw new Error("Arranca la vista con python -m src.web_cliente.servidor.");
+  }
+  const datos = await respuesta.json();
+  if (!respuesta.ok) throw new Error(datos.error);
+  return datos;
 }
 
 export function cerca(fila, puntos, radio = 50) {

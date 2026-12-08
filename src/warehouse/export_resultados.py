@@ -5,6 +5,7 @@ import argparse
 import json
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from uuid import uuid4
 
 import pandas as pd
 
@@ -45,6 +46,41 @@ def _ine(tabla: pd.DataFrame) -> pd.DataFrame:
     if not ine.str.fullmatch(r"[0-9]{5}").fillna(False).all() or ine.duplicated().any():
         raise ValueError("Se necesita un INE de cinco dígitos único por municipio")
     return tabla
+
+
+def _historico(gold: Path) -> dict:
+    ruta = gold / "dash_precio_mensual.parquet"
+    if not ruta.is_file():
+        return {}
+    precios = pd.read_parquet(ruta)
+    precios = precios.loc[precios["tipo"].eq("spot")].copy()
+    meses = pd.to_datetime(precios["mes"]).dt.to_period("M")
+    completos = precios.loc[precios["n_horas"].ge(24 * meses.dt.days_in_month - 1)].copy()
+    completos = completos.dropna(subset=["precio_medio"]).sort_values("mes").tail(12)
+    if completos.empty:
+        return {}
+    media = (completos["precio_medio"] * completos["n_horas"]).sum() / completos["n_horas"].sum()
+    desde, hasta = [str(pd.Period(mes, freq="M")) for mes in completos["mes"].iloc[[0, -1]]]
+    return {"precio_electricidad": {"valor": float(media), "origen": "Histórico REE · mercado spot",
+                                     "periodo": f"{desde} a {hasta} · {len(completos)} meses completos"}}
+
+
+def _previsiones_factores(gold: Path) -> dict:
+    previsiones = {}
+    for clave, unidad in (("precio_electricidad", "€/MWh"), ("factor_emision", "kg CO2/MWh")):
+        ruta = gold / f"prevision_{clave}.parquet"
+        if not ruta.is_file():
+            continue
+        tabla = pd.read_parquet(ruta, columns=["ambito", "mes", "valor"])
+        tabla["mes"] = pd.to_datetime(tabla["mes"]).dt.to_period("M").astype(str)
+        if tabla.duplicated(["ambito", "mes"]).any():
+            raise ValueError(f"Hay meses duplicados para un ámbito en {ruta.name}")
+        previsiones[clave] = {
+            ambito: {"ambito": ambito, "unidad": unidad, "origen": ruta.name,
+                     "serie": _registros(filas.sort_values("mes")[["mes", "valor"]])}
+            for ambito, filas in tabla.groupby("ambito")
+        }
+    return previsiones
 
 
 def construir(gold: Path, ranking: Path) -> dict:
@@ -88,14 +124,15 @@ def construir(gold: Path, ranking: Path) -> dict:
         tabla = pd.read_parquet(gold / f"dash_{clave}.parquet", columns=campos)
         capas[clave] = _registros(tabla.dropna(subset=["lat", "lon"]))
     prevision = gold / "prevision_demanda_yixin.parquet"
-    previsiones = {}
+    previsiones = _previsiones_factores(gold)
     if prevision.is_file():
         previsiones["demanda_electrica"] = {
             "ambito": "España", "unidad": "GWh/mes", "origen": prevision.name,
             "serie": _registros(pd.read_parquet(prevision)),
         }
-    return {"version": 1, "modelo": modelo, "origen": ranking.name, "criterios": CRITERIOS,
-            "contexto": CONTEXTO, "municipios": resultados, "mapa": capas, "previsiones": previsiones}
+    return {"version": 1, "revision": uuid4().hex, "modelo": modelo, "origen": ranking.name, "criterios": CRITERIOS,
+            "contexto": CONTEXTO, "municipios": resultados, "mapa": capas,
+            "previsiones": previsiones, "historico": _historico(gold)}
 
 
 def publicar(datos: dict, salida: Path) -> None:

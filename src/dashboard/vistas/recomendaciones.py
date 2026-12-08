@@ -1,39 +1,102 @@
-"""Vista de recomendación basada en el mismo resultado que la web."""
-import json
-
+"""Consulta y compara proyectos sobre el contrato de recomendación."""
 import pandas as pd
 import streamlit as st
 
+from src.models.escenarios import CAPEX_MW, WUE, Proyecto, cargar_resultados, evaluar
 from src.warehouse.export_resultados import SALIDA
 
+MAGNITUDES = {
+    "potencia_mw": "Potencia máxima (MW)", "margen_mw": "Margen eléctrico histórico (MW)",
+    "energia_mwh": "Energía anual (MWh)", "agua_m3": "Agua anual (m³)", "wue": "WUE supuesto (L/kWh IT)",
+    "coste_eur": "Electricidad anual (€)", "co2_t": "Emisiones anuales (t CO₂)",
+    "capex_millones": "Construcción y suelo estimados (M€)", "presupuesto_millones": "Presupuesto (M€)",
+}
 
-@st.cache_data(show_spinner=False)
-def cargar(ruta, modificacion):
-    return json.loads(ruta.read_text(encoding="utf-8"))
+
+def _formulario(datos):
+    comunidades = sorted({fila["ccaa"] for fila in datos["municipios"]})
+    prioridades = {"equilibrado": "Equilibrado"} | {c: v[0] for c, v in datos["criterios"].items()}
+    with st.form("proyecto_cpd"):
+        a, b, c = st.columns(3)
+        mw = a.number_input("Potencia IT (MW)", 0.1, 2000.0, 20.0)
+        pue = b.number_input("PUE", 1.0, 5.0, 1.3, step=0.05)
+        carga = c.number_input("Carga media (%)", 0, 100, 75)
+        refrigeracion = a.selectbox("Refrigeración", list(WUE),
+                                    format_func={"aire": "Aire exterior", "agua": "Evaporativa", "liquida": "Líquida"}.get)
+        prioridad = b.selectbox("Prioridad", list(prioridades), format_func=prioridades.get)
+        ambito = c.selectbox("Comunidad de búsqueda", ["", *comunidades],
+                             format_func=lambda valor: valor or "Toda España")
+        tipo = a.selectbox("Tipo de CPD", list(CAPEX_MW), index=1)
+        presupuesto = b.number_input("Presupuesto (M€)", 0.0, 1_000_000.0, 350.0)
+        renovable = c.number_input("Generación sin emisiones mínima (%)", 0, 100, 0)
+        if st.form_submit_button("Calcular escenario") or "proyecto_cpd_datos" not in st.session_state:
+            st.session_state["proyecto_cpd_datos"] = Proyecto(mw, pue, carga, refrigeracion, prioridad, ambito,
+                                                            renovable, tipo, presupuesto)
+    return st.session_state["proyecto_cpd_datos"]
+
+
+@st.cache_data(show_spinner=False, max_entries=8)
+def _escenario(ruta, modificacion, proyecto):
+    datos, puntuaciones = cargar_resultados(ruta, modificacion)
+    return evaluar(datos, proyecto, puntuaciones)
 
 
 def render() -> None:
     if not SALIDA.is_file():
         st.info("Publica el ranking con `python -m src.warehouse.export_resultados`.")
         return
-    datos = cargar(SALIDA, SALIDA.stat().st_mtime_ns)
-    filas = datos["municipios"]
-    comunidades = sorted({fila["ccaa"] for fila in filas})
-    ccaa = st.selectbox("Comunidad de búsqueda", [None, *comunidades],
-                        format_func=lambda valor: valor or "Toda España")
-    filas = [fila for fila in filas if ccaa is None or fila["ccaa"] == ccaa]
-    st.caption(f"Origen del ranking: {datos['origen']}. Puestos del ranking nacional.")
-    st.dataframe(pd.DataFrame(filas, columns=["puesto", "ine", "municipio", "provincia", "indice"]).head(20),
-                 hide_index=True)
-    por_ine = {fila["ine"]: fila for fila in filas}
-    ine = st.selectbox("Municipio para consultar", list(por_ine),
-                       format_func=lambda codigo: f"{por_ine[codigo]['municipio']} · {codigo}")
-    fila = por_ine[ine]
-    if fila["lat"] is not None and fila["lon"] is not None:
-        st.map(pd.DataFrame([fila], columns=["lat", "lon"]), zoom=8)
-    valores = []
-    for clave, (titulo, campos) in datos["criterios"].items():
-        for campo, etiqueta, unidad in campos:
-            valores.append({"Criterio": titulo, "Indicador": etiqueta,
-                            "Valor": fila["razones"][clave][campo], "Unidad": unidad})
-    st.dataframe(pd.DataFrame(valores), hide_index=True)
+    try:
+        version = SALIDA.stat().st_mtime_ns
+        datos, _ = cargar_resultados(SALIDA, version)
+    except (OSError, ValueError):
+        st.error("No se pudieron leer los resultados publicados.")
+        return
+    proyecto = _formulario(datos)
+    escenario = _escenario(SALIDA, version, proyecto)
+    originales = {fila["ine"]: fila for fila in datos["municipios"]}
+    filas = escenario["municipios"]
+    if not filas:
+        st.info("No hay datos municipales para este ámbito.")
+        return
+    st.caption(f"{escenario['elegibles']} municipios pasan el filtro territorial. Referencia: {datos['origen']}.")
+    columnas = ["puesto", "ine", "municipio", "provincia", "indice", "estado"]
+    st.dataframe(pd.DataFrame([originales[f["ine"]] | f for f in filas[:20]], columns=columnas), hide_index=True)
+    por_ine = {f["ine"]: f for f in filas}
+    seleccion = st.multiselect("Comparar hasta dos municipios", list(por_ine), default=[filas[0]["ine"]],
+                               max_selections=2, key=f"comparacion_{proyecto.ambito}",
+                               format_func=lambda ine: f"{originales[ine]['municipio']} · {ine}")
+    if not seleccion:
+        return
+    detalle = {}
+    for ine in seleccion:
+        fila, base = por_ine[ine], originales[ine]
+        etiqueta = f"{base['municipio']} · {ine}"
+        calculo = fila["simulacion"]
+        detalle[etiqueta] = {rotulo: calculo[campo] for campo, rotulo in MAGNITUDES.items()}
+        st.markdown(f"**{etiqueta}** · {fila['estado']} · Cobertura {fila['cobertura']:.1%}")
+        st.caption(f"Índice de referencia: {base['indice']} · Puesto nacional: {base['puesto']}")
+        for nombre, factor in (("Precio", calculo["precio"]), ("Emisiones", calculo["factor"])):
+            origen = "Sin dato" if factor is None else " · ".join(filter(None, [factor["origen"], factor["periodo"]]))
+            st.caption(f"{nombre}: {origen}")
+        st.dataframe(pd.DataFrame([
+            {"Criterio": titulo, "Puntuación": fila["puntuaciones"][clave],
+             "Peso previsto (%)": round(100 * escenario["pesos"][clave], 2),
+             "Contribución": fila["contribuciones"][clave]}
+            for clave, (titulo, _) in datos["criterios"].items()
+        ]), hide_index=True)
+        indicadores = [
+            {"Criterio": titulo, "Indicador": etiqueta, "Valor": str(base["razones"][clave][campo])
+             if base["razones"][clave][campo] is not None else "Sin dato", "Unidad": unidad}
+            for clave, (titulo, campos) in datos["criterios"].items()
+            for campo, etiqueta, unidad in campos
+        ]
+        with st.expander(f"Indicadores de {base['municipio']}"):
+            st.dataframe(pd.DataFrame(indicadores), hide_index=True)
+    with st.container():
+        st.dataframe(pd.DataFrame(detalle))
+        puntos = pd.DataFrame([originales[ine] for ine in seleccion], columns=["lat", "lon"]).dropna()
+        if not puntos.empty:
+            st.map(puntos, zoom=6)
+    if demanda := datos["previsiones"].get("demanda_electrica"):
+        with st.expander("Demanda eléctrica prevista en España (GWh/mes)"):
+            st.line_chart(pd.DataFrame(demanda["serie"]), x="mes", y="demanda_prevista_gwh")

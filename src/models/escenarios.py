@@ -1,0 +1,167 @@
+"""Índice experto y simulación de un proyecto CPD sobre los resultados Gold."""
+from __future__ import annotations
+
+from dataclasses import dataclass
+from functools import lru_cache, partial
+import json
+from math import isfinite
+
+import pandas as pd
+
+# Dirección de cada indicador: True cuando un valor mayor es más favorable.
+REGLAS = {
+    "energia": {"mw_libres_max_50km": True, "pct_generacion_sin_emisiones": True},
+    "agua": {"bws_score": False, "dist_embalse_km": False},
+    "clima": {"dias_tmax_mayor_30_anual": False},
+    "conectividad": {"pct_ftth": True, "dist_ix_km": False},
+    "riesgo": {"pct_inundable_t100": False, "pga475_g": False},
+    "coste": {"valor_tasado_eur_m2": False},
+}
+WUE = {"aire": 0.2, "agua": 1.8, "liquida": 0.1}  # L/kWh TI, supuestos de la beta
+CAPEX_MW = {"edge": 12, "empresa": 10, "colocation": 8.5, "hiperescala": 7}  # M€/MW TI
+SUPERFICIE_MW = 1500  # m²/MW TI, supuesto de la beta
+
+
+@dataclass(frozen=True)
+class Proyecto:
+    mw: float = 20
+    pue: float = 1.3
+    carga: float = 75
+    refrigeracion: str = "aire"
+    prioridad: str = "equilibrado"
+    ambito: str = ""
+    renovable: float = 0
+    tipo: str = "empresa"
+    presupuesto: float = 350
+
+    def __post_init__(self):
+        dominios = ((self.mw, 0.1, 2000), (self.pue, 1, 5), (self.carga, 0, 100),
+                    (self.renovable, 0, 100), (self.presupuesto, 0, 1_000_000))
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) or
+               not isfinite(v) or not minimo <= v <= maximo for v, minimo, maximo in dominios):
+            raise ValueError("Revisa la potencia, PUE, carga, presupuesto y porcentaje sin emisiones.")
+        if (self.refrigeracion not in WUE or self.tipo not in CAPEX_MW or
+                self.prioridad not in ("equilibrado", *REGLAS) or not isinstance(self.ambito, str)):
+            raise ValueError("Revisa el tipo de proyecto, la refrigeración, la prioridad y el ámbito.")
+
+    @property
+    def potencia_total(self):
+        return self.mw * self.pue
+
+
+def puntuar(datos: dict) -> pd.DataFrame:
+    """Calcula los percentiles nacionales 0–100 de cada criterio."""
+    filas = {fila["ine"]: fila["razones"] for fila in datos["municipios"]}
+    puntuaciones = {}
+    for criterio, indicadores in REGLAS.items():
+        tabla = pd.DataFrame.from_dict({ine: r[criterio] for ine, r in filas.items()}, orient="index")
+        tabla = tabla.reindex(columns=indicadores).astype(float)
+        columnas = []
+        for campo, ascendente in indicadores.items():
+            serie = tabla[campo]
+            n = serie.count()
+            if n < 2:
+                columnas.append(serie.where(serie.isna(), 50))
+            else:
+                columnas.append(100 * (serie.rank(ascending=ascendente) - 1) / (n - 1))
+        puntuaciones[criterio] = pd.concat(columnas, axis=1).mean(axis=1, skipna=False)
+    return pd.DataFrame(puntuaciones)
+
+
+@lru_cache(maxsize=1)
+def cargar_resultados(ruta, modificacion):
+    """Reutiliza la normalización mientras no cambie el fichero publicado."""
+    datos = json.loads(ruta.read_text(encoding="utf-8"))
+    if datos.get("version") != 1:
+        raise ValueError("Versión de resultados incompatible")
+    return datos, puntuar(datos)
+
+
+def _prevision_anual(datos: dict, clave: str, ambito: str, unidad: str):
+    prevision = datos.get("previsiones", {}).get(clave, {}).get(ambito, {})
+    if prevision.get("ambito") != ambito or prevision.get("unidad") != unidad:
+        return None
+    serie = prevision.get("serie", [])[:12]
+    meses = [pd.Period(fila["mes"], freq="M") for fila in serie]
+    if len(meses) != 12 or any(b != a + 1 for a, b in zip(meses, meses[1:])):
+        return None
+    valores = [fila["valor"] for fila in serie]
+    if any(v is None or not isfinite(v) for v in valores):
+        return None
+    horas = [mes.days_in_month * 24 for mes in meses]
+    return {"valor": sum(v * h for v, h in zip(valores, horas)) / sum(horas),
+            "origen": f"Previsión · {prevision['origen']}", "periodo": f"{meses[0]} a {meses[-1]}"}
+
+
+def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | None) -> dict:
+    """Estima consumos, coste y emisiones con supuestos y factores trazables."""
+    energia = fila["razones"]["energia"]
+    if factor is None and energia["co2_kg_mwh"] is not None:
+        factor = {"valor": energia["co2_kg_mwh"], "origen": f"Gold · estimación REE · {fila['ccaa']}",
+                  "periodo": None}
+    energia_ti = proyecto.mw * proyecto.carga / 100 * 8760
+    energia_total = energia_ti * proyecto.pue
+    suelo = fila["razones"]["coste"]["valor_tasado_eur_m2"]
+    capex = proyecto.mw * (CAPEX_MW[proyecto.tipo] + SUPERFICIE_MW * suelo / 1e6) if suelo is not None else None
+    capacidad = energia["mw_libres_max_50km"]
+    return {
+        "potencia_mw": proyecto.potencia_total, "energia_mwh": energia_total,
+        "agua_m3": energia_ti * WUE[proyecto.refrigeracion], "wue": WUE[proyecto.refrigeracion],
+        "coste_eur": energia_total * precio["valor"] if precio else None, "precio": precio,
+        "co2_t": energia_total * factor["valor"] / 1000 if factor else None, "factor": factor,
+        "margen_mw": capacidad - proyecto.potencia_total if capacidad is not None else None,
+        "capex_millones": capex, "presupuesto_millones": proyecto.presupuesto,
+        "capex_por_mw": CAPEX_MW[proyecto.tipo], "superficie_por_mw": SUPERFICIE_MW,
+    }
+
+
+def evaluar(datos: dict, proyecto: Proyecto, puntuaciones: pd.DataFrame) -> dict:
+    """Filtra por ámbito y capacidad histórica; ordena por contribuciones trazables."""
+    pesos = dict.fromkeys(REGLAS, 1)
+    if proyecto.prioridad in pesos:
+        pesos[proyecto.prioridad] = 2
+    pesos = {clave: peso / sum(pesos.values()) for clave, peso in pesos.items()}
+    prevision = partial(_prevision_anual, datos)
+    precio = (prevision("precio_electricidad", "España", "€/MWh")
+              or datos.get("historico", {}).get("precio_electricidad"))
+    factores = {
+        ccaa: prevision("factor_emision", ccaa, "kg CO2/MWh")
+        for ccaa in {fila["ccaa"] for fila in datos["municipios"]}
+    }
+    resultados = []
+    for fila in datos["municipios"]:
+        if proyecto.ambito and fila["ccaa"] != proyecto.ambito:
+            continue
+        ine = fila["ine"]
+        calculo = simular(fila, proyecto, precio, factores[fila["ccaa"]])
+        pct = fila["razones"]["energia"]["pct_generacion_sin_emisiones"]
+        valores = puntuaciones.loc[ine]
+        cobertura = sum(pesos[clave] for clave in REGLAS if pd.notna(valores[clave]))
+        contribuciones = {
+            clave: round(float(valor) * pesos[clave] / cobertura, 6) if pd.notna(valor) else None
+            for clave, valor in valores.items()
+        }
+        indice = sum(valor for valor in contribuciones.values() if valor is not None) if cobertura else None
+        margen = calculo["margen_mw"]
+        if margen is None:
+            estado = "Capacidad eléctrica sin dato"
+        elif margen < -1e-9:
+            estado = "Capacidad eléctrica insuficiente"
+        elif proyecto.renovable and (pct is None or pct < proyecto.renovable):
+            estado = "Generación sin emisiones inferior al mínimo o sin dato"
+        elif indice is None:
+            estado = "Sin criterios evaluables"
+        else:
+            estado = "Pasa el filtro territorial"
+        resultados.append({"ine": ine, "indice": indice, "puesto": None, "estado": estado,
+                           "elegible": estado == "Pasa el filtro territorial",
+                           "puntuaciones": {k: round(float(v), 4) if pd.notna(v) else None for k, v in valores.items()},
+                           "contribuciones": contribuciones, "cobertura": round(cobertura, 4), "simulacion": calculo})
+    resultados.sort(key=lambda f: (not f["elegible"], f["indice"] is None, -(f["indice"] or 0), f["ine"]))
+    for i, fila in enumerate(resultados, 1):
+        if fila["elegible"]:
+            fila["puesto"] = i
+        if fila["indice"] is not None:
+            fila["indice"] = round(fila["indice"], 4)
+    return {"revision": datos.get("revision"), "pesos": pesos,
+            "elegibles": sum(fila["elegible"] for fila in resultados), "municipios": resultados}
