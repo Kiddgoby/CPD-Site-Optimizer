@@ -1,6 +1,7 @@
 // Presenta la fila del contrato común y activa las capas de apoyo al navegar.
 import { CRITERIOS, INDICADORES, SUPUESTOS } from "./textos.js";
 import { cajaAcumulada, comparacion, euros, facturaMensual, horquillas, leyenda } from "./graficos.js";
+import { LOCALE } from "./idioma.js";
 
 // Peajes y cargos de empresa sobre el precio de mercado, €/MWh: el mismo valor que
 // DIFERENCIAL_EMPRESA_EUR_MWH en src/models/supuestos.py (cambiar los dos a la vez).
@@ -21,7 +22,7 @@ function mediana(municipios, clave, campo) {
   return cache.get(id);
 }
 
-const numero = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 2 });
+const numero = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 2 });
 const escapar = (valor) => String(valor ?? "").replace(/[&<>"']/g, (c) =>
   ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c]);
 export const mostrar = (valor, unidad = "") => {
@@ -62,8 +63,8 @@ const explica = (claves, titulo = "Qué incluye y de dónde sale") => `<details 
     <summary>${escapar(titulo)}</summary>
     <ul>${claves.map((c) => `<li>${escapar(SUPUESTOS[c] ?? c)}</li>`).join("")}</ul></details>`;
 
-const millones = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 1, minimumFractionDigits: 1 });
-const miles = new Intl.NumberFormat("es-ES", { maximumFractionDigits: 0 });
+const millones = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 1, minimumFractionDigits: 1 });
+const miles = new Intl.NumberFormat(LOCALE, { maximumFractionDigits: 0 });
 const eurosCorto = (valor) => Math.abs(valor) >= 1e6 ? `${millones.format(valor / 1e6)} M€` : `${miles.format(Math.round(valor / 1000))} k€`;
 // Horquilla compacta: «34,0 – 44,2 M€» si comparten unidad, «415 k€ – 3,4 M€» si no.
 export const rangoEuros = (rango) => {
@@ -199,7 +200,7 @@ function entradasAvanzadas(s) {
     <h3>Cómo es el centro</h3>
     <p>Lo que has elegido en el formulario y lo que implica (diseño del CPD).</p>
     <dl class="cifras">
-      <div><dt>Fiabilidad (nivel Tier) y tiempo funcionando</dt><dd>${mostrar(t.nivel)} · ${t.disponibilidad_pct.toLocaleString("es-ES", { minimumFractionDigits: 3 })} %</dd></div>
+      <div><dt>Fiabilidad (nivel Tier) y tiempo funcionando</dt><dd>${mostrar(t.nivel)} · ${t.disponibilidad_pct.toLocaleString(LOCALE, { minimumFractionDigits: 3 })} %</dd></div>
       <div><dt>Potencia de los servidores (potencia IT)</dt><dd>${mostrar(p.mw, "MW")}</dd></div>
       <div><dt>Electricidad propia al año (autoconsumo)</dt><dd>${!a.max ? "Ninguna" : Math.round(a.min) === Math.round(a.max) ? mostrar(Math.round(a.max), "MWh/año")
         : `${mostrar(Math.round(a.min))} – ${mostrar(Math.round(a.max), "MWh/año")}`}</dd></div>
@@ -259,20 +260,63 @@ function simulacion(fila, datos) {
   </section>`;
 }
 
+const decimal = (v) => new Intl.NumberFormat(LOCALE, { minimumFractionDigits: 1, maximumFractionDigits: 1 }).format(v);
+const CLASE_VEREDICTO = { "viable": "viable", "viable con condiciones": "condiciones", "no viable": "no-viable" };
+
+// Cabecera: el veredicto de la fórmula de viabilidad para el proyecto del usuario (src/models/viabilidad.py).
+function cabeceraViabilidad(fila) {
+  const v = fila.viabilidad;
+  const nota = v?.nota_global ?? fila.formula?.nota_global ?? fila.indice;
+  const puesto = fila.puesto_viabilidad;
+  const veredicto = v?.veredicto;
+  return `<div class="veredicto veredicto--${CLASE_VEREDICTO[veredicto] ?? "sin"}">
+      <div class="veredicto__nota"><span class="veredicto__valor">${nota == null ? "–" : decimal(nota)}</span>
+        <span class="veredicto__de">/ 100</span></div>
+      <div class="veredicto__texto">
+        ${veredicto ? `<span class="sello sello--${CLASE_VEREDICTO[veredicto]}">${escapar(veredicto)}</span>` : ""}
+        <p>Nota global de viabilidad: mejor que el ${nota == null ? "–" : decimal(Math.min(nota, 99.9))} % de los municipios${
+          puesto ? ` · <b>puesto ${mostrar(puesto)}</b> de ${mostrar(fila.total_viabilidad)} para tu proyecto` : ""}</p>
+      </div>
+    </div>
+    ${v?.motivos?.length && veredicto !== "viable" ? `<ul class="veredicto__motivos">${v.motivos.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>` : ""}
+    ${v?.avisos?.length ? `<ul class="veredicto__avisos">${v.avisos.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>` : ""}`;
+}
+
+// Nota de cada bloque de la fórmula (energía, agua, clima…) con su peso.
+function bloquesFormula(fila, datos) {
+  const b = fila.formula?.bloques;
+  const def = datos.bloques_formula;
+  if (!b || !def) return "";
+  const filas = Object.entries(def.nombres).filter(([k]) => b[k] != null)
+    .map(([k, nombre]) => ({ k, nombre, nota: b[k], peso: def.pesos[k] }))
+    .sort((a, c) => c.nota - a.nota);
+  return `<section class="razon">
+    <h3>Por qué esta nota</h3>
+    <p>La nota global junta ${filas.length} bloques con ${mostrar(105)} datos públicos del municipio. Cada barra es la nota
+    del bloque (0-100: mejor que ese % de municipios); el peso dice cuánto cuenta. Por debajo de ${mostrar(def.nota_floja)}
+    un bloque es flojo y el municipio queda «con condiciones».</p>
+    <ul class="bloques">${filas.map((f) => `<li class="${f.nota < def.nota_floja ? "flojo" : ""}">
+      <span class="bloques__nombre">${escapar(f.nombre)}<small>peso ${mostrar(f.peso)}</small></span>
+      <span class="bloques__barra"><i style="width:${Math.max(2, f.nota)}%"></i></span>
+      <span class="bloques__valor">${mostrar(Math.round(f.nota))}</span></li>`).join("")}</ul>
+  </section>`;
+}
+
 export function pintarPorque(contenedor, datos, fila, { alSeleccionar, alActivarCapa }) {
   const demanda = datos.previsiones.demanda_electrica;
+  const opciones = [...datos.municipios].sort((a, b) => (a.puesto_viabilidad ?? 1e9) - (b.puesto_viabilidad ?? 1e9));
   contenedor.innerHTML = `
     <header class="porque__cabeza">
       <div class="campo"><label for="municipio-resultado">Municipio</label>
-      <select id="municipio-resultado">${datos.municipios.map((m) =>
-        `<option value="${escapar(m.ine)}"${m.ine === fila.ine ? " selected" : ""}>${m.puesto ?? "–"}. ${escapar(m.municipio)} · ${escapar(m.provincia)} (${escapar(m.ine)})</option>`).join("")}</select></div>
+      <select id="municipio-resultado">${opciones.map((m) =>
+        `<option value="${escapar(m.ine)}"${m.ine === fila.ine ? " selected" : ""}>${m.puesto_viabilidad ?? "–"}. ${escapar(m.municipio)} · ${escapar(m.provincia)}</option>`).join("")}</select></div>
       <h2 class="porque__lugar">${escapar(fila.municipio)}</h2>
-      <p class="porque__region">${escapar(fila.ccaa)} · INE ${escapar(fila.ine)}</p>
-      <div class="indice"><span class="indice__valor">${mostrar(fila.indice)}</span>
-      <p class="indice__texto">Nota del municipio, de 0 a 100 (índice ponderado)<br><b>${fila.puesto == null ? "Sin puesto en el escenario" : `Puesto ${mostrar(fila.puesto)} en el escenario`}</b></p></div>
-      <p>${escapar(fila.estado)} · Datos disponibles: ${mostrar(fila.cobertura * 100, "%")} (cobertura)</p>
-      <p>Sin tener en cuenta tu proyecto: puesto ${mostrar(fila.puesto_base)} y nota ${mostrar(fila.indice_base, "de 100")} (ranking de referencia)</p>
+      <p class="porque__region">${fila.provincia && fila.provincia !== fila.ccaa ? `${escapar(fila.provincia)} · ` : ""}${escapar(fila.ccaa)} · INE ${escapar(fila.ine)}</p>
+      ${cabeceraViabilidad(fila)}
+      <p class="porque__secundario">Índice del simulador (criterios y pesos del escenario): ${mostrar(fila.indice)}${fila.puesto == null ? "" : ` · puesto ${mostrar(fila.puesto)}`} ·
+      ${escapar(fila.estado)} · datos disponibles: ${mostrar(fila.cobertura * 100, "%")}</p>
     </header>
+    ${bloquesFormula(fila, datos)}
     ${simulacion(fila, datos)}
     ${entradasAvanzadas(fila.simulacion)}
     ${costeOperativo(fila.simulacion)}

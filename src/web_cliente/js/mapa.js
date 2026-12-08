@@ -1,10 +1,13 @@
-const MAPBOX = { version: "3.9.0", estilo: "mapbox://styles/mapbox/light-v11",
+import { LOCALE } from "./idioma.js";
+const MAPBOX = { version: "3.9.0", estilo: "mapbox://styles/mapbox/light-v11", oscuro: "mapbox://styles/mapbox/dark-v11",
   edificios: { fuente: "composite", capa: "building", altura: ["get", "height"], base: ["get", "min_height"] } };
 const MAPLIBRE = { version: "5.6.0", estilo: "https://tiles.openfreemap.org/styles/positron",
+  oscuro: "https://tiles.openfreemap.org/styles/dark",
   edificios: { fuente: "openmaptiles", capa: "building",
     altura: ["coalesce", ["get", "render_height"], 8], base: ["coalesce", ["get", "render_min_height"], 0] } };
 
 const VERDE = "#1f8f55";
+const oscuro = () => document.documentElement.dataset.tema === "oscuro";
 
 function cargarScript(src) {
   return new Promise((ok, mal) => {
@@ -34,7 +37,7 @@ function puntos(lista, tipo) {
   return { type: "FeatureCollection", features: lista.map((p) => ({
     type: "Feature",
     properties: { texto: tipo === "nudos"
-      ? `${p.nudo} · ${p.mw_libres == null ? "Capacidad sin dato" : `${p.mw_libres.toLocaleString("es-ES")} MW libres`}`
+      ? `${p.nudo} · ${p.mw_libres == null ? "Capacidad sin dato" : `${p.mw_libres.toLocaleString(LOCALE)} MW libres`}`
       : `${p.nombre}${p.estado ? ` · ${p.estado}` : ""}` },
     geometry: { type: "Point", coordinates: [p.lon, p.lat] },
   })) };
@@ -43,7 +46,8 @@ function puntos(lista, tipo) {
 export async function crearMapa({ contenedor, token, alCambiarVista }) {
   const { gl, cfg } = await cargarLibreria(token);
   const reducido = matchMedia("(prefers-reduced-motion: reduce)").matches;
-  const mapa = new gl.Map({ container: contenedor, style: cfg.estilo, center: [-3.7, 40.4], zoom: 5 });
+  const estilo = () => (oscuro() ? cfg.oscuro : cfg.estilo);
+  const mapa = new gl.Map({ container: contenedor, style: estilo(), center: [-3.7, 40.4], zoom: 5 });
   mapa.addControl(new gl.NavigationControl({ visualizePitch: true }), "top-right");
   try {
     await new Promise((ok, mal) => {
@@ -56,22 +60,36 @@ export async function crearMapa({ contenedor, token, alCambiarVista }) {
   }
   const marcador = new gl.Marker({ color: VERDE });
   const ficha = new gl.Popup();
-  for (const [id, color] of [["nudos", "#fff"], ["cpd", "#13202a"]]) {
-    mapa.addSource(id, { type: "geojson", data: puntos([], "") });
-    mapa.addLayer({ id, type: "circle", source: id, layout: { visibility: "none" },
-      paint: { "circle-radius": 6, "circle-color": color, "circle-stroke-color": VERDE, "circle-stroke-width": 2 } });
+  const datos = { nudos: puntos([], ""), cpd: puntos([], "") };
+  let visible = null;
+  // Capas propias; se vuelven a poner al cambiar de estilo (modo claro u oscuro).
+  function anadirCapas() {
+    const colores = { nudos: oscuro() ? "#13202a" : "#fff", cpd: oscuro() ? "#e8eef1" : "#13202a" };
+    for (const id of ["nudos", "cpd"]) {
+      if (mapa.getSource(id)) continue;
+      mapa.addSource(id, { type: "geojson", data: datos[id] });
+      mapa.addLayer({ id, type: "circle", source: id, layout: { visibility: id === visible ? "visible" : "none" },
+        paint: { "circle-radius": 6, "circle-color": colores[id], "circle-stroke-color": VERDE, "circle-stroke-width": 2 } });
+    }
+    const e = cfg.edificios;
+    if (mapa.getSource(e.fuente) && !mapa.getLayer("edificios-3d")) {
+      const etiqueta = mapa.getStyle().layers.find((capa) => capa.type === "symbol")?.id;
+      mapa.addLayer({ id: "edificios-3d", type: "fill-extrusion", source: e.fuente, "source-layer": e.capa,
+        minzoom: 13, paint: { "fill-extrusion-color": oscuro() ? "#2b3740" : "#f3f4f2", "fill-extrusion-height": e.altura,
+          "fill-extrusion-base": e.base, "fill-extrusion-opacity": 0.9 } }, etiqueta);
+    }
+  }
+  anadirCapas();
+  for (const id of ["nudos", "cpd"]) {
     mapa.on("click", id, (ev) => {
       const punto = ev.features[0];
       ficha.setLngLat(punto.geometry.coordinates).setText(punto.properties.texto).addTo(mapa);
     });
   }
-  const e = cfg.edificios;
-  if (mapa.getSource(e.fuente)) {
-    const etiqueta = mapa.getStyle().layers.find((capa) => capa.type === "symbol")?.id;
-    mapa.addLayer({ id: "edificios-3d", type: "fill-extrusion", source: e.fuente, "source-layer": e.capa,
-      minzoom: 13, paint: { "fill-extrusion-color": "#f3f4f2", "fill-extrusion-height": e.altura,
-        "fill-extrusion-base": e.base, "fill-extrusion-opacity": 0.9 } }, etiqueta);
-  }
+  new MutationObserver(() => {
+    mapa.setStyle(estilo());
+    mapa.once("style.load", anadirCapas);
+  }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-tema"] });
   let centro;
   let inclinada = false;
   function centrar(zoom, pitch, bearing) {
@@ -81,8 +99,10 @@ export async function crearMapa({ contenedor, token, alCambiarVista }) {
   return {
     mostrar(fila, nudos, cpd) {
       ficha.remove();
-      mapa.getSource("nudos").setData(puntos(nudos, "nudos"));
-      mapa.getSource("cpd").setData(puntos(cpd, "cpd"));
+      datos.nudos = puntos(nudos, "nudos");
+      datos.cpd = puntos(cpd, "cpd");
+      mapa.getSource("nudos")?.setData(datos.nudos);
+      mapa.getSource("cpd")?.setData(datos.cpd);
       inclinada = false;
       alCambiarVista(false);
       if (fila.lon == null || fila.lat == null) {
@@ -105,7 +125,10 @@ export async function crearMapa({ contenedor, token, alCambiarVista }) {
     },
     get inclinada() { return inclinada; },
     capa(nombre) {
-      for (const id of ["nudos", "cpd"]) mapa.setLayoutProperty(id, "visibility", id === nombre ? "visible" : "none");
+      visible = nombre;
+      for (const id of ["nudos", "cpd"]) {
+        if (mapa.getLayer(id)) mapa.setLayoutProperty(id, "visibility", id === nombre ? "visible" : "none");
+      }
     },
     redimensionar: () => mapa.resize(),
   };

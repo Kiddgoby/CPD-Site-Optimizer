@@ -116,6 +116,35 @@ def _comunidades(gold: Path, municipios: pd.DataFrame) -> dict:
     return salida
 
 
+def _bloques_formula() -> dict:
+    """Nombre y peso de cada bloque de la fórmula de viabilidad (src/models/viabilidad.py)."""
+    from src.models.viabilidad import BLOQUES, NOTA_FLOJA, NOTA_VIABLE, PESOS
+    return {"nombres": BLOQUES, "pesos": PESOS, "nota_viable": NOTA_VIABLE, "nota_floja": NOTA_FLOJA}
+
+
+def _formula(gold: Path) -> dict | None:
+    """Fórmula de viabilidad de cada municipio (viabilidad_municipios.parquet), por INE; None si no está."""
+    ruta = gold / "viabilidad_municipios.parquet"
+    if not ruta.is_file():
+        return None
+    from src.models.viabilidad import BLOQUES
+    tabla = _ine(pd.read_parquet(ruta))
+    orden = {"viable": 0, "viable con condiciones": 1, "no viable": 2}
+    tabla = tabla.assign(_v=tabla["veredicto_referencia"].map(orden)) \
+        .sort_values(["_v", "nota_global", "ine"], ascending=[True, False, True])
+    tabla["puesto_formula"] = range(1, len(tabla) + 1)
+    salida = {}
+    for fila in _registros(tabla):
+        salida[fila["ine"]] = {
+            "nota_global": fila["nota_global"], "puesto": fila["puesto_formula"],
+            "veredicto_referencia": fila["veredicto_referencia"],
+            "motivos_referencia": [m for m in (fila.get("motivos") or "").split(" · ") if m],
+            "fortaleza": fila.get("fortaleza"), "debilidad": fila.get("debilidad"),
+            "bloques": {b: fila.get(f"nota_{b}") for b in BLOQUES if f"nota_{b}" in fila},
+        }
+    return salida
+
+
 def construir(gold: Path, ranking: Path | None, prevision_demanda: Path | None = None) -> dict:
     """Une el ranking y los hechos municipales; las puntuaciones ausentes quedan a null."""
     columnas = [campo for _, campos in CRITERIOS.values() for campo, *_ in campos if campo not in DERIVADOS]
@@ -185,7 +214,12 @@ def construir(gold: Path, ranking: Path | None, prevision_demanda: Path | None =
             "ambito": "España", "unidad": "GWh/mes", "origen": prevision.name,
             "serie": _registros(pd.read_parquet(prevision)),
         }
+    formula = _formula(gold)
+    if formula is not None:
+        for r in resultados:
+            r["formula"] = formula.get(r["ine"])
     return {"version": 1, "revision": uuid4().hex, "modelo": modelo, "origen": origen, "criterios": CRITERIOS,
+            "bloques_formula": _bloques_formula() if formula is not None else None,
             "contexto": CONTEXTO, "municipios": resultados, "mapa": capas,
             "previsiones": previsiones, "historico": _historico(gold),
             "comunidades": _comunidades(gold, municipios)}

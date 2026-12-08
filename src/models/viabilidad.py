@@ -403,10 +403,15 @@ def evaluar_proyecto(fila: dict, simulacion: dict, potencia_mw: float, refrigera
     ret = simulacion.get("retorno") or {}
     van_opt = (ret.get("optimista") or {}).get("van")
     van_pes = (ret.get("pesimista") or {}).get("van")
-    nota = fila.get("indice")
+    # La nota y los bloques salen de la fórmula (export_resultados añade «formula» a cada municipio);
+    # si no está, se usa el índice y las notas del ranking que se haya publicado.
+    formula = fila.get("formula") or {}
+    nota = formula.get("nota_global", fila.get("indice"))
+    notas = formula.get("bloques") or fila.get("puntuaciones")
     v = veredicto(float(nota) if nota is not None else 0.0, eliminatorias(datos, potencia_mw, refrigeracion),
-                  van_opt, van_pes, fila.get("puntuaciones"), condiciones_terreno(datos))
+                  van_opt, van_pes, notas, condiciones_terreno(datos))
     v["nota_global"] = nota
+    v["puesto_referencia"] = formula.get("puesto")
     return v
 
 
