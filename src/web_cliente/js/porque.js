@@ -75,7 +75,7 @@ export const rangoEuros = (rango) => {
 };
 
 const PARTIDAS = { electricidad: "Electricidad", agua: "Agua de refrigeración", personal: "Sueldos de la plantilla (personal)",
-  mantenimiento: "Reparaciones y revisiones (mantenimiento)" };
+  mantenimiento: "Reparaciones y revisiones (mantenimiento)", conectividad: "Conexión a internet (tránsito IP)" };
 
 function costeOperativo(s) {
   const c = s.coste_operativo;
@@ -88,11 +88,11 @@ function costeOperativo(s) {
     <p class="horquilla">Entre <b>${escapar(rangoEuros(c.total))}</b> al año</p>
     ${horquillas(Object.entries(PARTIDAS).filter(([clave]) => c.partidas[clave])
       .map(([clave, nombre]) => ({ nombre: nombre.replace(/ \(.*\)$/, ""), ...c.partidas[clave] })))}
-    <dl class="cifras">${Object.entries(PARTIDAS).map(([clave, etiqueta]) =>
+    <dl class="cifras">${Object.entries(PARTIDAS).filter(([clave]) => clave !== "conectividad" || c.partidas[clave]).map(([clave, etiqueta]) =>
       `<div><dt>${etiqueta}</dt><dd>${escapar(rangoEuros(c.partidas[clave]))}</dd></div>`).join("")}</dl>
     <p>Plantilla estimada: ${escapar(plantilla)}. El máximo lleva un ${mostrar(c.margen * 100, "%")} extra
     por seguridad: es una horquilla orientativa, no un presupuesto cerrado.</p>
-    ${explica(["electricidad", "agua", "personal", "mantenimiento"])}
+    ${explica(["electricidad", "agua", "personal", "mantenimiento", ...(c.partidas.conectividad ? ["conectividad"] : [])])}
   </section>`;
 }
 
@@ -190,6 +190,22 @@ function normativa(s) {
 const ORIGEN_POTENCIA = { racks: "armarios × potencia por armario", servidores: "servidores × consumo de cada servidor",
   formulario: "la potencia que has indicado" };
 
+// Lo que el usuario ha indicado del CPD (superficie, salas, PB…) y lo que se deduce de ello.
+function caracteristicas(c) {
+  if (!c) return "";
+  const filas = [
+    c.superficie_m2 && ["Superficie construida", `${mostrar(c.superficie_m2, "m²")} · ${mostrar(Math.round(c.m2_por_mw), "m² por MW")}`],
+    c.salas && ["Salas técnicas", `${mostrar(c.salas)} · ${mostrar(c.mw_por_sala, "MW por sala")}`],
+    c.almacenamiento_pb && ["Almacenamiento", `${mostrar(c.almacenamiento_pb, "PB")} · ${mostrar(Math.round(c.mwh_por_pb), "MWh al año por PB")}`],
+    c.tflops && ["Capacidad de proceso", `${mostrar(c.tflops, "TFLOPS")} · ${mostrar(Math.round(c.kwh_por_tflops), "kWh al año por TFLOPS")}`],
+    c.trafico_medio_gbps && ["Tráfico medio y pico", `${mostrar(c.trafico_medio_gbps, "Gbps")}${c.trafico_pico_gbps ? ` · pico ${mostrar(c.trafico_pico_gbps, "Gbps")}` : ""}`],
+    c.operadores && ["Operadores de red", mostrar(c.operadores)],
+    c.vida_util && ["Vida útil indicada", mostrar(c.vida_util, "años")],
+    c.personal && ["Personal indicado", mostrar(c.personal, "personas")],
+  ].filter(Boolean);
+  return filas.map(([dt, dd]) => `<div><dt>${dt}</dt><dd>${dd}</dd></div>`).join("");
+}
+
 function entradasAvanzadas(s) {
   const { tier: t, potencia_it: p, autoconsumo: a, latencia: l } = s;
   if (!t) return "";
@@ -205,7 +221,9 @@ function entradasAvanzadas(s) {
       <div><dt>Electricidad propia al año (autoconsumo)</dt><dd>${!a.max ? "Ninguna" : Math.round(a.min) === Math.round(a.max) ? mostrar(Math.round(a.max), "MWh/año")
         : `${mostrar(Math.round(a.min))} – ${mostrar(Math.round(a.max), "MWh/año")}`}</dd></div>
       <div><dt>Tiempo de respuesta hasta internet (latencia al IX)</dt><dd>${l ? `${ms(l.min)} – ${ms(l.max)}` : "Sin dato"}</dd></div>
+      ${caracteristicas(s.caracteristicas)}
     </dl>
+    ${s.caracteristicas?.avisos?.length ? `<ul class="avisos">${s.caracteristicas.avisos.map((a) => `<li>${escapar(a)}</li>`).join("")}</ul>` : ""}
     <p>Potencia calculada con ${escapar(ORIGEN_POTENCIA[p.origen])}. Equipos de reserva: ${escapar(t.redundancia)}
     (redundancia); construir cuesta ${mostrar(t.capex)} veces lo de un Tier III.
     ${a.max ? `Cada kWp de placas produce ${mostrar(a.solar.valor, "kWh")} al año (${escapar(a.solar.ciudad ?? "media nacional")}, ${escapar(a.solar.fuente)}); se compran a la red ${mostrar(Math.round(s.energia_red_mwh), "MWh")} al año.` : ""}

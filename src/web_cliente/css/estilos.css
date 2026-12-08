@@ -535,3 +535,4 @@ body, .proyecto, .porque, .escenas, .ranking { transition: background-color .3s 
 .campo__aviso[hidden] { display: none; }
 .veredicto__presupuesto { font-size: var(--t-s); }
 input[aria-invalid="true"] { border-color: var(--no-viable); }
+.proyecto__subtitulo { margin: 6px 0 12px; padding-top: 12px; border-top: 1px solid var(--linea); font-weight: 600; color: var(--tinta); }

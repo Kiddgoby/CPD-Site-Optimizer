@@ -8,6 +8,7 @@ import pandas as pd
 import streamlit as st
 
 from src.dashboard import datos, territorio
+from src.dashboard.compat import con_alt
 
 # Grupo -> columnas (en orden). Las columnas de identificación siempre van primero.
 GRUPOS: dict[str, list[str]] = {
@@ -219,7 +220,7 @@ def render() -> None:
         st.info("Selecciona al menos un grupo de columnas.")
         return
 
-    st.dataframe(
+    con_alt(st.dataframe,
         vista[columnas],
         hide_index=True,
         width="stretch",

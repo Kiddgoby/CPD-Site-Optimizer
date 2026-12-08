@@ -60,10 +60,41 @@ def test_presupuesto_minimo_usa_el_suelo_mas_barato_y_avisa_si_no_llega():
     minimo = presupuesto_minimo(datos, 40, "colocation", 3)
     assert minimo["ine"] == "37274" and minimo["millones"] == pytest.approx(370)
     assert inversion(40, "colocation", 3, 500) == pytest.approx(370)
-    # el CPD más barato de todos: 1 MW, Tier I, el tipo con la obra más barata
-    assert cpd_mas_barato(datos)["millones"] == pytest.approx(7 * 0.5 + 0.75)
+    # el CPD más barato de todos: el más pequeño de cada tipo, Tier I. El hiperescala no
+    # puede bajar de 20 MW, así que gana un colocation de 1 MW: 8,5 × 0,5 + 0,75
+    barato_total = cpd_mas_barato(datos)
+    assert barato_total["tipo"] == "colocation" and barato_total["millones"] == pytest.approx(8.5 * 0.5 + 0.75)
     puntos = puntuar(datos)
     poco = evaluar(datos, Proyecto(mw=40, tipo="colocation", presupuesto=300), puntos)["presupuesto"]
     assert not poco["suficiente"] and poco["alcanza"] == 0
     justo = evaluar(datos, Proyecto(mw=40, tipo="colocation", presupuesto=400), puntos)["presupuesto"]
     assert justo["suficiente"] and justo["alcanza"] == 1
+
+
+def test_valores_irreales_se_rechazan_con_un_mensaje_claro():
+    for kw, texto in [(dict(tipo="hiperescala", mw=2), "hiperescala"), (dict(pue=1.0), "PUE"),
+                      (dict(mw=40, salas=1), "salas"), (dict(trafico_medio_gbps=10, trafico_pico_gbps=5), "pico"),
+                      (dict(personal=3), "personas"), (dict(vida_util=50), "vida útil"),
+                      (dict(mw=10, superficie_m2=100), "superficie")]:
+        with pytest.raises(ValueError, match=texto):
+            Proyecto(**kw)
+
+
+def test_caracteristicas_del_cpd_cambian_coste_retorno_e_inversion():
+    m = _municipio("09059", 466, 1)
+    m["razones"]["coste"]["valor_tasado_eur_m2"] = 1000
+    m["razones"]["conectividad"]["dist_ix_km"] = 300
+    datos = {"municipios": [m], "historico": {"precio_electricidad": {"valor": 80, "origen": "REE", "periodo": "2025"}}}
+    puntos = puntuar(datos)
+    base = evaluar(datos, Proyecto(mw=20), puntos)["municipios"][0]["simulacion"]
+    otro = evaluar(datos, Proyecto(mw=20, superficie_m2=10_000, personal=40, vida_util=25, trafico_medio_gbps=100,
+                                   trafico_pico_gbps=400, operadores=3, salas=2, tflops=1000),
+                   puntos)["municipios"][0]["simulacion"]
+    # suelo: 10.000 m² en vez de 20 × 1.500 = 30.000 m² → 20 M€ menos
+    assert base["capex_millones"] - otro["capex_millones"] == pytest.approx(20)
+    assert otro["coste_operativo"]["plantilla"]["min"] == 40
+    assert otro["coste_operativo"]["partidas"]["conectividad"]["min"] == pytest.approx(100_000 * 0.10 * 12)
+    assert otro["retorno"]["vida_util"] == {"min": 25, "max": 25}
+    c = otro["caracteristicas"]
+    assert c["mw_por_sala"] == 10 and c["avisos"]
+    assert "conectividad" not in base["coste_operativo"]["partidas"]

@@ -20,7 +20,7 @@ from __future__ import annotations
 from math import ceil
 
 from src.models.supuestos import (AGUA_EUR_M3, DIFERENCIAL_EMPRESA_EUR_MWH, MANTENIMIENTO_PCT_CAPEX, MARGEN_MAXIMO, PERSONAL, SALARIO_EUR,
-                                  SALARIO_INDICE_CCAA)
+                                  SALARIO_INDICE_CCAA, TRANSITO_EUR_MBPS_MES)
 
 
 def horquilla(minimo: float | None, maximo: float | None, margen: float = MARGEN_MAXIMO) -> dict | None:
@@ -59,16 +59,19 @@ def agua(agua_m3: float, ccaa: str, margen: float = MARGEN_MAXIMO) -> dict | Non
     return horquilla(agua_m3 * precio["min"], agua_m3 * precio["max"], margen)
 
 
-def plantilla(mw_it: float, tipo: str) -> dict:
-    """Personas necesarias: ratio por MW IT, nunca por debajo del mínimo para cubrir 24×7."""
+def plantilla(mw_it: float, tipo: str, personas: float = 0) -> dict:
+    """Personas necesarias: ratio por MW IT, nunca por debajo del mínimo para cubrir 24×7.
+    Si el usuario indica la plantilla, se usa esa."""
+    if personas:
+        return {"min": int(personas), "max": int(personas), "indicada": True}
     regla = PERSONAL[tipo]
     return {"min": max(regla["minimo"], ceil(mw_it * regla["por_mw"]["min"])),
             "max": max(regla["minimo"], ceil(mw_it * regla["por_mw"]["max"]))}
 
 
-def personal(mw_it: float, tipo: str, ccaa: str = "", margen: float = MARGEN_MAXIMO) -> dict:
+def personal(mw_it: float, tipo: str, ccaa: str = "", margen: float = MARGEN_MAXIMO, indicada: float = 0) -> dict:
     """Plantilla × coste por persona, ajustado por el nivel salarial de la comunidad."""
-    personas = plantilla(mw_it, tipo)
+    personas = plantilla(mw_it, tipo, indicada)
     indice = SALARIO_INDICE_CCAA.get(ccaa, 1.0)
     return horquilla(personas["min"] * SALARIO_EUR["min"] * indice,
                      personas["max"] * SALARIO_EUR["max"] * indice, margen)
@@ -81,17 +84,28 @@ def mantenimiento(capex_millones: float | None, margen: float = MARGEN_MAXIMO) -
     return horquilla(capex * MANTENIMIENTO_PCT_CAPEX["min"] / 100, capex * MANTENIMIENTO_PCT_CAPEX["max"] / 100, margen)
 
 
+def conectividad(trafico_medio_gbps: float, margen: float = MARGEN_MAXIMO) -> dict | None:
+    """Tránsito IP: tráfico medio contratado × precio por Mbps al mes × 12. None si no se indica tráfico."""
+    if not trafico_medio_gbps:
+        return None
+    mbps = trafico_medio_gbps * 1000
+    return horquilla(mbps * TRANSITO_EUR_MBPS_MES["min"] * 12, mbps * TRANSITO_EUR_MBPS_MES["max"] * 12, margen)
+
+
 def coste_operativo(simulacion: dict, mw_it: float, tipo: str, ccaa: str, historico: dict | None = None,
-                    margen: float = MARGEN_MAXIMO) -> dict:
+                    margen: float = MARGEN_MAXIMO, personas: float = 0, trafico_medio_gbps: float = 0) -> dict:
     """Partidas y total en €/año. El total es None si falta alguna partida."""
     partidas = {
         # Se paga la energía comprada a la red; la generación propia ya está descontada.
         "electricidad": electricidad(simulacion.get("energia_red_mwh", simulacion["energia_mwh"]),
                                      simulacion["precio"], historico, margen),
         "agua": agua(simulacion["agua_m3"], ccaa, margen),
-        "personal": personal(mw_it, tipo, ccaa, margen),
+        "personal": personal(mw_it, tipo, ccaa, margen, personas),
         # Solo la obra: el suelo no se mantiene.
         "mantenimiento": mantenimiento(mw_it * simulacion["capex_por_mw"], margen),
     }
+    transito = conectividad(trafico_medio_gbps, margen)
+    if transito:
+        partidas["conectividad"] = transito
     return {"partidas": partidas, "total": _sumar(list(partidas.values())),
-            "plantilla": plantilla(mw_it, tipo), "margen": margen}
+            "plantilla": plantilla(mw_it, tipo, personas), "margen": margen}

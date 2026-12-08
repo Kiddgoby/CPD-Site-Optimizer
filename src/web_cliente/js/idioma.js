@@ -32,6 +32,12 @@ function traducirLimpio(limpio) {
     if (!m) continue;
     return plantilla.replace(/\{(\d+)\}/g, (_, i) => (tipos[i - 1] === "t" ? trozo(m[i]) : m[i]));
   }
+  // Varias frases seguidas (p. ej. varios errores del formulario): se traducen una a una.
+  const frases = limpio.split(/(?<=\.)\s+/);
+  if (frases && frases.length > 1) {
+    const partes = frases.map((f) => f.trim()).filter(Boolean).map((f) => traducirLimpio(f));
+    if (partes.every((p) => p != null)) return partes.join(" ");
+  }
   // Sin frase conocida: al menos los trozos sueltos (unidades, orígenes).
   const suelto = trozo(limpio);
   return suelto !== limpio ? suelto : null;

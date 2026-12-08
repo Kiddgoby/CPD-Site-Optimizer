@@ -19,10 +19,11 @@ def _formulario(datos):
     with st.form("proyecto_cpd"):
         a, b, c = st.columns(3)
         mw = a.number_input("Potencia IT (MW)", 0.1, 2000.0, 20.0)
-        pue = b.number_input("PUE", 1.0, 5.0, 1.3, step=0.05)
-        carga = c.number_input("Carga media (%)", 0, 100, 75)
+        pue = b.number_input("PUE", 1.05, 3.0, 1.3, step=0.05)
+        carga = c.number_input("Carga media (%)", 10, 100, 75)
         refrigeracion = a.selectbox("Refrigeración", list(WUE),
-                                    format_func={"aire": "Aire exterior", "agua": "Evaporativa", "liquida": "Líquida"}.get)
+                                    format_func={"aire": "Aire exterior", "agua": "Evaporativa", "adiabatica": "Adiabática",
+                                                 "liquida": "Líquida", "inmersion": "Inmersión líquida"}.get)
         prioridad = b.selectbox("Prioridad", list(prioridades), format_func=prioridades.get)
         ambito = c.selectbox("Comunidad de búsqueda", ["", *comunidades],
                              format_func=lambda valor: valor or "Toda España")
@@ -39,11 +40,23 @@ def _formulario(datos):
             latencia = f.number_input("Latencia máxima al IX (ms, 0 = sin límite)", 0.0, 1000.0, 0.0)
             solar = d.number_input("Fotovoltaica propia (kWp)", 0.0, 5_000_000.0, 0.0)
             eolica = e.number_input("Eólica propia (MW)", 0.0, 5_000.0, 0.0)
+            st.caption("Características del CPD (0 = sin indicar)")
+            g, h, i = st.columns(3)
+            superficie = g.number_input("Superficie construida (m²)", 0.0, 40_000_000.0, 0.0)
+            salas = h.number_input("Salas técnicas", 0, 1000, 0)
+            pb = i.number_input("Almacenamiento (PB)", 0.0, 1_000_000.0, 0.0)
+            tflops = g.number_input("Capacidad de proceso (TFLOPS)", 0.0, 1e12, 0.0)
+            medio = h.number_input("Tráfico medio (Gbps)", 0.0, 100_000.0, 0.0)
+            pico = i.number_input("Tráfico pico (Gbps)", 0.0, 100_000.0, 0.0)
+            operadores = g.number_input("Operadores de red", 0, 30, 0)
+            vida = h.number_input("Vida útil (años)", 0, 30, 0)
+            personas = i.number_input("Personal (personas)", 0, 100_000, 0)
         if st.form_submit_button("Calcular escenario") or "proyecto_cpd_datos" not in st.session_state:
             try:
                 st.session_state["proyecto_cpd_datos"] = Proyecto(
                     mw, pue, carga, refrigeracion, prioridad, ambito, renovable, tipo, presupuesto,
-                    tier, racks, kw_rack, servidores, w_servidor, solar, eolica, latencia)
+                    tier, racks, kw_rack, servidores, w_servidor, solar, eolica, latencia,
+                    superficie, salas, pb, tflops, medio, pico, operadores, vida, personas)
             except ValueError as error:
                 st.error(str(error))
                 st.session_state.setdefault("proyecto_cpd_datos", Proyecto())

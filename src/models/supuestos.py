@@ -203,3 +203,40 @@ EOLICA_FACTOR_CAPACIDAD = {"min": 0.20, "max": 0.22, "fuente": "REE y AEE 2024-2
 # mediana de 3,1× sobre el vacío medida en arXiv 1811.10737.
 FIBRA_KM_POR_MS = 200
 FACTOR_RUTA = {"min": 1.2, "max": 2.0}
+
+# --- Entradas del formulario: valores realistas -----------------------------
+# Tamaño de cada tipo de CPD en MW IT [C]. La obra por MW de cada tipo (CAPEX_MW en
+# escenarios.py) ya supone ese tamaño: un hiperescala de 1 MW saldría «barato» sin existir.
+# Edge: de un contenedor de 100 kW a unos pocos MW. Hiperescala: campus de decenas o
+# cientos de MW (los proyectos de Aragón y Madrid van de 30 a más de 300 MW).
+MW_TIPO = {
+    "edge": {"min": 0.1, "max": 5},
+    "empresa": {"min": 0.5, "max": 50},
+    "colocation": {"min": 1, "max": 300},
+    "hiperescala": {"min": 20, "max": 2000},
+}
+
+# Límites de cada entrada del formulario [C]: lo que se sale de aquí no es un CPD real.
+LIMITES = {
+    "pue": {"min": 1.05, "max": 3.0},            # el mejor PUE publicado ronda 1,06-1,1; la media mundial 1,56 (Uptime 2024) [S]
+    "carga": {"min": 10, "max": 100},            # %: por debajo del 10 % el centro está prácticamente vacío
+    "kw_por_rack": {"min": 1, "max": 150},       # de un armario de red (1 kW) a uno de IA refrigerado por líquido
+    "w_por_servidor": {"min": 50, "max": 15000},  # de un microservidor a uno de 8 GPU
+    "superficie_m2_por_mw": {"min": 300, "max": 20000},  # m² construidos por MW IT: 300 en salas de IA muy densas
+    "mw_por_sala": {"max": 20},                  # una sala técnica grande tiene unos 5-20 MW IT
+    "trafico_gbps": {"min": 0.1, "max": 100000},
+    "operadores": {"min": 1, "max": 30},
+    "vida_util": {"min": 5, "max": 30},          # años: los equipos se renuevan; el edificio dura 20-30
+    "latencia_ms": {"min": 0.5, "max": 1000},
+}
+
+# Agua por kWh IT de los dos sistemas nuevos de refrigeración [C], junto a los de la beta.
+# Adiabática: enfría con aire y solo moja el intercambiador los días de calor.
+# Inmersión: los servidores van sumergidos en un líquido que no se evapora.
+WUE_NUEVAS = {"adiabatica": 0.5, "inmersion": 0.02}
+
+# Tránsito IP (conexión a internet contratada) en € por Mbps al mes [C], según el tráfico medio.
+# Precios de mercado europeos de 2024-2025 para grandes volúmenes, de 0,10 a 0,50 €/Mbps.
+TRANSITO_EUR_MBPS_MES = {"min": 0.10, "max": 0.50}
+# Más allá de esta distancia a un punto neutro (IX) es difícil tener varios operadores [C].
+IX_KM_VARIOS_OPERADORES = 100

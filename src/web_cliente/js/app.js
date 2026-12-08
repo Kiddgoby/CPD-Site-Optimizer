@@ -23,7 +23,8 @@ async function leerConfig() {
 }
 
 const TIPOS = { edge: "edge", empresa: "de empresa", colocation: "colocation", hiperescala: "hiperescala" };
-const FRIO = { aire: "aire exterior", agua: "refrigeración evaporativa", liquida: "refrigeración líquida" };
+const FRIO = { aire: "aire exterior", agua: "refrigeración evaporativa", adiabatica: "refrigeración adiabática",
+  liquida: "refrigeración líquida", inmersion: "refrigeración por inmersión" };
 
 function leerProyecto() {
   const f = $("#proyecto");
@@ -44,6 +45,15 @@ function leerProyecto() {
     solar_kwp: num("solar_kwp", 0),
     eolica_mw: num("eolica_mw", 0),
     latencia_max_ms: num("latencia_max_ms", 0),
+    superficie_m2: num("superficie_m2", 0),
+    salas: num("salas", 0),
+    almacenamiento_pb: num("almacenamiento_pb", 0),
+    tflops: num("tflops", 0),
+    trafico_medio_gbps: num("trafico_medio_gbps", 0),
+    trafico_pico_gbps: num("trafico_pico_gbps", 0),
+    operadores: num("operadores", 0),
+    vida_util: num("vida_util", 0),
+    personal: num("personal", 0),
   };
 }
 
