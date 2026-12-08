@@ -259,6 +259,7 @@ entender la proyección.
 - [Impacto local: electricidad y agua frente al consumo de la zona](docs/22_impacto_local.md)
 - [Entradas avanzadas del simulador: Tier, racks, generación propia y latencia](docs/23_entradas_simulador.md)
 - [Riesgo regulatorio: criterio del índice y avisos del RD 1032/2026](docs/24_riesgo_regulatorio.md)
+- [Glosario de términos y supuestos (qué incluye cada cifra)](docs/25_glosario_supuestos.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta

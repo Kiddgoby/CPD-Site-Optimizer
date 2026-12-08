@@ -172,6 +172,24 @@ body[data-rail="mini"] .proyecto::after {
 .campo { border: 0; margin: 0; padding: 0; min-width: 0; }
 .campo label, .campo legend { display: block; font-size: var(--t-s); font-weight: 600; margin-bottom: 8px; padding: 0; }
 .campo--fila { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; align-items: end; }
+/* Ayudas del formulario: botón «?» y explicación corta en gris */
+.campo__titulo { display: flex; align-items: center; gap: 8px; margin-bottom: 8px; }
+.campo .campo__titulo label { margin-bottom: 0; }
+.ayuda {
+  flex: none; display: inline-grid; place-items: center;
+  width: 20px; height: 20px; padding: 0; margin-left: 6px; vertical-align: 1px;
+  border: 1px solid var(--linea); border-radius: 50%; background: #fff; cursor: pointer;
+  font-size: .72rem; font-weight: 700; line-height: 1; color: var(--cota);
+}
+.campo__titulo .ayuda { margin-left: 0; }
+.ayuda:hover { border-color: var(--cota); }
+.ayuda[aria-expanded="true"] { background: var(--tinta); border-color: var(--tinta); color: #fff; }
+.campo__ayuda, .campo__opcion { margin-top: 8px; font-size: var(--t-xs); line-height: 1.45; color: var(--cota); }
+.campo__opcion:empty { display: none; }
+/* Qué incluye cada supuesto, plegado bajo cada sección de resultados */
+.explica { margin-top: 14px; font-size: var(--t-xs); color: var(--cota); }
+.explica summary { cursor: pointer; font-weight: 600; color: var(--tinta); }
+.explica ul { margin: 8px 0 0; padding-left: 1.1em; display: grid; gap: 6px; }
 .avanzadas > summary { cursor: pointer; font-size: var(--t-s); font-weight: 600; padding: 4px 0; }
 .avanzadas[open] > summary { margin-bottom: 12px; }
 .avanzadas > .campo, .avanzadas > .proyecto__nota { margin-bottom: 14px; }

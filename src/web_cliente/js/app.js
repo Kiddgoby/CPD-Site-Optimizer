@@ -3,6 +3,7 @@
 // 2) resultado: formulario plegable, mapa grande y columna de razones.
 import CONFIG_BASE from "./config.js";
 import { iniciarEscenas } from "./escenas.js";
+import { explicarFormulario } from "./explicaciones.js";
 import { crearMapa } from "./mapa.js";
 import { pintarPorque } from "./porque.js";
 import { cargarResultados, consultarEscenario, cerca } from "./resultados.js";
@@ -57,6 +58,8 @@ async function iniciar() {
   const escenas = iniciarEscenas({
     lienzo: $("#escenas-lienzo"), texto: $("#escenas-texto"), pasos: $("#escenas-pasos"), fotos: config.fotosCPD,
   });
+
+  explicarFormulario($("#proyecto"));
 
   // Barra y número de potencia sincronizados.
   const rango = $("#mw-rango"), mw = $("#mw");
