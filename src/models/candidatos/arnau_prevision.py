@@ -15,6 +15,14 @@ F1 (demanda) entra en la tarea `demanda` que ya existe. F2-F5 son tareas nuevas
 (precio_mensual, co2, gas, agua) que leen los ficheros de su ETL
 (python -m src.etl.series_modelos, en su rama). Mientras esos ficheros no
 existan, la prueba lo apunta como "sin datos" y sigue con el resto.
+
+F6 (clima) en su rama se ajusta en los 150 puntos de NASA POWER a la vez. Aquí
+se aplica la misma idea a la serie media de España, que es lo que miden las
+tareas `temperatura` y `calor_extremo`: base = climatología de cada mes +
+tendencia lineal anual (las dos con lo que recibe el modelo) y gradient
+boosting sobre la anomalía respecto a esa base, recursivo. La base sola entra
+también como referencia sin modelo (`climatologia_tendencia`), que es la que
+usa su rama para decidir si el modelo compensa.
 """
 import numpy as np
 import pandas as pd
@@ -62,6 +70,48 @@ def gradient_boosting(params, atipicos=None):
     return predecir
 
 
+# ---------------------------------------------------------------- F6 clima
+PARAMS_CLIMA = dict(learning_rate=0.05, max_leaf_nodes=15, min_samples_leaf=40, l2_regularization=1.0,
+                    max_iter=300)   # los que eligió su validación para temperatura y días de más de 35 °C
+
+
+def _base_clima(historia, idx):
+    """Climatología de cada mes + tendencia lineal de las medias anuales (años completos de la historia)."""
+    meses = historia.index.month
+    clim = historia.groupby(meses).mean().reindex(range(1, 13)).to_numpy()
+    anual = historia.groupby(historia.index.year).agg(["mean", "size"])
+    anual = anual[anual["size"] == 12]["mean"]
+    t = anual.index.to_numpy(float)
+    tc = t - t.mean()
+    pendiente = float((anual.to_numpy() - anual.mean()) @ tc / (tc @ tc)) if len(t) > 2 else 0.0
+    return clim[idx.month - 1] + pendiente * (idx.year.to_numpy() - t.mean())
+
+
+def climatologia_tendencia(historia, h):
+    idx = pd.date_range(historia.index[-1], periods=h + 1, freq="MS")[1:]
+    return _base_clima(historia, idx)
+
+
+def _fila_clima(A, t, mes, clim_mes):
+    return [mes, clim_mes, A[t - 1], A[t - 2], A[t - 3], A[t - 12], np.mean(A[t - 12:t])]
+
+
+def gradient_boosting_clima(params=PARAMS_CLIMA):
+    def predecir(historia, h):
+        idx = historia.index.append(pd.date_range(historia.index[-1], periods=h + 1, freq="MS")[1:])
+        base = _base_clima(historia, idx)
+        clim = historia.groupby(historia.index.month).mean().reindex(range(1, 13)).to_numpy()
+        n = len(historia)
+        A = np.concatenate([historia.to_numpy(float) - base[:n], np.full(h, np.nan)])
+        X = np.array([_fila_clima(A, t, idx[t].month, clim[idx[t].month - 1]) for t in range(12, n)], float)
+        y = A[12:n]
+        modelo = HistGradientBoostingRegressor(random_state=SEMILLA, categorical_features=[0], **params).fit(X, y)
+        for t in range(n, n + h):
+            A[t] = modelo.predict(np.array([_fila_clima(A, t, idx[t].month, clim[idx[t].month - 1])]))[0]
+        return base[n:] + A[n:]
+    return predecir
+
+
 def _serie_silver(fichero, columna, nombre):
     def cargar():
         d = pd.read_parquet(PROCESSED_DIR / fichero)
@@ -100,3 +150,10 @@ CANDIDATOS = [
     {"tarea": "agua", "nombre": "gradient_boosting", "predecir": gradient_boosting(_params(0.1, 15, 5)),
      "descripcion": "Gradient boosting recursivo (F4)"},
 ]
+for _t, _var in (("temperatura", "temperatura media"), ("calor_extremo", "días de más de 35 °C")):
+    CANDIDATOS += [
+        {"tarea": _t, "nombre": "gradient_boosting_clima", "predecir": gradient_boosting_clima(),
+         "descripcion": f"Gradient boosting sobre la anomalía respecto a climatología + tendencia (F6, {_var})"},
+        {"tarea": _t, "nombre": "climatologia_tendencia", "predecir": climatologia_tendencia, "sin_modelo": True,
+         "descripcion": "Media de cada mes + tendencia lineal anual (la referencia de F6)"},
+    ]

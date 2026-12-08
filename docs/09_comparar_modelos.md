@@ -21,6 +21,28 @@ todos los clasificadores y verifica la cobertura de INE. La opción
 `--corte-demanda AAAA-MM` fija el último mes confirmado para todos los
 candidatos de demanda. CatBoost requiere `requirements-catboost.txt`.
 
+## Validación con varios cortes
+
+Una sola ventana de validación puede dar un ganador por suerte: en demanda, por
+ejemplo, el 20 % de validación cae justo en la crisis de precios de 2022. Por
+eso hay una segunda comprobación, también dentro del 80 % de validación (la
+prueba no se toca):
+
+```bash
+python -m src.models.robustez --movilidad data/gold/features_movilidad.parquet
+```
+
+- **Series y población:** 3 orígenes repartidos entre el 40 % y el 60 % de la
+  serie; en cada uno se entrena con lo anterior y se predice lo mismo que en la
+  validación oficial. Se compara el RMSE medio. El último origen es el oficial.
+- **Viabilidad:** los 4 grupos de provincias que no son prueba se turnan como
+  validación, así la PR-AUC se calcula con 67 municipios con CPD en vez de 16.
+
+Un modelo se queda si mejora la mejor referencia un 5 % en la validación
+oficial **y** también en la de varios cortes. El resultado está en
+[comparacion/robustez.md](comparacion/robustez.md) y la decisión final, con el
+porqué de cada tarea, en [comparacion/eleccion_modelos.md](comparacion/eleccion_modelos.md).
+
 ## Cómo añadir tus modelos
 
 1. Copia `src/models/candidatos/_plantilla.py` como
