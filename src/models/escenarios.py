@@ -81,7 +81,7 @@ def _prevision_anual(datos: dict, clave: str, ambito: str, unidad: str):
     prevision = datos.get("previsiones", {}).get(clave, {}).get(ambito, {})
     if prevision.get("ambito") != ambito or prevision.get("unidad") != unidad:
         return None
-    serie = prevision.get("serie", [])[:12]
+    serie = sorted(prevision.get("serie", []), key=lambda fila: fila["mes"])[:12]
     meses = [pd.Period(fila["mes"], freq="M") for fila in serie]
     if len(meses) != 12 or any(b != a + 1 for a, b in zip(meses, meses[1:])):
         return None
@@ -89,8 +89,16 @@ def _prevision_anual(datos: dict, clave: str, ambito: str, unidad: str):
     if any(v is None or not isfinite(v) for v in valores):
         return None
     horas = [mes.days_in_month * 24 for mes in meses]
-    return {"valor": sum(v * h for v, h in zip(valores, horas)) / sum(horas),
-            "origen": f"Previsión · {prevision['origen']}", "periodo": f"{meses[0]} a {meses[-1]}"}
+
+    def media(clave):
+        datos = [fila.get(clave) for fila in serie]
+        if any(v is None or not isfinite(v) for v in datos):
+            return None
+        return sum(v * h for v, h in zip(datos, horas)) / sum(horas)
+
+    return {"valor": media("valor"), "p10": media("p10"), "p90": media("p90"),
+            "origen": f"Previsión · {prevision['origen']}", "periodo": f"{meses[0]} a {meses[-1]}",
+            "ambito": ambito}
 
 
 def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | None) -> dict:
@@ -122,18 +130,18 @@ def evaluar(datos: dict, proyecto: Proyecto, puntuaciones: pd.DataFrame) -> dict
         pesos[proyecto.prioridad] = 2
     pesos = {clave: peso / sum(pesos.values()) for clave, peso in pesos.items()}
     prevision = partial(_prevision_anual, datos)
-    precio = (prevision("precio_electricidad", "España", "€/MWh")
-              or datos.get("historico", {}).get("precio_electricidad"))
-    factores = {
-        ccaa: prevision("factor_emision", ccaa, "kg CO2/MWh")
-        for ccaa in {fila["ccaa"] for fila in datos["municipios"]}
-    }
+    comunidades = {fila["ccaa"] for fila in datos["municipios"]}
+    # Orden de preferencia: previsión de la comunidad, previsión nacional, histórico.
+    precio_nacional = (prevision("precio_electricidad", "España", "€/MWh")
+                       or datos.get("historico", {}).get("precio_electricidad"))
+    precios = {ccaa: prevision("precio_electricidad", ccaa, "€/MWh") or precio_nacional for ccaa in comunidades}
+    factores = {ccaa: prevision("factor_emision", ccaa, "kg CO2/MWh") for ccaa in comunidades}
     resultados = []
     for fila in datos["municipios"]:
         if proyecto.ambito and fila["ccaa"] != proyecto.ambito:
             continue
         ine = fila["ine"]
-        calculo = simular(fila, proyecto, precio, factores[fila["ccaa"]])
+        calculo = simular(fila, proyecto, precios[fila["ccaa"]], factores[fila["ccaa"]])
         pct = fila["razones"]["energia"]["pct_generacion_sin_emisiones"]
         valores = puntuaciones.loc[ine]
         cobertura = sum(pesos[clave] for clave in REGLAS if pd.notna(valores[clave]))

@@ -253,6 +253,7 @@ entender la proyección.
 - [Previsión de la demanda eléctrica a diez años](docs/12_demanda_yixin.md)
 - [Tabla de resultados común entre modelos y aplicación](docs/17_tabla_resultados.md)
 - [Registro de errores y aprendizajes](docs/18_registro_errores.md)
+- [Previsiones por comunidad para el simulador](docs/19_previsiones_por_comunidad.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta

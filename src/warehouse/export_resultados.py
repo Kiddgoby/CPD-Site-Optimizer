@@ -71,13 +71,16 @@ def _previsiones_factores(gold: Path) -> dict:
         ruta = gold / f"prevision_{clave}.parquet"
         if not ruta.is_file():
             continue
-        tabla = pd.read_parquet(ruta, columns=["ambito", "mes", "valor"])
+        tabla = pd.read_parquet(ruta)
+        bandas = [c for c in ("p10", "p90") if c in tabla]
+        tabla = tabla[["ambito", "mes", "valor", *bandas, *(["origen"] if "origen" in tabla else [])]].copy()
         tabla["mes"] = pd.to_datetime(tabla["mes"]).dt.to_period("M").astype(str)
         if tabla.duplicated(["ambito", "mes"]).any():
             raise ValueError(f"Hay meses duplicados para un ámbito en {ruta.name}")
         previsiones[clave] = {
-            ambito: {"ambito": ambito, "unidad": unidad, "origen": ruta.name,
-                     "serie": _registros(filas.sort_values("mes")[["mes", "valor"]])}
+            ambito: {"ambito": ambito, "unidad": unidad,
+                     "origen": str(filas["origen"].iloc[0]) if "origen" in filas else ruta.name,
+                     "serie": _registros(filas.sort_values("mes")[["mes", "valor", *bandas]])}
             for ambito, filas in tabla.groupby("ambito")
         }
     return previsiones
