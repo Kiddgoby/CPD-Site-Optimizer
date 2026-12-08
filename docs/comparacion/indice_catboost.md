@@ -54,7 +54,7 @@ capacidad de ejecutar proyectos concretos requiere validación adicional.
 
 Desde la raíz, instala `requirements-catboost.txt` y prepara los Parquet
 del dashboard, `features_modelo.parquet` y
-[la movilidad Gold](../09_catboost_yixin.md#7-archivos-ejecución-y-evidencia).
+[la movilidad Gold](../10_catboost_movilidad.md#7-archivos-ejecución-y-evidencia).
 
 ```powershell
 python -m src.models.comparar_indice --salida data/gold/comparacion_indice_catboost.json

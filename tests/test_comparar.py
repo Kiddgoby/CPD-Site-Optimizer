@@ -184,3 +184,21 @@ def test_candidatos_de_arnau_con_series_inventadas(tmp_path, monkeypatch):
     assert len(ap.TAREAS["agua"]["cargar"]()) == 150
     with pytest.raises(ValueError):
         ap.gradient_boosting(ap._params(0.1, 7, 10))(s.iloc[:100] - 100, 12)          # valores <= 0: no hay logaritmo
+
+
+def test_modelo_que_falla_no_se_confunde_con_tarea_sin_candidatos():
+    f = _fila("gb", 0)
+    f.pop("val"); f.pop("prueba"); f["error"] = "ValueError: historia demasiado corta"
+    d = cmp.decidir("serie", [_fila("ref", 10, True), f])
+    assert d["es_modelo"] is False and "no se pueden evaluar" in d["motivo"] and "gb" in d["motivo"]
+
+
+def test_clima_de_arnau_con_serie_inventada():
+    from src.models.candidatos import arnau_prevision as ap
+    s = _serie(240).asfreq("MS")
+    base = ap.climatologia_tendencia(s, 24)
+    gb = ap.gradient_boosting_clima()(s, 24)
+    assert base.shape == gb.shape == (24,) and np.isfinite(gb).all()
+    real = 20 + 10 * np.sin(2 * np.pi * np.asarray(pd.date_range(s.index[-1], periods=25, freq="MS")[1:].month) / 12) \
+        + 0.1 * np.arange(240, 264)
+    assert np.abs(base - real).mean() < 1.5          # climatología + tendencia sigue la serie

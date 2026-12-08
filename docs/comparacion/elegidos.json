@@ -1,0 +1,134 @@
+[
+  {
+    "tarea": "temperatura",
+    "tipo": "serie",
+    "referencia": "climatologia_tendencia",
+    "metodo": "sarima",
+    "autor": "Marc",
+    "es_modelo": true,
+    "mejora_cortes_pct": 0.68,
+    "mejora_oficial_pct": -0.27,
+    "veredicto": "empate: se usa el modelo"
+  },
+  {
+    "tarea": "lluvia",
+    "tipo": "serie",
+    "referencia": "media_mensual",
+    "metodo": "media_mensual",
+    "autor": "referencia",
+    "es_modelo": false,
+    "mejor_modelo": "holt_winters",
+    "mejora_cortes_pct": -0.41,
+    "veredicto": "los modelos son peores"
+  },
+  {
+    "tarea": "calor_extremo",
+    "tipo": "serie",
+    "referencia": "media_mensual",
+    "metodo": "sarima",
+    "autor": "Marc",
+    "es_modelo": true,
+    "mejora_cortes_pct": 1.6,
+    "mejora_oficial_pct": 0.29,
+    "veredicto": "empate: se usa el modelo"
+  },
+  {
+    "tarea": "humedad",
+    "tipo": "serie",
+    "referencia": "media_mensual",
+    "metodo": "regresion_tendencia",
+    "autor": "Marc",
+    "es_modelo": true,
+    "mejora_cortes_pct": 1.44,
+    "mejora_oficial_pct": 4.5,
+    "veredicto": "empate: se usa el modelo"
+  },
+  {
+    "tarea": "precio",
+    "tipo": "serie",
+    "referencia": "media_historica",
+    "metodo": "media_historica",
+    "autor": "referencia",
+    "es_modelo": false,
+    "mejor_modelo": "holt_winters_semanal",
+    "mejora_cortes_pct": -13.02,
+    "veredicto": "los modelos son peores"
+  },
+  {
+    "tarea": "demanda",
+    "tipo": "serie",
+    "referencia": "media_mensual",
+    "metodo": "sarima_log",
+    "autor": "Yixin",
+    "es_modelo": true,
+    "mejora_cortes_pct": 2.06,
+    "mejora_oficial_pct": -20.47,
+    "veredicto": "empate: se usa el modelo"
+  },
+  {
+    "tarea": "poblacion",
+    "tipo": "panel",
+    "referencia": "ultimo_valor",
+    "metodo": "regresion_global",
+    "autor": "Marc",
+    "es_modelo": true,
+    "mejora_cortes_pct": 7.6,
+    "mejora_oficial_pct": 10.04,
+    "veredicto": "gana claro"
+  },
+  {
+    "tarea": "viabilidad",
+    "tipo": "clasificacion",
+    "referencia": "ordenar_por_poblacion",
+    "metodo": "catboost",
+    "autor": "Yixin",
+    "es_modelo": true,
+    "mejora_cortes_pct": 1.51,
+    "mejora_oficial_pct": 4.38,
+    "veredicto": "empate: se usa el modelo"
+  },
+  {
+    "tarea": "precio_mensual",
+    "tipo": "serie",
+    "referencia": "media_mensual",
+    "metodo": "media_mensual",
+    "autor": "referencia",
+    "es_modelo": false,
+    "mejor_modelo": null,
+    "mejora_cortes_pct": null,
+    "veredicto": "el modelo no se puede entrenar con estos datos"
+  },
+  {
+    "tarea": "co2",
+    "tipo": "serie",
+    "referencia": "ingenuo_estacional",
+    "metodo": "gradient_boosting",
+    "autor": "Arnau",
+    "es_modelo": true,
+    "mejora_cortes_pct": 6.64,
+    "mejora_oficial_pct": -5.51,
+    "veredicto": "empate: se usa el modelo"
+  },
+  {
+    "tarea": "gas",
+    "tipo": "serie",
+    "referencia": "media_mensual_3a",
+    "metodo": "media_mensual_3a",
+    "autor": "referencia",
+    "es_modelo": false,
+    "mejor_modelo": "gradient_boosting",
+    "mejora_cortes_pct": -0.68,
+    "veredicto": "los modelos son peores"
+  },
+  {
+    "tarea": "agua",
+    "tipo": "serie",
+    "referencia": "ingenuo_estacional",
+    "metodo": "ingenuo_estacional",
+    "autor": "referencia",
+    "es_modelo": false,
+    "mejor_modelo": "gradient_boosting",
+    "mejora_cortes_pct": -36.69,
+    "veredicto": "los modelos son peores"
+  }
+]

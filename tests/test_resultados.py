@@ -165,4 +165,7 @@ def test_medias_criterio_dos_zonas():
 def test_tabla_real_cumple_el_contrato():
     t = contrato.leer()
     assert len(t) > 8000
-    assert t["datos_faltantes"].max() <= 3
+    # Con la fórmula de viabilidad (~106 variables) faltan de media ~1 dato por municipio;
+    # solo tres agrupaciones de municipios sin padrón propio pasan de 30.
+    assert t["datos_faltantes"].mean() <= 3
+    assert (t["datos_faltantes"] > 12).sum() <= 5

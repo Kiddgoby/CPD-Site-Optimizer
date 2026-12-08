@@ -1,0 +1,85 @@
+"""Tests de la fórmula de viabilidad (src/models/viabilidad.py) con datos inventados."""
+import numpy as np
+import pandas as pd
+import pytest
+
+from src.models import viabilidad as v
+
+
+def test_todas_las_variables_tienen_papel_valido():
+    for var, (papel, bloque, sentido, fuente, desc) in v.VARIABLES.items():
+        assert papel in v.PAPELES, var
+        assert (bloque in v.BLOQUES) == (papel in ("nota", "eliminatoria")), var
+        assert sentido in (-1, 0, 1) and (sentido != 0) == (papel in ("nota", "eliminatoria")), var
+        assert fuente and desc, var
+    assert set(v.PESOS) == set(v.BLOQUES)
+
+
+def test_ninguna_variable_de_cpd_existentes_puntua():
+    for var, (papel, *_ ) in v.VARIABLES.items():
+        if "cpd" in var or "hiperescala" in var or "peeringdb" in var:
+            assert papel == "comprobacion", var
+
+
+def _tabla(n=50, semilla=0):
+    rng = np.random.default_rng(semilla)
+    t = pd.DataFrame({"ine": [f"{i:05d}" for i in range(n)]})
+    for var in v.VARIABLES:
+        if var != "ine":
+            t[var] = rng.normal(size=n)
+    return t
+
+
+def test_notas_en_0_100_y_sentido():
+    t = _tabla()
+    t["mw_libres_max_50km"] = np.arange(len(t))          # más es mejor
+    t["dist_nudo_ree_km"] = np.arange(len(t))            # menos es mejor
+    notas = v.calcular(t)
+    cols = [c for c in notas if c.startswith("nota_")]
+    assert notas[cols].stack().between(0, 100).all()
+    p_mw = v.percentil(t["mw_libres_max_50km"], +1)
+    p_dist = v.percentil(t["dist_nudo_ree_km"], -1)
+    assert p_mw.iloc[-1] == 100 and p_dist.iloc[0] == 100
+    assert notas.attrs["variables_usadas"] == sum(len(x) for x in v.variables_nota().values())
+
+
+def test_dato_que_falta_ni_premia_ni_castiga():
+    t = _tabla()
+    t.loc[0, "pct_ftth"] = np.nan
+    notas = v.calcular(t)
+    assert notas.loc[0, "datos_faltantes"] == 1
+
+
+def test_eliminatorias():
+    ok = {"mw_libres_max_50km": 100.0, "bws_score": 4.5, "pct_inundable_t100": 10.0}
+    assert v.eliminatorias(ok, 26, "aire") == []
+    assert any("agua" in f for f in v.eliminatorias(ok, 26, "agua"))
+    assert any("red" in f for f in v.eliminatorias(ok, 130, "aire"))
+    assert any("inundable" in f for f in v.eliminatorias({**ok, "pct_inundable_t100": 60.0}, 26, "aire"))
+    assert any("sin dato" in f for f in v.eliminatorias({**ok, "mw_libres_max_50km": np.nan}, 26, "aire"))
+
+
+def test_veredicto():
+    assert v.veredicto(90, ["la red no tiene capacidad"])["veredicto"] == "no viable"
+    assert v.veredicto(90, [], van_optimista=-1e6, van_pesimista=-5e6)["veredicto"] == "no viable"
+    r = v.veredicto(90, [], van_optimista=5e6, van_pesimista=-5e6, notas={"agua": 70, "clima": 60})
+    assert r["veredicto"] == "viable" and r["avisos"]
+    r = v.veredicto(90, [], van_optimista=5e6, notas={"agua": 10})
+    assert r["veredicto"] == "viable con condiciones" and "agua" in r["motivos"][0]
+    assert v.veredicto(40, [], van_optimista=5e6)["veredicto"] == "viable con condiciones"
+
+
+def test_evaluar_proyecto_con_fila_del_simulador():
+    fila = {"indice": 80.0, "puntuaciones": {"energia": 70, "agua": 60},
+            "razones": {"energia": {"mw_libres_max_50km": 200}, "agua": {"bws_score": 2.0},
+                        "riesgo": {"pct_inundable_t100": 0.0}}}
+    sim = {"retorno": {"optimista": {"van": 1e7}, "pesimista": {"van": -1e7}}}
+    r = v.evaluar_proyecto(fila, sim, 26, "aire")
+    assert r["veredicto"] == "viable" and r["nota_global"] == 80.0
+    assert v.evaluar_proyecto(fila, sim, 260, "aire")["veredicto"] == "no viable"
+
+
+def test_documentacion_se_genera(tmp_path):
+    ruta = v.documentar(tmp_path / "variables.md")
+    texto = ruta.read_text(encoding="utf-8")
+    assert "Por fuente descargada" in texto and "mw_libres_max_50km" in texto

@@ -1,5 +1,5 @@
 {
-  "generado": "2026-12-07T03:56:05",
+  "generado": "2026-12-08T19:19:26",
   "reparto": [
     0.6,
     0.2,
@@ -8,7 +8,8 @@
   "mejora_minima": 0.05,
   "autores": [
     "Arnau",
-    "Marc"
+    "Marc",
+    "Yixin"
   ],
   "tareas": [
     {
@@ -59,7 +60,7 @@
             "sesgo": -0.6173037037037038
           },
           "segundos": 0.0,
-          "puesto": 6
+          "puesto": 8
         },
         {
           "tarea": "temperatura",
@@ -83,7 +84,7 @@
             "sesgo": -1.0166931712962963
           },
           "segundos": 0.0,
-          "puesto": 5
+          "puesto": 6
         },
         {
           "tarea": "temperatura",
@@ -111,27 +112,76 @@
         },
         {
           "tarea": "temperatura",
+          "candidato": "gradient_boosting_clima",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "descripcion": "Gradient boosting sobre la anomalía respecto a climatología + tendencia (F6, temperatura media)",
+          "origen": "src.models.candidatos.arnau_prevision",
+          "val": {
+            "mae": 0.9298768560358983,
+            "rmse": 1.1620487945548317,
+            "mape": 6.991138743125639,
+            "r2": 0.9565214697884756,
+            "sesgo": -0.5666328156235674
+          },
+          "prueba": {
+            "mae": 1.1069440540865125,
+            "rmse": 1.3884341474298703,
+            "mape": 7.378324918962592,
+            "r2": 0.9376588048669136,
+            "sesgo": -0.8671594736714777
+          },
+          "segundos": 0.68,
+          "puesto": 7,
+          "mejora_pct": -10.53
+        },
+        {
+          "tarea": "temperatura",
+          "candidato": "climatologia_tendencia",
+          "autor": "Arnau",
+          "sin_modelo": true,
+          "descripcion": "Media de cada mes + tendencia lineal anual (la referencia de F6)",
+          "origen": "src.models.candidatos.arnau_prevision",
+          "val": {
+            "mae": 0.8549574968865064,
+            "rmse": 1.0645880324358097,
+            "mape": 6.4104248069000285,
+            "r2": 0.963508704244295,
+            "sesgo": -0.46825290400565617
+          },
+          "prueba": {
+            "mae": 0.9546846814143852,
+            "rmse": 1.1829194232376996,
+            "mape": 6.569477186410923,
+            "r2": 0.9547483023193739,
+            "sesgo": -0.6344805517310785
+          },
+          "segundos": 0.01,
+          "puesto": 3
+        },
+        {
+          "tarea": "temperatura",
           "candidato": "regresion_tendencia",
           "autor": "Marc",
           "sin_modelo": false,
           "descripcion": "Regresión lineal: tendencia + mes",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 0.8549574968865636,
-            "rmse": 1.0645880324358992,
-            "mape": 6.4104248069003695,
-            "r2": 0.9635087042442889,
-            "sesgo": -0.4682529040058206
+            "mae": 0.8549574968865125,
+            "rmse": 1.0645880324358155,
+            "mape": 6.410424806900086,
+            "r2": 0.9635087042442947,
+            "sesgo": -0.4682529040056487
           },
           "prueba": {
-            "mae": 0.9546846814143662,
-            "rmse": 1.182919423237678,
-            "mape": 6.569477186410815,
-            "r2": 0.9547483023193756,
-            "sesgo": -0.6344805517310399
+            "mae": 0.9546846814144025,
+            "rmse": 1.1829194232377203,
+            "mape": 6.569477186411023,
+            "r2": 0.9547483023193724,
+            "sesgo": -0.6344805517311151
           },
-          "segundos": 0.01,
-          "puesto": 3,
+          "segundos": 0.02,
+          "puesto": 4,
           "mejora_pct": -1.26
         },
         {
@@ -142,21 +192,21 @@
           "descripcion": "Holt-Winters aditivo con tendencia amortiguada",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 0.864696996223638,
-            "rmse": 1.0799014390503259,
-            "mape": 6.464701227954494,
-            "r2": 0.9624513467247942,
-            "sesgo": -0.4988410881916558
+            "mae": 0.8646894976556361,
+            "rmse": 1.0798929328267481,
+            "mape": 6.464653081171895,
+            "r2": 0.9624519382528176,
+            "sesgo": -0.49883393702281686
           },
           "prueba": {
-            "mae": 1.0181893185291928,
-            "rmse": 1.2532647776811516,
-            "mape": 6.953960046939481,
-            "r2": 0.9492062567056943,
-            "sesgo": -0.7437721088522076
+            "mae": 1.0181780925478994,
+            "rmse": 1.2532512076207982,
+            "mape": 6.953896635861945,
+            "r2": 0.9492073566654835,
+            "sesgo": -0.7437435735831319
           },
-          "segundos": 0.13,
-          "puesto": 4,
+          "segundos": 0.18,
+          "puesto": 5,
           "mejora_pct": -2.72
         },
         {
@@ -167,22 +217,22 @@
           "descripcion": "SARIMA (0,1,1)(0,1,1)12",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 0.8467176726478053,
-            "rmse": 1.0541945473787302,
-            "mape": 6.370478891621999,
-            "r2": 0.9642177491073305,
-            "sesgo": -0.47442354588226565
+            "mae": 0.8467008255747939,
+            "rmse": 1.0541672349462075,
+            "mape": 6.370382487710478,
+            "r2": 0.9642196032008759,
+            "sesgo": -0.474355594182877
           },
           "prueba": {
-            "mae": 0.920189775126281,
-            "rmse": 1.151433920864032,
-            "mape": 6.3797198055668565,
-            "r2": 0.9571251523095059,
-            "sesgo": -0.5784688135711945
+            "mae": 0.9201961912039118,
+            "rmse": 1.1514437831376232,
+            "mape": 6.37975627362465,
+            "r2": 0.9571244178421929,
+            "sesgo": -0.5784878403234699
           },
-          "segundos": 1.9,
+          "segundos": 0.56,
           "puesto": 2,
-          "mejora_pct": -0.28
+          "mejora_pct": -0.27
         }
       ],
       "decision": {
@@ -192,7 +242,7 @@
         "es_modelo": false,
         "mejor_modelo": "sarima",
         "autor_mejor_modelo": "Marc",
-        "mejora_pct": -0.28,
+        "mejora_pct": -0.27,
         "motivo": "ningún modelo gana a la referencia (el mejor, sarima de Marc, queda un 0,3 % peor)"
       }
     },
@@ -302,18 +352,18 @@
           "descripcion": "Regresión lineal: tendencia + mes",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 16.214773363464946,
-            "rmse": 21.26597613512044,
-            "mape": 43.31315958528604,
-            "r2": 0.329529497600601,
-            "sesgo": -2.67165805431325
+            "mae": 16.214773363464936,
+            "rmse": 21.26597613512043,
+            "mape": 43.313159585286016,
+            "r2": 0.3295294976006017,
+            "sesgo": -2.671658054313256
           },
           "prueba": {
-            "mae": 16.08949081840447,
-            "rmse": 21.930146743346672,
-            "mape": 43.20665469068,
-            "r2": 0.3548009334846771,
-            "sesgo": -4.809679881240186
+            "mae": 16.089490818404464,
+            "rmse": 21.930146743346633,
+            "mape": 43.20665469068023,
+            "r2": 0.35480093348467934,
+            "sesgo": -4.809679881239998
           },
           "segundos": 0.01,
           "puesto": 5,
@@ -327,22 +377,22 @@
           "descripcion": "Holt-Winters aditivo con tendencia amortiguada",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 15.999346708362175,
-            "rmse": 21.08885255861357,
-            "mape": 45.369150149968604,
-            "r2": 0.34065163699559675,
-            "sesgo": 0.2414254313290919
+            "mae": 15.991832883753736,
+            "rmse": 21.0808906755728,
+            "mape": 45.362647347740875,
+            "r2": 0.34114940362920376,
+            "sesgo": 0.2643115183372476
           },
           "prueba": {
-            "mae": 16.089534238630407,
-            "rmse": 21.61657530008556,
-            "mape": 45.469700055316686,
-            "r2": 0.37311997003308983,
-            "sesgo": -3.1877219170380773
+            "mae": 16.089563329804296,
+            "rmse": 21.616567037333862,
+            "mape": 45.46957731603046,
+            "r2": 0.373120449272097,
+            "sesgo": -3.1878144661643173
           },
-          "segundos": 0.12,
+          "segundos": 0.16,
           "puesto": 4,
-          "mejora_pct": -3.31
+          "mejora_pct": -3.27
         },
         {
           "tarea": "lluvia",
@@ -352,20 +402,20 @@
           "descripcion": "SARIMA (0,1,1)(0,1,1)12",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 15.707943514456268,
-            "rmse": 20.602210295967094,
-            "mape": 42.116244525323076,
-            "r2": 0.37073052807299156,
-            "sesgo": -2.99953561994964
+            "mae": 15.70794532226254,
+            "rmse": 20.60221279049019,
+            "mape": 42.11624090839485,
+            "r2": 0.37073037568863076,
+            "sesgo": -2.999547139440361
           },
           "prueba": {
-            "mae": 16.181856906251888,
-            "rmse": 21.81669708272012,
-            "mape": 46.07083665750046,
-            "r2": 0.36145919090465584,
-            "sesgo": -3.701880216411327
+            "mae": 16.181857261225883,
+            "rmse": 21.81669974403832,
+            "mape": 46.070817520636496,
+            "r2": 0.36145903511935296,
+            "sesgo": -3.7018941739328914
           },
-          "segundos": 1.28,
+          "segundos": 0.36,
           "puesto": 2,
           "mejora_pct": -0.93
         }
@@ -429,7 +479,7 @@
             "sesgo": -0.3272222222222222
           },
           "segundos": 0.0,
-          "puesto": 6
+          "puesto": 8
         },
         {
           "tarea": "calor_extremo",
@@ -453,7 +503,7 @@
             "sesgo": -0.528425925925926
           },
           "segundos": 0.0,
-          "puesto": 4
+          "puesto": 5
         },
         {
           "tarea": "calor_extremo",
@@ -477,7 +527,56 @@
             "sesgo": -0.3472222222222222
           },
           "segundos": 0.0,
-          "puesto": 5
+          "puesto": 7
+        },
+        {
+          "tarea": "calor_extremo",
+          "candidato": "gradient_boosting_clima",
+          "autor": "Arnau",
+          "sin_modelo": false,
+          "descripcion": "Gradient boosting sobre la anomalía respecto a climatología + tendencia (F6, días de más de 35 °C)",
+          "origen": "src.models.candidatos.arnau_prevision",
+          "val": {
+            "mae": 0.4208977435799659,
+            "rmse": 0.9285123029457235,
+            "mape": 51.14080143460272,
+            "r2": 0.798441617715652,
+            "sesgo": -0.26081320040899036
+          },
+          "prueba": {
+            "mae": 0.8458374889397015,
+            "rmse": 1.4704751293469127,
+            "mape": 187.11242595937497,
+            "r2": 0.729138032459854,
+            "sesgo": -0.14657738353428518
+          },
+          "segundos": 0.67,
+          "puesto": 6,
+          "mejora_pct": -8.03
+        },
+        {
+          "tarea": "calor_extremo",
+          "candidato": "climatologia_tendencia",
+          "autor": "Arnau",
+          "sin_modelo": true,
+          "descripcion": "Media de cada mes + tendencia lineal anual (la referencia de F6)",
+          "origen": "src.models.candidatos.arnau_prevision",
+          "val": {
+            "mae": 0.5318913319063818,
+            "rmse": 0.8595253559587445,
+            "mape": 147.99856128848182,
+            "r2": 0.8272798825638458,
+            "sesgo": 0.017884416924664654
+          },
+          "prueba": {
+            "mae": 0.7573744363929146,
+            "rmse": 1.360142256005782,
+            "mape": 187.30722022915475,
+            "r2": 0.7682598262819917,
+            "sesgo": -0.22984621578099848
+          },
+          "segundos": 0.01,
+          "puesto": 2
         },
         {
           "tarea": "calor_extremo",
@@ -487,22 +586,22 @@
           "descripcion": "Regresión lineal: tendencia + mes",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 0.5318913319063732,
-            "rmse": 0.859525355958745,
-            "mape": 147.99856128847318,
-            "r2": 0.8272798825638454,
-            "sesgo": 0.0178844169246472
+            "mae": 0.5318913319063717,
+            "rmse": 0.8595253559587448,
+            "mape": 147.9985612884726,
+            "r2": 0.8272798825638457,
+            "sesgo": 0.01788441692464566
           },
           "prueba": {
-            "mae": 0.7573744363929189,
-            "rmse": 1.3601422560057799,
-            "mape": 187.30722022915845,
-            "r2": 0.7682598262819924,
-            "sesgo": -0.2298462157809893
+            "mae": 0.7573744363929128,
+            "rmse": 1.3601422560057828,
+            "mape": 187.30722022915302,
+            "r2": 0.7682598262819915,
+            "sesgo": -0.22984621578100198
           },
           "segundos": 0.01,
-          "puesto": 2,
-          "mejora_pct": 3.5
+          "puesto": 3,
+          "mejora_pct": -0.0
         },
         {
           "tarea": "calor_extremo",
@@ -512,22 +611,22 @@
           "descripcion": "Holt-Winters aditivo con tendencia amortiguada",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 0.4515438925945132,
-            "rmse": 0.8723289350636412,
-            "mape": 80.17795521477818,
-            "r2": 0.8220958433516005,
-            "sesgo": -0.1373101958864871
+            "mae": 0.45154453419608753,
+            "rmse": 0.8723281505134857,
+            "mape": 80.17842244405632,
+            "r2": 0.8220961633562808,
+            "sesgo": -0.13730763065397678
           },
           "prueba": {
-            "mae": 0.6634111186284488,
-            "rmse": 1.4145936247227497,
-            "mape": 108.86841708126256,
-            "r2": 0.7493336398919341,
-            "sesgo": -0.434513270576785
+            "mae": 0.6634268851547018,
+            "rmse": 1.414622956032051,
+            "mape": 108.8646466222013,
+            "r2": 0.7493232447528126,
+            "sesgo": -0.4345283333760313
           },
-          "segundos": 0.13,
-          "puesto": 3,
-          "mejora_pct": 2.06
+          "segundos": 0.16,
+          "puesto": 4,
+          "mejora_pct": -1.49
         },
         {
           "tarea": "calor_extremo",
@@ -537,33 +636,33 @@
           "descripcion": "SARIMA (0,1,1)(0,1,1)12",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 0.3932931326566871,
-            "rmse": 0.8569991450681147,
-            "mape": 58.60883153204488,
-            "r2": 0.8282936659008541,
-            "sesgo": -0.1585739566607634
+            "mae": 0.393290307428396,
+            "rmse": 0.8570004785957626,
+            "mape": 58.60720174252773,
+            "r2": 0.8282931315355089,
+            "sesgo": -0.1585774089345178
           },
           "prueba": {
-            "mae": 0.6420620171714775,
-            "rmse": 1.2665206382913468,
-            "mape": 142.3020368336458,
-            "r2": 0.7990642537919184,
-            "sesgo": -0.262643100618729
+            "mae": 0.6420639275863875,
+            "rmse": 1.2665223315123573,
+            "mape": 142.30266830449307,
+            "r2": 0.7990637165265246,
+            "sesgo": -0.2626427897338362
           },
-          "segundos": 0.61,
+          "segundos": 0.36,
           "puesto": 1,
-          "mejora_pct": 3.78
+          "mejora_pct": 0.29
         }
       ],
       "decision": {
         "metrica": "rmse",
-        "ganador": "media_mensual",
+        "ganador": "climatologia_tendencia",
         "autor": "referencia",
         "es_modelo": false,
         "mejor_modelo": "sarima",
         "autor_mejor_modelo": "Marc",
-        "mejora_pct": 3.78,
-        "motivo": "el mejor modelo (sarima, Marc) solo mejora un 3,8 % (hace falta un 5 %): no compensa"
+        "mejora_pct": 0.29,
+        "motivo": "el mejor modelo (sarima, Marc) solo mejora un 0,3 % (hace falta un 5 %): no compensa"
       }
     },
     {
@@ -672,18 +771,18 @@
           "descripcion": "Regresión lineal: tendencia + mes",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 2.3772301408159118,
-            "rmse": 2.9537521419720565,
-            "mape": 3.410737449749188,
-            "r2": 0.8661375569511927,
-            "sesgo": -0.08093865477955643
+            "mae": 2.377230140815888,
+            "rmse": 2.9537521419720445,
+            "mape": 3.4107374497491607,
+            "r2": 0.8661375569511937,
+            "sesgo": -0.08093865477935264
           },
           "prueba": {
-            "mae": 2.5899030391975817,
-            "rmse": 3.289182515620579,
-            "mape": 3.6442927972262082,
-            "r2": 0.8521560572026035,
-            "sesgo": -1.1246800833335635
+            "mae": 2.589903039197493,
+            "rmse": 3.2891825156204475,
+            "mape": 3.6442927972261057,
+            "r2": 0.8521560572026152,
+            "sesgo": -1.1246800833331554
           },
           "segundos": 0.01,
           "puesto": 1,
@@ -697,20 +796,20 @@
           "descripcion": "Holt-Winters aditivo con tendencia amortiguada",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 2.734061241082771,
-            "rmse": 3.3189819784444254,
-            "mape": 3.8744536605047717,
-            "r2": 0.8309868732946096,
-            "sesgo": -1.5199940803937528
+            "mae": 2.7339906124473394,
+            "rmse": 3.3189004290584214,
+            "mape": 3.8743566721445992,
+            "r2": 0.8309951787011901,
+            "sesgo": -1.519819421220536
           },
           "prueba": {
-            "mae": 2.6063429552029107,
-            "rmse": 3.187434258655825,
-            "mape": 3.787601132457509,
-            "r2": 0.8611614522368723,
-            "sesgo": 0.7032928110140788
+            "mae": 2.6063351519331457,
+            "rmse": 3.1874115459703662,
+            "mape": 3.7875846142135683,
+            "r2": 0.8611634308722096,
+            "sesgo": 0.7031301538613761
           },
-          "segundos": 0.12,
+          "segundos": 0.15,
           "puesto": 4,
           "mejora_pct": -7.31
         },
@@ -722,20 +821,20 @@
           "descripcion": "SARIMA (0,1,1)(0,1,1)12",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 3.162448159300112,
-            "rmse": 3.8519025102334754,
-            "mape": 4.473837805315382,
-            "r2": 0.772353372242344,
-            "sesgo": -2.4225930181369413
+            "mae": 3.1624464191192994,
+            "rmse": 3.8519005290973123,
+            "mape": 4.47383526870028,
+            "r2": 0.7723536064117444,
+            "sesgo": -2.422590189172716
           },
           "prueba": {
-            "mae": 2.5615794818887627,
-            "rmse": 3.147374723757169,
-            "mape": 3.7175522283608133,
-            "r2": 0.864629355837564,
-            "sesgo": 0.6117268309225774
+            "mae": 2.5615796395135724,
+            "rmse": 3.147374837659081,
+            "mape": 3.7175524734237984,
+            "r2": 0.8646293460395723,
+            "sesgo": 0.6117273640841696
           },
-          "segundos": 0.49,
+          "segundos": 0.26,
           "puesto": 5,
           "mejora_pct": -24.54
         }
@@ -881,18 +980,18 @@
           "descripcion": "Regresión lineal: tendencia + mes + día de la semana",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 39.72221677467993,
-            "rmse": 48.073629616860025,
-            "mape": 336.64825036910946,
-            "r2": -1.0441551788069554,
-            "sesgo": 32.804795271109036
+            "mae": 39.72221677467934,
+            "rmse": 48.073629616859336,
+            "mape": 336.64825036910315,
+            "r2": -1.0441551788068968,
+            "sesgo": 32.804795271108034
           },
           "prueba": {
-            "mae": 57.0034035797562,
-            "rmse": 68.11391372571029,
-            "mape": 50.85043175086427,
-            "r2": -0.7456035873282965,
-            "sesgo": -54.87690981221456
+            "mae": 57.00340357975995,
+            "rmse": 68.11391372571396,
+            "mape": 50.85043175086788,
+            "r2": -0.7456035873284845,
+            "sesgo": -54.876909812218834
           },
           "segundos": 0.01,
           "puesto": 5,
@@ -906,20 +1005,20 @@
           "descripcion": "Holt-Winters semanal con tendencia amortiguada",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 38.58223216670453,
-            "rmse": 47.932318057033925,
-            "mape": 468.5500480190613,
-            "r2": -1.0321553275066528,
-            "sesgo": 34.7560917048815
+            "mae": 38.58234166940142,
+            "rmse": 47.9324992467768,
+            "mape": 468.555159714131,
+            "r2": -1.0321706911031625,
+            "sesgo": 34.75629119923364
           },
           "prueba": {
-            "mae": 60.17376277379739,
-            "rmse": 76.30714796097604,
-            "mape": 46.54001652556952,
-            "r2": -1.1908084100624672,
-            "sesgo": -57.370141290315665
+            "mae": 60.175900449814876,
+            "rmse": 76.30927145759493,
+            "mape": 46.54168858356891,
+            "r2": -1.1909303446153037,
+            "sesgo": -57.372932811694795
           },
-          "segundos": 0.36,
+          "segundos": 0.5,
           "puesto": 4,
           "mejora_pct": -41.11
         }
@@ -1007,7 +1106,7 @@
             "sesgo": 191.1961725052793
           },
           "segundos": 0.0,
-          "puesto": 7
+          "puesto": 8
         },
         {
           "tarea": "demanda",
@@ -1041,20 +1140,20 @@
           "descripcion": "Gradient boosting sobre el mes respecto a la media del último año, recursivo (F1)",
           "origen": "src.models.candidatos.arnau_prevision",
           "val": {
-            "mae": 883.411780234802,
-            "rmse": 1130.92599005844,
-            "mape": 4.330433724092329,
-            "r2": 0.11052833310088561,
-            "sesgo": 341.3605680711513
+            "mae": 883.4117802348018,
+            "rmse": 1130.9259900584398,
+            "mape": 4.3304337240923285,
+            "r2": 0.11052833310088606,
+            "sesgo": 341.3605680711511
           },
           "prueba": {
-            "mae": 1306.0221693013634,
+            "mae": 1306.0221693013636,
             "rmse": 1745.3921762380457,
             "mape": 5.895381517105841,
             "r2": -0.20446384435769493,
-            "sesgo": -1275.2376134513663
+            "sesgo": -1275.2376134513665
           },
-          "segundos": 2.13,
+          "segundos": 0.41,
           "puesto": 5,
           "mejora_pct": -19.65
         },
@@ -1066,21 +1165,21 @@
           "descripcion": "Regresión lineal: tendencia + mes + meses atípicos (confinamiento)",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 1015.7885791640422,
-            "rmse": 1156.3766815803763,
-            "mape": 4.983206728565814,
-            "r2": 0.07004400150368673,
-            "sesgo": 991.0314548978581
+            "mae": 1015.7885791640523,
+            "rmse": 1156.3766815803874,
+            "mape": 4.9832067285658646,
+            "r2": 0.07004400150366885,
+            "sesgo": 991.0314548978703
           },
           "prueba": {
-            "mae": 814.2675357886449,
-            "rmse": 1078.3392362677475,
-            "mape": 3.6731734180296316,
-            "r2": 0.540253392339898,
-            "sesgo": -664.1548146226127
+            "mae": 814.2675357885777,
+            "rmse": 1078.339236267671,
+            "mape": 3.673173418029332,
+            "r2": 0.5402533923399633,
+            "sesgo": -664.1548146224994
           },
           "segundos": 0.01,
-          "puesto": 6,
+          "puesto": 7,
           "mejora_pct": -22.34
         },
         {
@@ -1091,22 +1190,22 @@
           "descripcion": "Holt-Winters aditivo con tendencia amortiguada",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 631.3386364270858,
-            "rmse": 744.2502031196443,
-            "mape": 3.0888899675177015,
-            "r2": 0.6147863456729741,
-            "sesgo": 469.4374541740604
+            "mae": 652.1880582025854,
+            "rmse": 773.2585864938138,
+            "mape": 3.1940507098554027,
+            "r2": 0.5841724575507197,
+            "sesgo": 505.8759122648295
           },
           "prueba": {
-            "mae": 973.8025889544135,
-            "rmse": 1230.523602039925,
-            "mape": 4.388734321196378,
-            "r2": 0.4013298366053505,
-            "sesgo": -946.9143115365068
+            "mae": 904.0052783475257,
+            "rmse": 1145.9022702448983,
+            "mape": 4.08263728428324,
+            "r2": 0.4808380227982829,
+            "sesgo": -863.1226165916148
           },
-          "segundos": 0.13,
+          "segundos": 0.14,
           "puesto": 2,
-          "mejora_pct": 21.26
+          "mejora_pct": 18.19
         },
         {
           "tarea": "demanda",
@@ -1116,22 +1215,47 @@
           "descripcion": "SARIMA (0,1,1)(0,1,1)12",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 515.819289560443,
-            "rmse": 658.1801709361697,
-            "mape": 2.4845757381197395,
-            "r2": 0.6987317690195698,
-            "sesgo": 125.81287167891999
+            "mae": 515.8192605538792,
+            "rmse": 658.1801391778318,
+            "mape": 2.4845755983615754,
+            "r2": 0.6987317980930012,
+            "sesgo": 125.81281577750504
           },
           "prueba": {
-            "mae": 1102.1452329286276,
-            "rmse": 1346.9763940997534,
-            "mape": 5.028818683005406,
-            "r2": 0.2826556409219767,
-            "sesgo": -1073.7163564335294
+            "mae": 1102.1452415517545,
+            "rmse": 1346.9764028837208,
+            "mape": 5.028818721808588,
+            "r2": 0.2826556315660156,
+            "sesgo": -1073.7163659798666
           },
-          "segundos": 1.71,
+          "segundos": 0.27,
           "puesto": 1,
           "mejora_pct": 30.36
+        },
+        {
+          "tarea": "demanda",
+          "candidato": "sarima_log",
+          "autor": "Yixin",
+          "sin_modelo": false,
+          "descripcion": "SARIMA (1,0,1)(0,1,1)[12] sobre el logaritmo de la demanda mensual.",
+          "origen": "src.models.candidatos.yixin",
+          "val": {
+            "mae": 980.129282936226,
+            "rmse": 1138.7028107331766,
+            "mape": 4.798997344201661,
+            "r2": 0.09825335664902657,
+            "sesgo": 951.1308157851012
+          },
+          "prueba": {
+            "mae": 526.8521090415081,
+            "rmse": 681.5904006868001,
+            "mape": 2.443165043671259,
+            "r2": 0.8163230544375115,
+            "sesgo": -79.44487097676968
+          },
+          "segundos": 0.41,
+          "puesto": 6,
+          "mejora_pct": -20.47
         }
       ],
       "decision": {
@@ -1188,7 +1312,7 @@
           "prueba": {
             "mae": 118.44350073855244,
             "rmse": 1745.9914143420579,
-            "mape": 3.5195996405361205,
+            "mape": 3.519599640536121,
             "r2": 0.9987761095507519,
             "sesgo": -101.44177744953225
           },
@@ -1203,18 +1327,18 @@
           "descripcion": "Crecimiento anual medio de todo el histórico",
           "origen": "comparar.py",
           "val": {
-            "mae": 60.77450846796222,
+            "mae": 60.77450846796224,
             "rmse": 561.238806390113,
-            "mape": 3.611112173960039,
+            "mape": 3.6111121739600396,
             "r2": 0.9998632758434853,
-            "sesgo": -19.187599716026778
+            "sesgo": -19.187599716026842
           },
           "prueba": {
-            "mae": 86.41328041588709,
+            "mae": 86.41328041588714,
             "rmse": 1281.5976932098924,
-            "mape": 3.4326919442854145,
+            "mape": 3.4326919442854154,
             "r2": 0.9993405805204885,
-            "sesgo": -66.01009862685405
+            "sesgo": -66.0100986268541
           },
           "segundos": 0.0,
           "puesto": 5
@@ -1227,18 +1351,18 @@
           "descripcion": "Crecimiento anual medio de los 3 últimos años",
           "origen": "comparar.py",
           "val": {
-            "mae": 57.27136654397396,
-            "rmse": 553.9786023244067,
-            "mape": 3.7774322947816232,
+            "mae": 57.27136654397399,
+            "rmse": 553.9786023244072,
+            "mape": 3.777432294781624,
             "r2": 0.9998667903005024,
-            "sesgo": -2.3174783301707107
+            "sesgo": -2.3174783301707933
           },
           "prueba": {
-            "mae": 99.28326362775374,
-            "rmse": 1743.1439298057471,
+            "mae": 99.28326362775381,
+            "rmse": 1743.1439298057498,
             "mape": 4.176961334741738,
             "r2": 0.9987800983072852,
-            "sesgo": -63.701683682710446
+            "sesgo": -63.70168368271056
           },
           "segundos": 0.0,
           "puesto": 4
@@ -1253,14 +1377,14 @@
           "val": {
             "mae": 83.16249032848,
             "rmse": 880.813177029783,
-            "mape": 4.741317898867775,
+            "mape": 4.741317898867774,
             "r2": 0.9996632423468225,
             "sesgo": -15.167673383976938
           },
           "prueba": {
             "mae": 112.1213168116418,
-            "rmse": 1246.6885305550816,
-            "mape": 4.4851852428836585,
+            "rmse": 1246.6885305550813,
+            "mape": 4.485185242883658,
             "r2": 0.9993760148327631,
             "sesgo": -96.02082991410909
           },
@@ -1280,14 +1404,14 @@
             "rmse": 543.9216399306712,
             "mape": 3.4504789847504926,
             "r2": 0.9998715829931099,
-            "sesgo": -12.843823239783374
+            "sesgo": -12.843823239783378
           },
           "prueba": {
             "mae": 95.37146430329888,
-            "rmse": 1625.1610249345802,
-            "mape": 3.5427021818857622,
+            "rmse": 1625.1610249345804,
+            "mape": 3.542702181885763,
             "r2": 0.9989396453751016,
-            "sesgo": -73.63944559330378
+            "sesgo": -73.63944559330379
           },
           "segundos": 0.0,
           "puesto": 3,
@@ -1301,15 +1425,15 @@
           "descripcion": "Regresión común a todos los municipios: crecimiento según los 3 años anteriores",
           "origen": "src.models.candidatos.marc",
           "val": {
-            "mae": 71.57350176736338,
-            "rmse": 447.51821854833145,
+            "mae": 71.57350176736337,
+            "rmse": 447.5182185483315,
             "mape": 3.3625846622748146,
             "r2": 0.9999130696739431,
-            "sesgo": -35.17486839136756
+            "sesgo": -35.17486839136757
           },
           "prueba": {
-            "mae": 106.09904373543772,
-            "rmse": 1655.8642345513742,
+            "mae": 106.09904373543773,
+            "rmse": 1655.864234551374,
             "mape": 3.51125877290625,
             "r2": 0.9988992015997258,
             "sesgo": -85.30434343661247
@@ -1336,21 +1460,21 @@
       "unidad": "",
       "bloques": {
         "entrenamiento": {
-          "n": 4977,
+          "n": 4985,
           "positivos": 51
         },
         "validacion": {
-          "n": 1562,
-          "positivos": 15
+          "n": 1599,
+          "positivos": 16
         },
         "prueba": {
-          "n": 1596,
-          "positivos": 18
+          "n": 1551,
+          "positivos": 17
         }
       },
       "tamano": {
         "municipios": 8135,
-        "variables": 104
+        "variables": 107
       },
       "filas": [
         {
@@ -1361,26 +1485,26 @@
           "descripcion": "Más población, más arriba",
           "origen": "comparar.py",
           "val": {
-            "pr_auc": 0.5101727095874451,
-            "roc_auc": 0.9795733678086619,
+            "pr_auc": 0.48122762999968666,
+            "roc_auc": 0.9654729943145925,
             "precision@25": 0.36,
-            "recall@25": 0.6,
-            "precision@50": 0.24,
-            "recall@50": 0.8,
+            "recall@25": 0.5625,
+            "precision@50": 0.22,
+            "recall@50": 0.6875,
             "precision@100": 0.14,
-            "recall@100": 0.9333333333333333
+            "recall@100": 0.875
           },
           "prueba": {
-            "pr_auc": 0.39016940447084786,
-            "roc_auc": 0.9567666525841432,
-            "precision@25": 0.36,
-            "recall@25": 0.5,
-            "precision@50": 0.26,
-            "recall@50": 0.7222222222222222,
+            "pr_auc": 0.45032268913873597,
+            "roc_auc": 0.9823222639772989,
+            "precision@25": 0.44,
+            "recall@25": 0.6470588235294118,
+            "precision@50": 0.28,
+            "recall@50": 0.8235294117647058,
             "precision@100": 0.16,
-            "recall@100": 0.8888888888888888
+            "recall@100": 0.9411764705882353
           },
-          "segundos": 0.01,
+          "segundos": 0.02,
           "puesto": 2
         },
         {
@@ -1391,28 +1515,28 @@
           "descripcion": "Regresión logística con pesos de clase (C = 0,01)",
           "origen": "src.models.candidatos.arnau",
           "val": {
-            "pr_auc": 0.34426064174361165,
-            "roc_auc": 0.9747037276449041,
-            "precision@25": 0.28,
-            "recall@25": 0.4666666666666667,
-            "precision@50": 0.22,
-            "recall@50": 0.7333333333333333,
-            "precision@100": 0.13,
-            "recall@100": 0.8666666666666667
+            "pr_auc": 0.3849547145123995,
+            "roc_auc": 0.9602416298168035,
+            "precision@25": 0.24,
+            "recall@25": 0.375,
+            "precision@50": 0.2,
+            "recall@50": 0.625,
+            "precision@100": 0.14,
+            "recall@100": 0.875
           },
           "prueba": {
-            "pr_auc": 0.5519594615158262,
-            "roc_auc": 0.9320870299957752,
-            "precision@25": 0.4,
-            "recall@25": 0.5555555555555556,
-            "precision@50": 0.26,
-            "recall@50": 0.7222222222222222,
-            "precision@100": 0.15,
-            "recall@100": 0.8333333333333334
+            "pr_auc": 0.5770709348688895,
+            "roc_auc": 0.9910652657412378,
+            "precision@25": 0.48,
+            "recall@25": 0.7058823529411765,
+            "precision@50": 0.32,
+            "recall@50": 0.9411764705882353,
+            "precision@100": 0.16,
+            "recall@100": 0.9411764705882353
           },
-          "segundos": 0.15,
-          "puesto": 3,
-          "mejora_pct": -32.52
+          "segundos": 0.29,
+          "puesto": 5,
+          "mejora_pct": -20.01
         },
         {
           "tarea": "viabilidad",
@@ -1422,28 +1546,28 @@
           "descripcion": "Random Forest de 500 árboles con pesos de clase (hoja mínima 10)",
           "origen": "src.models.candidatos.arnau",
           "val": {
-            "pr_auc": 0.5290906668270839,
-            "roc_auc": 0.9849601379013144,
-            "precision@25": 0.4,
-            "recall@25": 0.6666666666666666,
-            "precision@50": 0.24,
-            "recall@50": 0.8,
-            "precision@100": 0.13,
-            "recall@100": 0.8666666666666667
+            "pr_auc": 0.44416459370678607,
+            "roc_auc": 0.9713755527479468,
+            "precision@25": 0.36,
+            "recall@25": 0.5625,
+            "precision@50": 0.22,
+            "recall@50": 0.6875,
+            "precision@100": 0.14,
+            "recall@100": 0.875
           },
           "prueba": {
-            "pr_auc": 0.5141940250652208,
-            "roc_auc": 0.9805661174482468,
+            "pr_auc": 0.5437812890277143,
+            "roc_auc": 0.9903366822609095,
             "precision@25": 0.48,
-            "recall@25": 0.6666666666666666,
-            "precision@50": 0.26,
-            "recall@50": 0.7222222222222222,
+            "recall@25": 0.7058823529411765,
+            "precision@50": 0.28,
+            "recall@50": 0.8235294117647058,
             "precision@100": 0.17,
-            "recall@100": 0.9444444444444444
+            "recall@100": 1.0
           },
-          "segundos": 2.94,
-          "puesto": 1,
-          "mejora_pct": 3.71
+          "segundos": 5.49,
+          "puesto": 3,
+          "mejora_pct": -7.7
         },
         {
           "tarea": "viabilidad",
@@ -1453,28 +1577,59 @@
           "descripcion": "Gradient boosting con pesos de clase (ritmo 0,1, hoja mínima 50)",
           "origen": "src.models.candidatos.arnau",
           "val": {
-            "pr_auc": 0.30099304846823693,
-            "roc_auc": 0.9399698340874814,
+            "pr_auc": 0.42725145071565385,
+            "roc_auc": 0.9683354390397978,
             "precision@25": 0.32,
-            "recall@25": 0.5333333333333333,
+            "recall@25": 0.5,
             "precision@50": 0.2,
-            "recall@50": 0.6666666666666666,
+            "recall@50": 0.625,
             "precision@100": 0.12,
-            "recall@100": 0.8
+            "recall@100": 0.75
           },
           "prueba": {
-            "pr_auc": 0.5357063444887888,
-            "roc_auc": 0.9676454020560484,
+            "pr_auc": 0.5436586800087707,
+            "roc_auc": 0.9849681724058594,
             "precision@25": 0.44,
-            "recall@25": 0.6111111111111112,
-            "precision@50": 0.26,
-            "recall@50": 0.7222222222222222,
+            "recall@25": 0.6470588235294118,
+            "precision@50": 0.3,
+            "recall@50": 0.8823529411764706,
             "precision@100": 0.16,
-            "recall@100": 0.8888888888888888
+            "recall@100": 0.9411764705882353
           },
-          "segundos": 2.08,
+          "segundos": 12.29,
           "puesto": 4,
-          "mejora_pct": -41.0
+          "mejora_pct": -11.22
+        },
+        {
+          "tarea": "viabilidad",
+          "candidato": "catboost",
+          "autor": "Yixin",
+          "sin_modelo": false,
+          "descripcion": "CatBoost de profundidad 4 y 400 iteraciones; usa las variables comunes.",
+          "origen": "src.models.candidatos.yixin",
+          "val": {
+            "pr_auc": 0.5022858848684044,
+            "roc_auc": 0.9819962097283639,
+            "precision@25": 0.4,
+            "recall@25": 0.625,
+            "precision@50": 0.24,
+            "recall@50": 0.75,
+            "precision@100": 0.14,
+            "recall@100": 0.875
+          },
+          "prueba": {
+            "pr_auc": 0.5618218663437309,
+            "roc_auc": 0.9876140808344198,
+            "precision@25": 0.48,
+            "recall@25": 0.7058823529411765,
+            "precision@50": 0.28,
+            "recall@50": 0.8235294117647058,
+            "precision@100": 0.16,
+            "recall@100": 0.9411764705882353
+          },
+          "segundos": 3.16,
+          "puesto": 1,
+          "mejora_pct": 4.38
         }
       ],
       "decision": {
@@ -1482,10 +1637,10 @@
         "ganador": "ordenar_por_poblacion",
         "autor": "referencia",
         "es_modelo": false,
-        "mejor_modelo": "random_forest",
-        "autor_mejor_modelo": "Arnau",
-        "mejora_pct": 3.71,
-        "motivo": "el mejor modelo (random_forest, Arnau) solo mejora un 3,7 % (hace falta un 5 %): no compensa"
+        "mejor_modelo": "catboost",
+        "autor_mejor_modelo": "Yixin",
+        "mejora_pct": 4.38,
+        "motivo": "el mejor modelo (catboost, Yixin) solo mejora un 4,4 % (hace falta un 5 %): no compensa"
       }
     },
     {
@@ -1602,7 +1757,7 @@
         "ganador": "media_mensual",
         "autor": "referencia",
         "es_modelo": false,
-        "motivo": "no hay candidatos para esta tarea todavía"
+        "motivo": "los modelos no se pueden evaluar con estos datos: gradient_boosting (Arnau)"
       }
     },
     {
@@ -1715,7 +1870,7 @@
             "rmse": 39.62526419701079,
             "mape": 30.213359403986473,
             "r2": -0.4880461848293962,
-            "sesgo": 1.4819694974816895
+            "sesgo": 1.4819694974816884
           },
           "prueba": {
             "mae": 43.61498400257429,
@@ -1724,7 +1879,7 @@
             "r2": -5.350827249493549,
             "sesgo": -43.365035104966154
           },
-          "segundos": 0.44,
+          "segundos": 0.54,
           "puesto": 2,
           "mejora_pct": -5.51
         }
@@ -1855,11 +2010,11 @@
           "prueba": {
             "mae": 19.933703677491792,
             "rmse": 29.72507307586168,
-            "mape": 35.748239416536556,
+            "mape": 35.74823941653656,
             "r2": -2.395800476170058,
             "sesgo": -18.91592272564233
           },
-          "segundos": 0.58,
+          "segundos": 0.62,
           "puesto": 4,
           "mejora_pct": -64.82
         }
@@ -1981,20 +2136,20 @@
           "descripcion": "Gradient boosting recursivo (F4)",
           "origen": "src.models.candidatos.arnau_prevision",
           "val": {
-            "mae": 0.08760467345215327,
-            "rmse": 0.11585589940697588,
-            "mape": 0.09755319572854429,
-            "r2": 0.27913521359267035,
-            "sesgo": 0.040937020315747454
+            "mae": 0.08760467345215303,
+            "rmse": 0.11585589940697559,
+            "mape": 0.09755319572854403,
+            "r2": 0.2791352135926739,
+            "sesgo": 0.040937020315746746
           },
           "prueba": {
-            "mae": 6.749900477691101,
-            "rmse": 8.111894676256387,
+            "mae": 6.749900477691104,
+            "rmse": 8.111894676256389,
             "mape": 6.753924056771658,
-            "r2": -2.0599909220974646,
-            "sesgo": -6.749900477691101
+            "r2": -2.059990922097465,
+            "sesgo": -6.749900477691104
           },
-          "segundos": 0.93,
+          "segundos": 0.94,
           "puesto": 1,
           "mejora_pct": 50.96
         }
@@ -2010,5 +2165,6 @@
       }
     }
   ],
-  "errores": []
+  "errores": [],
+  "movilidad": "features_movilidad.parquet"
 }

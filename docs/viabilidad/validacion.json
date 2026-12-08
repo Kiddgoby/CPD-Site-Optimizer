@@ -1,0 +1,107 @@
+{
+  "cpd_operativo": {
+    "positivos": 84,
+    "nota_global": {
+      "roc_auc": 0.876,
+      "pr_auc": 0.1002
+    },
+    "nota_energia": {
+      "roc_auc": 0.658,
+      "pr_auc": 0.0183
+    },
+    "nota_clima": {
+      "roc_auc": 0.399,
+      "pr_auc": 0.011
+    },
+    "nota_agua": {
+      "roc_auc": 0.506,
+      "pr_auc": 0.0138
+    },
+    "nota_conectividad": {
+      "roc_auc": 0.839,
+      "pr_auc": 0.069
+    },
+    "nota_riesgo": {
+      "roc_auc": 0.476,
+      "pr_auc": 0.0127
+    },
+    "nota_coste": {
+      "roc_auc": 0.782,
+      "pr_auc": 0.0276
+    },
+    "nota_talento": {
+      "roc_auc": 0.886,
+      "pr_auc": 0.052
+    },
+    "nota_economia": {
+      "roc_auc": 0.921,
+      "pr_auc": 0.1139
+    },
+    "nota_modelo": {
+      "roc_auc": 0.928,
+      "pr_auc": 0.4408
+    },
+    "referencia_poblacion": {
+      "roc_auc": 0.954,
+      "pr_auc": 0.4405
+    },
+    "mediana_nota_global": 91.69999999999999,
+    "pct_con_nota_viable": 95.2
+  },
+  "cartera_sin_operativo": {
+    "positivos": 31,
+    "nota_global": {
+      "roc_auc": 0.789,
+      "pr_auc": 0.0125
+    },
+    "nota_energia": {
+      "roc_auc": 0.675,
+      "pr_auc": 0.0076
+    },
+    "nota_clima": {
+      "roc_auc": 0.382,
+      "pr_auc": 0.003
+    },
+    "nota_agua": {
+      "roc_auc": 0.612,
+      "pr_auc": 0.0068
+    },
+    "nota_conectividad": {
+      "roc_auc": 0.621,
+      "pr_auc": 0.006
+    },
+    "nota_riesgo": {
+      "roc_auc": 0.547,
+      "pr_auc": 0.0056
+    },
+    "nota_coste": {
+      "roc_auc": 0.734,
+      "pr_auc": 0.0115
+    },
+    "nota_talento": {
+      "roc_auc": 0.772,
+      "pr_auc": 0.0097
+    },
+    "nota_economia": {
+      "roc_auc": 0.792,
+      "pr_auc": 0.0123
+    },
+    "nota_modelo": {
+      "roc_auc": 0.732,
+      "pr_auc": 0.028
+    },
+    "referencia_poblacion": {
+      "roc_auc": 0.812,
+      "pr_auc": 0.0453
+    },
+    "mediana_nota_global": 80.0,
+    "pct_con_nota_viable": 80.6
+  },
+  "pct_municipios_con_nota_viable": 40.1,
+  "variables_en_la_nota": 106,
+  "veredictos_referencia": {
+    "viable con condiciones": 3121,
+    "no viable": 2773,
+    "viable": 2241
+  }
+}
