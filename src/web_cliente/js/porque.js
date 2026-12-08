@@ -279,7 +279,16 @@ function cabeceraViabilidad(fila) {
       </div>
     </div>
     ${v?.motivos?.length && veredicto !== "viable" ? `<ul class="veredicto__motivos">${v.motivos.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>` : ""}
+    ${presupuestoCorto(fila)}
     ${v?.avisos?.length ? `<ul class="veredicto__avisos">${v.avisos.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>` : ""}`;
+}
+
+// Si la inversión en este municipio pasa del presupuesto del usuario.
+function presupuestoCorto(fila) {
+  const s = fila.simulacion;
+  if (s?.capex_millones == null || s.presupuesto_millones == null || s.capex_millones <= s.presupuesto_millones) return "";
+  return `<p class="veredicto__presupuesto">Tu presupuesto no llega aquí: construir en este municipio cuesta
+    ${escapar(eurosCorto(s.capex_millones * 1e6))} y tienes ${escapar(eurosCorto(s.presupuesto_millones * 1e6))}.</p>`;
 }
 
 // Nota de cada bloque de la fórmula (energía, agua, clima…) con su peso.

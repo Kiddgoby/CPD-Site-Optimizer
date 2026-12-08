@@ -48,3 +48,22 @@ def test_simulacion_usa_prevision_del_indicador_y_recurre_al_historico():
     sim = evaluar(datos, proyecto, puntos)["municipios"][0]["simulacion"]
     assert sim["coste_eur"] == 13665600
     assert sim["precio"]["origen"] == "REE"
+
+
+def test_presupuesto_minimo_usa_el_suelo_mas_barato_y_avisa_si_no_llega():
+    from src.models.escenarios import cpd_mas_barato, inversion, presupuesto_minimo
+    caro, barato = _municipio("09059", 466, 1), _municipio("37274", 466, 1)
+    caro["razones"]["coste"]["valor_tasado_eur_m2"] = 2000
+    barato["razones"]["coste"]["valor_tasado_eur_m2"] = 500
+    datos = {"municipios": [caro, barato]}
+    # 40 MW de colocation Tier III: 40 × (8,5 + 1.500 m² × 500 €/m²) = 370 M€
+    minimo = presupuesto_minimo(datos, 40, "colocation", 3)
+    assert minimo["ine"] == "37274" and minimo["millones"] == pytest.approx(370)
+    assert inversion(40, "colocation", 3, 500) == pytest.approx(370)
+    # el CPD más barato de todos: 1 MW, Tier I, el tipo con la obra más barata
+    assert cpd_mas_barato(datos)["millones"] == pytest.approx(7 * 0.5 + 0.75)
+    puntos = puntuar(datos)
+    poco = evaluar(datos, Proyecto(mw=40, tipo="colocation", presupuesto=300), puntos)["presupuesto"]
+    assert not poco["suficiente"] and poco["alcanza"] == 0
+    justo = evaluar(datos, Proyecto(mw=40, tipo="colocation", presupuesto=400), puntos)["presupuesto"]
+    assert justo["suficiente"] and justo["alcanza"] == 1

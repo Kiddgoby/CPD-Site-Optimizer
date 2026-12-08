@@ -1018,6 +1018,11 @@ export const PATRONES = [
   [/^España\ ·\ GWh\/mes\ ·\ (.+?)\ a\ (.+?)$/, "Spain · GWh/month · {1} to {2}", "tt"],
   [/^Primer\ mes:\ ([-−+]?\d[\d.,]*)\ GWh\/mes\ \(([-−+]?\d[\d.,]*)\ GWh\ son\ ([-−+]?\d[\d.,]*)\ MWh\)$/, "First month: {1} GWh/month ({2} GWh is {3} MWh)", "nnn"],
   [/^Datos\ de\ los\ municipios:\ capa\ Gold\ del\ proyecto\.\ Orden\ de\ los\ municipios:\ (.+?)\.$/, "Municipal data: the project's Gold layer. Municipality order: {1}.", "t"],
+  [/^El\ presupuesto\ mínimo\ es\ ([-−+]?\d[\d.,]*)\ M€:\ es\ lo\ que\ cuesta\ el\ CPD\ más\ barato\ que\ se\ puede\ hacer\ \(([-−+]?\d[\d.,]*)\ MW,\ Tier\ I,\ en\ (.+?),\ el\ municipio\ con\ el\ suelo\ más\ barato\)\.$/, "The minimum budget is {1} M€: that is what the cheapest possible data centre costs ({2} MW, Tier I, in {3}, the municipality with the cheapest land).", "nnt"],
+  [/^Para\ este\ proyecto\ el\ presupuesto\ mínimo\ es\ ([-−+]?\d[\d.,]*)\ M€\ \(en\ (.+?),\ el\ municipio\ con\ el\ suelo\ más\ barato\)\.\ Con\ ([-−+]?\d[\d.,]*)\ M€\ no\ llega\ en\ ningún\ municipio\.$/, "For this project the minimum budget is {1} M€ (in {2}, the municipality with the cheapest land). With {3} M€ it is not enough anywhere.", "ntn"],
+  [/^([-−+]?\d[\d.,]*)\ municipios\ pasan\ el\ filtro\ territorial\.\ Tu\ presupuesto\ alcanza\ en\ ([-−+]?\d[\d.,]*)\ municipios\.$/, "{1} municipalities pass the territorial filter. Your budget is enough in {2} municipalities.", "nn"],
+  [/^Ningún\ municipio\ pasa\ el\ filtro\.\ Puedes\ consultar\ los\ motivos\ y\ comparar\ cifras\.\ Tu\ presupuesto\ alcanza\ en\ ([-−+]?\d[\d.,]*)\ municipios\.$/, "No municipality passes the filter. You can still see the reasons and compare figures. Your budget is enough in {1} municipalities.", "n"],
+  [/^Tu\ presupuesto\ no\ llega\ aquí:\ construir\ en\ este\ municipio\ cuesta\ (.+?)\ y\ tienes\ (.+?)\.$/, "Your budget is not enough here: building in this municipality costs {1} and you have {2}.", "tt"],
 ];
 
 // Trozos sueltos dentro de frases (orígenes de datos, unidades, nombres de opciones).
