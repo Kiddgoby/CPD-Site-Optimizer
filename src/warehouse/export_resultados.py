@@ -96,6 +96,12 @@ def construir(gold: Path, ranking: Path | None, prevision_demanda: Path | None =
         orden = municipios[["ine", "poblacion"]].sort_values(["poblacion", "ine"], ascending=[False, True])
         orden["indice"] = (100 * orden["poblacion"].rank(pct=True)).round(1).fillna(0)
         orden["puesto"] = range(1, len(orden) + 1)
+    elif {"fuente", "indice", "puesto"} <= set(orden.columns):
+        # Tabla de resultados común (src/resultados/contrato.py): ya trae índice,
+        # puesto y nota por criterio, así que se valida y se usa tal cual.
+        from src.resultados import contrato
+        orden = contrato.validar(orden)
+        modelo = str(orden["fuente"].iloc[0])
     elif "indice_viabilidad" in orden:
         modelo = "clasificador_viabilidad"
         orden = orden.rename(columns={"indice_viabilidad": "indice"})
@@ -108,7 +114,9 @@ def construir(gold: Path, ranking: Path | None, prevision_demanda: Path | None =
         raise ValueError("El ranking debe incluir indice_viabilidad o puntuacion_modelo")
     if not orden["indice"].between(0, 100).all() or sorted(orden["puesto"]) != list(range(1, len(orden) + 1)):
         raise ValueError("Índices o puestos no válidos")
-    campos_ranking = [c for c in ("prob_cpd", "saturacion_50km", "puntuacion_ajustada", "puntuacion_modelo") if c in orden]
+    notas = [f"nota_{clave}" for clave in CRITERIOS if f"nota_{clave}" in orden]
+    campos_ranking = [c for c in ("prob_cpd", "saturacion_50km", "puntuacion_ajustada", "puntuacion_modelo",
+                                  *notas, "fortaleza", "debilidad") if c in orden]
     filas = municipios.merge(orden[["ine", "puesto", "indice", *campos_ranking]], on="ine",
                              how="outer", validate="one_to_one", indicator=True)
     if not (filas["_merge"] == "both").all() or filas.empty:
@@ -120,7 +128,8 @@ def construir(gold: Path, ranking: Path | None, prevision_demanda: Path | None =
         for clave, (_, campos) in CRITERIOS.items():
             razones[clave] = {campo: fila.pop(campo) for campo, *_ in campos}
         razones["contexto"] = {campo: fila.pop(campo) for campo, *_ in CONTEXTO}
-        resultados.append({**fila, "puntuaciones": dict.fromkeys(CRITERIOS), "razones": razones})
+        puntuaciones = {clave: fila.pop(f"nota_{clave}", None) for clave in CRITERIOS}
+        resultados.append({**fila, "puntuaciones": puntuaciones, "razones": razones})
 
     capas = {}
     for clave, campos in {

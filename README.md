@@ -141,6 +141,7 @@ variables en [docs/06_dataset_cpd.md](docs/06_dataset_cpd.md).
 
 ```bash
 python -m src.warehouse.export_gold  # tablas data/gold/dash_*.parquet para el dashboard
+python -m src.resultados.generar     # tabla de resultados común (pestaña Ranking)
 streamlit run src/dashboard/app.py   # dashboard (solo lee gold)
 ```
 Los datos de Silver y Gold se generan en cada instalación. Para abrir el
@@ -229,6 +230,7 @@ entender la proyección.
 | `src/etl/` | Limpieza y transformación (Bronze -> Silver Parquet) |
 | `src/warehouse/` | Esquema y carga del Data Warehouse (Silver -> Gold) |
 | `src/models/` | Preparación de variables y partición para el entrenamiento en `main` |
+| `src/resultados/` | Tabla de resultados común entre modelos y aplicación (contrato, notas por criterio) |
 | `src/dashboard/` | Cuadro de mando exploratorio (Streamlit) |
 | `docs/` | Documentación del proyecto (informes del entregable) |
 | `notebooks/` | Análisis exploratorio |
@@ -249,6 +251,8 @@ entender la proyección.
 - [Prueba común para comparar modelos](docs/09_comparar_modelos.md)
 - [CatBoost con movilidad: entrenamiento y resultados](docs/09_catboost_yixin.md)
 - [Previsión de la demanda eléctrica a diez años](docs/12_demanda_yixin.md)
+- [Tabla de resultados común entre modelos y aplicación](docs/17_tabla_resultados.md)
+- [Registro de errores y aprendizajes](docs/18_registro_errores.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta
@@ -256,6 +260,7 @@ entender la proyección.
 - [x] Fase 3: EDA y correlaciones (`notebooks/01_eda_fase3.py`)
 - [x] Fase 4 (parte 1): clasificador de viabilidad, validación temporal y ranking de municipios (`src/models/clasificador.py`, ver `docs/07_modelo_viabilidad.md`)
 - [x] Fase 4 (parte 2): [índice experto con criterios y pesos](docs/08_indice_simulacion.md).
+- [x] Fase 6 (base): tabla de resultados común y pestaña «Ranking» del dashboard (`src/resultados/`, ver `docs/17_tabla_resultados.md`).
 - [x] Fase 5 (prototipo): previsión nacional de 120 meses con validación histórica a horizontes de dos años.
 - [x] Fase 6 (prototipo): ranking, demanda nacional y simulación de energía, agua, coste eléctrico y emisiones en las vistas.
 - [ ] Fase 6 (pendiente): retorno estimado y validación de supuestos de emplazamiento.

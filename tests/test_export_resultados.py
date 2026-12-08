@@ -30,3 +30,23 @@ def test_resultado_preserva_ine_cero_y_rechaza_ranking_de_otra_instantanea(tmp_p
     pd.DataFrame([{"ine": "01002", "puesto": 1, "indice_viabilidad": 100}]).to_parquet(ranking)
     with pytest.raises(ValueError, match="mismos municipios"):
         construir(tmp_path, ranking)
+
+
+def test_tabla_de_resultados_comun_llena_las_puntuaciones(tmp_path):
+    campos = [campo for _, criterios in CRITERIOS.values() for campo, *_ in criterios]
+    campos += [campo for campo, *_ in CONTEXTO]
+    base = {"ine": "01001", "municipio": "Alegría-Dulantzi", "provincia": "Araba/Álava",
+            "ccaa": "País Vasco", "lat": 42.8, "lon": -2.5}
+    pd.DataFrame([dict.fromkeys(campos) | base]).to_parquet(tmp_path / "dash_municipios.parquet")
+    pd.DataFrame(columns=["nudo", "mw_libres", "lat", "lon"]).to_parquet(tmp_path / "dash_nudos.parquet")
+    pd.DataFrame(columns=["nombre", "estado", "lat", "lon"]).to_parquet(tmp_path / "dash_cpd.parquet")
+    notas = {f"nota_{clave}": 10.0 * i for i, clave in enumerate(CRITERIOS, 1)}
+    tabla = base | notas | {"fuente": "modelo_marc", "indice": 80.0, "puesto": 1,
+                            "fortaleza": "coste", "debilidad": "energia", "datos_faltantes": 0}
+    ruta = tmp_path / "resultados_municipio.parquet"
+    pd.DataFrame([tabla]).to_parquet(ruta)
+    datos = construir(tmp_path, ruta)
+    fila = datos["municipios"][0]
+    assert datos["modelo"] == "modelo_marc"
+    assert fila["puntuaciones"] == {clave: notas[f"nota_{clave}"] for clave in CRITERIOS}
+    assert fila["fortaleza"] == "coste" and fila["indice"] == 80.0
