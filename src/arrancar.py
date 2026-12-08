@@ -19,6 +19,13 @@ GOLD_REQUERIDOS = (
 )
 
 
+def _previsiones(entrada):
+    """Convierte una previsión nacional al formato por comunidad (src/previsiones)."""
+    from src.previsiones import por_comunidad
+
+    por_comunidad.main(["--entrada", str(entrada), "--gold", str(WAREHOUSE_DIR)])
+
+
 def _preparar(ranking, prevision):
     faltan = [nombre for nombre in GOLD_REQUERIDOS if not (WAREHOUSE_DIR / f"{nombre}.parquet").is_file()]
     if faltan:
@@ -71,6 +78,8 @@ def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--ranking", type=Path, help="ranking Parquet alternativo")
     parser.add_argument("--prevision-demanda", type=Path, help="previsión de demanda nacional alternativa")
+    parser.add_argument("--previsiones", type=Path,
+                        help="previsiones de precio y CO2 (formato prevision_series) para repartir por comunidad")
     parser.add_argument("--puerto-web", type=int, default=8765)
     parser.add_argument("--puerto-dashboard", type=int, default=8501)
     parser.add_argument("--comprobar", action="store_true", help="comprueba los servicios y termina")
@@ -78,6 +87,8 @@ def main(argv=None):
     procesos = []
     try:
         _puertos(args.puerto_web, args.puerto_dashboard)
+        if args.previsiones is not None:
+            _previsiones(args.previsiones)
         _preparar(args.ranking, args.prevision_demanda)
         web = f"http://127.0.0.1:{args.puerto_web}"
         dashboard = f"http://127.0.0.1:{args.puerto_dashboard}"

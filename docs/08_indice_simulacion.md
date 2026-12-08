@@ -38,11 +38,11 @@ escenario**. Se pueden consultar los descartes y comparar dos municipios.
   estimación de financiación, ingresos ni retorno.
 
 El exportador incorpora de forma opcional `prevision_precio_electricidad.parquet`
-y `prevision_factor_emision.parquet` de Gold, con `ambito`, `mes` y `valor`.
-Para sustituir el histórico se requieren doce meses consecutivos y válidos
-en el mismo ámbito y unidad. El precio usa España en €/MWh y el factor usa
-el nombre de la comunidad en kg CO₂/MWh. La demanda nacional de diez años
-se muestra por separado en GWh/mes.
+y `prevision_factor_emision.parquet` de Gold, en el formato común por comunidad
+de [previsiones por comunidad](19_previsiones_por_comunidad.md). Cada municipio
+usa la previsión de su comunidad; si no hay, la de España, y si tampoco, el
+histórico. Se requieren doce meses consecutivos y válidos. La demanda nacional
+de diez años se muestra por separado en GWh/mes.
 
 ## Casos de prueba
 
