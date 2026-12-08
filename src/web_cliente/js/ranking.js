@@ -62,7 +62,8 @@ export function pintarRanking(contenedor, consulta, { alSeleccionar, alCerrar })
       && (!estado.ccaa || m.ccaa === estado.ccaa)).slice(0, estado.cuantos);
     lista.innerHTML = filas.length ? filas.map((m, i) => {
       const v = veredicto(m);
-      const motivo = m.viabilidad?.motivos?.[0] ?? "";
+      // En los viables el motivo siempre es el mismo; se enseña solo lo que falla.
+      const motivo = v === "viable" ? "" : (m.viabilidad?.motivos ?? []).join(" · ");
       return `<li><button type="button" class="ranking__fila" data-ine="${escapar(m.ine)}">
         <span class="ranking__puesto">${i + 1}</span>
         <span class="ranking__lugar"><b>${escapar(m.municipio)}</b><small>${escapar(m.provincia)} · ${escapar(m.ccaa)}</small></span>
