@@ -256,6 +256,7 @@ entender la proyección.
 - [Previsiones por comunidad para el simulador](docs/19_previsiones_por_comunidad.md)
 - [Coste operativo como horquilla (electricidad, agua, personal y mantenimiento)](docs/20_coste_operativo.md)
 - [Retorno de la inversión: escenarios pesimista y optimista](docs/21_retorno_inversion.md)
+- [Impacto local: electricidad y agua frente al consumo de la zona](docs/22_impacto_local.md)
 
 ## Hoja de ruta
 - [x] Fase 1: fuentes de datos e ingesta

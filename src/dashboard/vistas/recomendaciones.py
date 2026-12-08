@@ -95,6 +95,16 @@ def render() -> None:
             ]), hide_index=True)
             st.caption("Pesimista: renta y ocupación bajas, coste máximo, vida útil corta y descuento alto. "
                        "Optimista: lo contrario. Ver docs/21_retorno_inversion.md.")
+        if (imp := calculo.get("impacto_local")) is not None:
+            elec, agua = imp["electricidad"], imp["agua"]
+            st.markdown("Impacto en el municipio (consumo del CPD frente al local)")
+            st.dataframe(pd.DataFrame([
+                {"Recurso": "Electricidad del municipio", "% del consumo": elec["pct_municipio"], "Nivel": elec["nivel"]},
+                {"Recurso": "Electricidad de la comunidad", "% del consumo": elec["pct_ccaa"], "Nivel": None},
+                {"Recurso": "Agua doméstica del municipio", "% del consumo": agua["pct_municipio"], "Nivel": agua["nivel"]},
+            ]).round(1), hide_index=True)
+            st.caption(f"Demanda REE {elec['anio']} repartida por población; agua: {agua['litros_hab_dia']} "
+                       f"L/hab·día ({agua['fuente_litros']}). Ver docs/22_impacto_local.md.")
         for nombre, factor in (("Precio", calculo["precio"]), ("Emisiones", calculo["factor"])):
             origen = "Sin dato" if factor is None else " · ".join(filter(None, [factor["origen"], factor["periodo"]]))
             st.caption(f"{nombre}: {origen}")

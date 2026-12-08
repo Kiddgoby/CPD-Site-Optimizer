@@ -9,6 +9,7 @@ from math import isfinite
 import pandas as pd
 
 from src.models.costes import coste_operativo
+from src.models.impacto_local import impacto
 from src.models.roi import retorno
 
 # Dirección de cada indicador: True cuando un valor mayor es más favorable.
@@ -105,7 +106,7 @@ def _prevision_anual(datos: dict, clave: str, ambito: str, unidad: str):
 
 
 def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | None,
-            historico: dict | None = None) -> dict:
+            historico: dict | None = None, comunidad: dict | None = None) -> dict:
     """Estima consumos, coste y emisiones con supuestos y factores trazables."""
     energia = fila["razones"]["energia"]
     if factor is None and energia["co2_kg_mwh"] is not None:
@@ -129,6 +130,8 @@ def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | 
                                                    (historico or {}).get("precio_electricidad"))
     resultado["retorno"] = retorno(capex, resultado["coste_operativo"], proyecto.mw, proyecto.tipo,
                                     proyecto.pue)
+    resultado["impacto_local"] = impacto(resultado, fila["razones"].get("contexto", {}).get("poblacion"),
+                                         fila["ccaa"], comunidad or {})
     return resultado
 
 
@@ -150,7 +153,8 @@ def evaluar(datos: dict, proyecto: Proyecto, puntuaciones: pd.DataFrame) -> dict
         if proyecto.ambito and fila["ccaa"] != proyecto.ambito:
             continue
         ine = fila["ine"]
-        calculo = simular(fila, proyecto, precios[fila["ccaa"]], factores[fila["ccaa"]], datos.get("historico"))
+        calculo = simular(fila, proyecto, precios[fila["ccaa"]], factores[fila["ccaa"]], datos.get("historico"),
+                          datos.get("comunidades", {}).get(fila["ccaa"]))
         pct = fila["razones"]["energia"]["pct_generacion_sin_emisiones"]
         valores = puntuaciones.loc[ine]
         cobertura = sum(pesos[clave] for clave in REGLAS if pd.notna(valores[clave]))

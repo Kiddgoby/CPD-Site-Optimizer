@@ -94,6 +94,21 @@ def _previsiones_factores(gold: Path) -> dict:
     return previsiones
 
 
+def _comunidades(gold: Path, municipios: pd.DataFrame) -> dict:
+    """Demanda eléctrica (REE, último año) y población de cada comunidad, para el impacto local."""
+    poblacion = municipios.groupby("ccaa")["poblacion"].sum(min_count=1)
+    salida = {ccaa: {"poblacion": float(valor), "demanda_gwh": None, "anio": None}
+              for ccaa, valor in poblacion.dropna().items()}
+    ruta = gold / "dash_ccaa_energia.parquet"
+    if ruta.is_file():
+        energia = pd.read_parquet(ruta, columns=["ccaa", "anio", "grupo", "valor_gwh"])
+        demanda = energia.loc[energia["grupo"] == "demanda"].sort_values("anio").groupby("ccaa").last()
+        for ccaa, fila in demanda.iterrows():
+            salida.setdefault(ccaa, {"poblacion": None})
+            salida[ccaa].update(demanda_gwh=float(fila["valor_gwh"]), anio=int(fila["anio"]))
+    return salida
+
+
 def construir(gold: Path, ranking: Path | None, prevision_demanda: Path | None = None) -> dict:
     """Une el ranking y los hechos municipales; las puntuaciones ausentes quedan a null."""
     columnas = [campo for _, campos in CRITERIOS.values() for campo, *_ in campos]
@@ -160,7 +175,8 @@ def construir(gold: Path, ranking: Path | None, prevision_demanda: Path | None =
         }
     return {"version": 1, "revision": uuid4().hex, "modelo": modelo, "origen": origen, "criterios": CRITERIOS,
             "contexto": CONTEXTO, "municipios": resultados, "mapa": capas,
-            "previsiones": previsiones, "historico": _historico(gold)}
+            "previsiones": previsiones, "historico": _historico(gold),
+            "comunidades": _comunidades(gold, municipios)}
 
 
 def publicar(datos: dict, salida: Path) -> None:
