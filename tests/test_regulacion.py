@@ -24,7 +24,7 @@ def test_proyecto_grande_ineficiente_recibe_todos_los_avisos():
     avisos = regulacion.avisos(20, 26, 1.3, 1.8, 50)
     texto = " ".join(avisos)
     assert len(avisos) == 6
-    assert "PUE 1.3" in texto and "WUE 1.8" in texto and "80 %" in texto
+    assert "PUE 1,3" in texto and "WUE 1,8" in texto and "80 %" in texto
 
 
 def test_proyecto_grande_que_cumple_solo_recibe_obligaciones_de_informar():

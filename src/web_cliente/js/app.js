@@ -35,6 +35,14 @@ function leerProyecto() {
     carga: num("carga", 75),
     renovable: num("renovable", 0),
     prioridad: f.elements.prioridad.value,
+    tier: num("tier", 3),
+    racks: num("racks", 0),
+    kw_por_rack: num("kw_por_rack", 7.5),
+    servidores: num("servidores", 0),
+    w_por_servidor: num("w_por_servidor", 300),
+    solar_kwp: num("solar_kwp", 0),
+    eolica_mw: num("eolica_mw", 0),
+    latencia_max_ms: num("latencia_max_ms", 0),
   };
 }
 

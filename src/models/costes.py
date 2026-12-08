@@ -85,7 +85,9 @@ def coste_operativo(simulacion: dict, mw_it: float, tipo: str, ccaa: str, histor
                     margen: float = MARGEN_MAXIMO) -> dict:
     """Partidas y total en €/año. El total es None si falta alguna partida."""
     partidas = {
-        "electricidad": electricidad(simulacion["energia_mwh"], simulacion["precio"], historico, margen),
+        # Se paga la energía comprada a la red; la generación propia ya está descontada.
+        "electricidad": electricidad(simulacion.get("energia_red_mwh", simulacion["energia_mwh"]),
+                                     simulacion["precio"], historico, margen),
         "agua": agua(simulacion["agua_m3"], ccaa, margen),
         "personal": personal(mw_it, tipo, ccaa, margen),
         # Solo la obra: el suelo no se mantiene.

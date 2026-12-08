@@ -163,3 +163,43 @@ RD_CPD = {
     "wue_max": 0.1,
     "renovable_min_pct": 80,    # con casación horaria
 }
+
+# --- Entradas avanzadas del simulador ----------------------------------------
+# Nivel Tier de Uptime: disponibilidad [S] (tablas de Flexential y Lifeline que
+# remiten a Uptime/TIA-942) y coste por kW frente al Tier III [D] (Uptime vía
+# 365 Data Centers: 11.500/12.500/23.000/25.000 $/kW). Sin fuente para su
+# efecto en el PUE o la plantilla: no se aplica.
+TIER: dict[int, dict] = {
+    1: {"disponibilidad_pct": 99.671, "capex": 0.50, "redundancia": "N"},
+    2: {"disponibilidad_pct": 99.741, "capex": 0.54, "redundancia": "N+1"},
+    3: {"disponibilidad_pct": 99.982, "capex": 1.00, "redundancia": "N+1, mantenimiento concurrente"},
+    4: {"disponibilidad_pct": 99.995, "capex": 1.09, "redundancia": "2N, tolerante a fallos"},
+}
+KW_POR_RACK = {"valor": 7.5, "fuente": "Uptime Institute, encuesta 2025 (media sin extremos) [S]"}
+W_POR_SERVIDOR = {"valor": 300, "fuente": "Barroso et al., The Datacenter as a Computer [S]"}
+# Producción fotovoltaica anual por kWp [P]: API PVGIS v5.3 del JRC (SARAH3,
+# pérdidas del 14 %, inclinación óptima), consultada para 12 ciudades. Cada
+# municipio toma la ciudad más cercana.
+SOLAR_KWH_KWP: dict[str, dict] = {
+    "Bilbao": {"lat": 43.263, "lon": -2.935, "valor": 1171},
+    "Oviedo": {"lat": 43.362, "lon": -5.849, "valor": 1205},
+    "A Coruña": {"lat": 43.362, "lon": -8.411, "valor": 1290},
+    "Valladolid": {"lat": 41.652, "lon": -4.724, "valor": 1560},
+    "Barcelona": {"lat": 41.385, "lon": 2.173, "valor": 1571},
+    "Las Palmas de Gran Canaria": {"lat": 28.124, "lon": -15.430, "valor": 1583},
+    "Badajoz": {"lat": 38.879, "lon": -6.970, "valor": 1609},
+    "Madrid": {"lat": 40.417, "lon": -3.704, "valor": 1620},
+    "Zaragoza": {"lat": 41.649, "lon": -0.889, "valor": 1624},
+    "Valencia": {"lat": 39.470, "lon": -0.376, "valor": 1632},
+    "Sevilla": {"lat": 37.389, "lon": -5.984, "valor": 1672},
+    "Almería": {"lat": 36.834, "lon": -2.464, "valor": 1723},
+}
+SOLAR_FUENTE = "PVGIS v5.3 (JRC), ciudad más cercana"
+# Factor de capacidad eólico terrestre nacional [D]: generación ÷ (potencia × 8.760 h)
+# con datos de REE y AEE de 2024 (21,4 %) y 2025 (20,6 %).
+EOLICA_FACTOR_CAPACIDAD = {"min": 0.20, "max": 0.22, "fuente": "REE y AEE 2024-2025 [D]"}
+# Latencia: la luz recorre unos 200 km de fibra por milisegundo [S] (CommScope).
+# El cable no va en línea recta: factor de ruta 1,2-2,0 [C], deducido de la
+# mediana de 3,1× sobre el vacío medida en arXiv 1811.10737.
+FIBRA_KM_POR_MS = 200
+FACTOR_RUTA = {"min": 1.2, "max": 2.0}

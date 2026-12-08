@@ -9,6 +9,8 @@ from math import isfinite
 import pandas as pd
 
 from src.models.costes import coste_operativo
+from src.models import entradas
+from src.models.supuestos import TIER
 from src.models.impacto_local import impacto
 from src.models.regulacion import avisos, contexto
 from src.models.roi import retorno
@@ -40,20 +42,45 @@ class Proyecto:
     renovable: float = 0
     tipo: str = "empresa"
     presupuesto: float = 350
+    # Entradas avanzadas (docs/23_entradas_simulador.md); por defecto no cambian nada.
+    tier: int = 3
+    racks: float = 0
+    kw_por_rack: float = 7.5
+    servidores: float = 0
+    w_por_servidor: float = 300
+    solar_kwp: float = 0
+    eolica_mw: float = 0
+    latencia_max_ms: float = 0
 
     def __post_init__(self):
         dominios = ((self.mw, 0.1, 2000), (self.pue, 1, 5), (self.carga, 0, 100),
-                    (self.renovable, 0, 100), (self.presupuesto, 0, 1_000_000))
+                    (self.renovable, 0, 100), (self.presupuesto, 0, 1_000_000),
+                    (self.racks, 0, 1_000_000), (self.kw_por_rack, 0, 200),
+                    (self.servidores, 0, 10_000_000), (self.w_por_servidor, 0, 20_000),
+                    (self.solar_kwp, 0, 5_000_000), (self.eolica_mw, 0, 5_000),
+                    (self.latencia_max_ms, 0, 1_000))
         if any(isinstance(v, bool) or not isinstance(v, (int, float)) or
                not isfinite(v) or not minimo <= v <= maximo for v, minimo, maximo in dominios):
             raise ValueError("Revisa la potencia, PUE, carga, presupuesto y porcentaje sin emisiones.")
+        if isinstance(self.tier, bool) or self.tier not in TIER:
+            raise ValueError("El nivel Tier debe ser 1, 2, 3 o 4.")
+        if not 0.1 <= self.mw_it <= 2000:
+            raise ValueError("La potencia IT de los racks o servidores debe estar entre 0,1 y 2.000 MW.")
         if (self.refrigeracion not in WUE or self.tipo not in CAPEX_MW or
                 self.prioridad not in ("equilibrado", *REGLAS) or not isinstance(self.ambito, str)):
             raise ValueError("Revisa el tipo de proyecto, la refrigeración, la prioridad y el ámbito.")
 
     @property
+    def potencia(self) -> dict:
+        return entradas.potencia_it(self.mw, self.racks, self.kw_por_rack, self.servidores, self.w_por_servidor)
+
+    @property
+    def mw_it(self) -> float:
+        return self.potencia["mw"]
+
+    @property
     def potencia_total(self):
-        return self.mw * self.pue
+        return self.mw_it * self.pue
 
 
 def puntuar(datos: dict) -> pd.DataFrame:
@@ -116,25 +143,34 @@ def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | 
     if factor is None and energia["co2_kg_mwh"] is not None:
         factor = {"valor": energia["co2_kg_mwh"], "origen": f"Gold · estimación REE · {fila['ccaa']}",
                   "periodo": None}
-    energia_ti = proyecto.mw * proyecto.carga / 100 * 8760
+    mw = proyecto.mw_it
+    energia_ti = mw * proyecto.carga / 100 * 8760
     energia_total = energia_ti * proyecto.pue
+    propia = entradas.autoconsumo(proyecto.solar_kwp, proyecto.eolica_mw, fila.get("lat"), fila.get("lon"))
+    # Lo que se compra a la red, con la generación propia más baja de la horquilla.
+    energia_red = max(0.0, energia_total - propia["min"])
+    nivel = entradas.tier(proyecto.tier)
+    capex_mw = CAPEX_MW[proyecto.tipo] * nivel["capex"]
     suelo = fila["razones"]["coste"]["valor_tasado_eur_m2"]
-    capex = proyecto.mw * (CAPEX_MW[proyecto.tipo] + SUPERFICIE_MW * suelo / 1e6) if suelo is not None else None
+    capex = mw * (capex_mw + SUPERFICIE_MW * suelo / 1e6) if suelo is not None else None
     capacidad = energia["mw_libres_max_50km"]
     resultado = {
-        "potencia_mw": proyecto.potencia_total, "energia_mwh": energia_total,
+        "potencia_mw": proyecto.potencia_total, "potencia_it": proyecto.potencia, "energia_mwh": energia_total,
+        "autoconsumo": propia, "energia_red_mwh": energia_red,
         "agua_m3": energia_ti * WUE[proyecto.refrigeracion], "wue": WUE[proyecto.refrigeracion],
-        "coste_eur": energia_total * precio["valor"] if precio else None, "precio": precio,
-        "co2_t": energia_total * factor["valor"] / 1000 if factor else None, "factor": factor,
+        "coste_eur": energia_red * precio["valor"] if precio else None, "precio": precio,
+        "co2_t": energia_red * factor["valor"] / 1000 if factor else None, "factor": factor,
+        "tier": {"nivel": proyecto.tier, **nivel},
+        "latencia": entradas.latencia(fila["razones"]["conectividad"].get("dist_ix_km"), proyecto.latencia_max_ms),
         "margen_mw": capacidad - proyecto.potencia_total if capacidad is not None else None,
         "capex_millones": capex, "presupuesto_millones": proyecto.presupuesto,
-        "capex_por_mw": CAPEX_MW[proyecto.tipo], "superficie_por_mw": SUPERFICIE_MW,
+        "capex_por_mw": capex_mw, "superficie_por_mw": SUPERFICIE_MW,
     }
-    resultado["coste_operativo"] = coste_operativo(resultado, proyecto.mw, proyecto.tipo, fila["ccaa"],
+    resultado["coste_operativo"] = coste_operativo(resultado, mw, proyecto.tipo, fila["ccaa"],
                                                    (historico or {}).get("precio_electricidad"))
-    resultado["retorno"] = retorno(capex, resultado["coste_operativo"], proyecto.mw, proyecto.tipo,
+    resultado["retorno"] = retorno(capex, resultado["coste_operativo"], mw, proyecto.tipo,
                                     proyecto.pue)
-    resultado["avisos_regulatorios"] = avisos(proyecto.mw, proyecto.potencia_total, proyecto.pue,
+    resultado["avisos_regulatorios"] = avisos(mw, proyecto.potencia_total, proyecto.pue,
                                               WUE[proyecto.refrigeracion], proyecto.renovable)
     resultado["regulacion_ccaa"] = contexto(fila["ccaa"])
     resultado["impacto_local"] = impacto(resultado, fila["razones"].get("contexto", {}).get("poblacion"),
@@ -177,6 +213,8 @@ def evaluar(datos: dict, proyecto: Proyecto, puntuaciones: pd.DataFrame) -> dict
             estado = "Capacidad eléctrica insuficiente"
         elif proyecto.renovable and (pct is None or pct < proyecto.renovable):
             estado = "Generación sin emisiones inferior al mínimo o sin dato"
+        elif (calculo["latencia"] or {}).get("estado") == "excluye":
+            estado = "Latencia estimada superior al máximo"
         elif indice is None:
             estado = "Sin criterios evaluables"
         else:
