@@ -1,7 +1,7 @@
 // Idioma (español / inglés) y modo oscuro de la vista de cliente.
 // La web se escribe en español; en inglés se traduce el texto ya pintado
 // (también el que llega del servidor) con el diccionario de ingles.js.
-import { FRASES, PATRONES } from "./ingles.js";
+import { FRASES, MESES, PATRONES, SUSTITUCIONES, TROZOS } from "./ingles.js";
 
 const leer = (clave) => { try { return localStorage.getItem(clave); } catch { return null; } };
 const guardar = (clave, valor) => { try { localStorage.setItem(clave, valor); } catch { /* sin almacenamiento */ } };
@@ -12,16 +12,36 @@ export const LOCALE = IDIOMA === "en" ? "en-GB" : "es-ES";
 // --- Traducción ---
 const ATRIBUTOS = ["aria-label", "title", "placeholder", "alt"];
 
+// Trozo suelto dentro de una frase: nombre de opción, origen de un dato, unidades…
+function trozo(t) {
+  if (FRASES.has(t)) return FRASES.get(t);
+  if (TROZOS.has(t)) return TROZOS.get(t);
+  let fuera = t;
+  for (const [rx, sust] of SUSTITUCIONES) fuera = fuera.replace(rx, sust);
+  return fuera;
+}
+
+function traducirLimpio(limpio) {
+  const directa = FRASES.get(limpio);
+  if (directa != null) return directa;
+  // Meses de los gráficos: «ene», «ene 2027: 1,2 M€».
+  const mes = limpio.match(/^(ene|feb|mar|abr|may|jun|jul|ago|sep|oct|nov|dic)\b(.*)$/);
+  if (mes) return MESES[mes[1]] + mes[2];
+  for (const [patron, plantilla, tipos] of PATRONES) {
+    const m = limpio.match(patron);
+    if (!m) continue;
+    return plantilla.replace(/\{(\d+)\}/g, (_, i) => (tipos[i - 1] === "t" ? trozo(m[i]) : m[i]));
+  }
+  // Sin frase conocida: al menos los trozos sueltos (unidades, orígenes).
+  const suelto = trozo(limpio);
+  return suelto !== limpio ? suelto : null;
+}
+
 export function traducir(texto) {
   if (IDIOMA !== "en" || !texto) return texto;
   const limpio = texto.trim().replace(/\s+/g, " ");
   if (!limpio || !/[A-Za-zÁÉÍÓÚáéíóúñÑ]/.test(limpio)) return texto;
-  let fuera = FRASES.get(limpio);
-  if (fuera == null) {
-    for (const [patron, sustituto] of PATRONES) {
-      if (patron.test(limpio)) { fuera = limpio.replace(patron, sustituto); break; }
-    }
-  }
+  const fuera = traducirLimpio(limpio);
   if (fuera == null) return texto;
   const inicio = texto.match(/^\s*/)[0], fin = texto.match(/\s*$/)[0];
   return inicio + fuera + fin;
@@ -41,7 +61,6 @@ function traducirNodo(raiz) {
       const v = el.getAttribute(a);
       if (v) { const t = traducir(v); if (t !== v) el.setAttribute(a, t); }
     }
-    if (el.dataset?.resumenCorto) { /* cifras, no se traduce */ }
     for (const hijo of el.childNodes) {
       if (hijo.nodeType === Node.TEXT_NODE) {
         const t = traducir(hijo.nodeValue);

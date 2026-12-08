@@ -313,7 +313,7 @@ export function pintarPorque(contenedor, datos, fila, { alSeleccionar, alActivar
       <h2 class="porque__lugar">${escapar(fila.municipio)}</h2>
       <p class="porque__region">${fila.provincia && fila.provincia !== fila.ccaa ? `${escapar(fila.provincia)} · ` : ""}${escapar(fila.ccaa)} · INE ${escapar(fila.ine)}</p>
       ${cabeceraViabilidad(fila)}
-      <p class="porque__secundario">Índice del simulador (criterios y pesos del escenario): ${mostrar(fila.indice)} · puesto ${mostrar(fila.puesto)}.
+      <p class="porque__secundario">Índice del simulador (criterios y pesos del escenario): ${mostrar(fila.indice)}${fila.puesto == null ? "" : ` · puesto ${mostrar(fila.puesto)}`} ·
       ${escapar(fila.estado)} · datos disponibles: ${mostrar(fila.cobertura * 100, "%")}</p>
     </header>
     ${bloquesFormula(fila, datos)}

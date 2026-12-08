@@ -36,3 +36,14 @@ disponibles con su ámbito y unidad. Si solo se aporta una puntuación CatBoost,
 se publica su percentil y se ordena por la puntuación original. Una previsión
 nacional puede consultarse como contexto en todos los municipios. Los datos
 que falten aparecen como «Sin dato». El marcador señala el centro municipal.
+
+## Idioma y modo oscuro
+
+- Botón **EN/ES** junto a «Describe tu proyecto». La web se escribe en español y, en inglés,
+  `js/idioma.js` traduce el texto ya pintado (también el que llega del servidor) con el
+  diccionario de `js/ingles.js`: frases exactas, frases con cifras (`PATRONES`) y trozos sueltos.
+  Al cambiar de idioma se recarga la página y se vuelve al proyecto y al municipio que había abiertos.
+  Si se añade un texto nuevo en español, hay que añadir su traducción en `js/ingles.js`.
+- Botón **luna/sol**: modo oscuro. Los colores son variables CSS (`:root` y `:root[data-tema="oscuro"]`
+  en `css/estilos.css`); el mapa cambia a un estilo oscuro. Si no se ha elegido, sigue al sistema.
+- Las dos elecciones se guardan en el navegador (`localStorage`).
