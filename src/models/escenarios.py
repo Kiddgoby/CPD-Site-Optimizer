@@ -9,6 +9,7 @@ from math import isfinite
 import pandas as pd
 
 from src.models.costes import coste_operativo
+from src.models.roi import retorno
 
 # Dirección de cada indicador: True cuando un valor mayor es más favorable.
 REGLAS = {
@@ -126,6 +127,8 @@ def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | 
     }
     resultado["coste_operativo"] = coste_operativo(resultado, proyecto.mw, proyecto.tipo, fila["ccaa"],
                                                    (historico or {}).get("precio_electricidad"))
+    resultado["retorno"] = retorno(capex, resultado["coste_operativo"], proyecto.mw, proyecto.tipo,
+                                    proyecto.pue)
     return resultado
 
 
