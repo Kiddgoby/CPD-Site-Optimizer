@@ -14,6 +14,7 @@ from src.models.supuestos import TIER
 from src.models.impacto_local import impacto
 from src.models.regulacion import avisos, contexto
 from src.models.roi import retorno
+from src.models.viabilidad import evaluar_proyecto
 
 # Dirección de cada indicador: True cuando un valor mayor es más favorable.
 REGLAS = {
@@ -219,7 +220,9 @@ def evaluar(datos: dict, proyecto: Proyecto, puntuaciones: pd.DataFrame) -> dict
             estado = "Sin criterios evaluables"
         else:
             estado = "Pasa el filtro territorial"
+        viabilidad = evaluar_proyecto(fila, calculo, proyecto.potencia_total, proyecto.refrigeracion)
         resultados.append({"ine": ine, "indice": indice, "puesto": None, "estado": estado,
+                           "viabilidad": viabilidad,
                            "elegible": estado == "Pasa el filtro territorial",
                            "puntuaciones": {k: round(float(v), 4) if pd.notna(v) else None for k, v in valores.items()},
                            "contribuciones": contribuciones, "cobertura": round(cobertura, 4), "simulacion": calculo})
