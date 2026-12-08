@@ -22,3 +22,4 @@ Thumbs.db
 
 # Vista de cliente: token de Mapbox local
 src/web_cliente/js/config.local.js
+src/web_cliente/datos/resultados.json

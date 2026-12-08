@@ -5,7 +5,7 @@ import CONFIG_BASE from "./config.js";
 import { iniciarEscenas } from "./escenas.js";
 import { crearMapa } from "./mapa.js";
 import { pintarPorque } from "./porque.js";
-import { LUGAR } from "./ejemplo.js";
+import { cargarResultados, dentroDelAmbito, cerca } from "./resultados.js";
 
 const $ = (s) => document.querySelector(s);
 const cuerpo = document.body;
@@ -31,6 +31,7 @@ function leerProyecto() {
     pue: num("pue", 1.3),
     tipo: f.elements.tipo.value,
     refrigeracion: f.elements.refrigeracion.value,
+    ambito: f.elements.ambito.value,
   };
 }
 
@@ -51,40 +52,71 @@ async function iniciar() {
   rango.addEventListener("input", () => { mw.value = rango.value; });
   mw.addEventListener("input", () => { rango.value = Math.min(Number(mw.value) || 1, Number(rango.max)); });
 
-  let mapa = null;
+  let mapa;
+  let datos;
+  let consulta;
+  let fila;
   let quitarPorque = () => {};
-  const actualizarPorque = () => {
-    const p = leerProyecto();
-    resumir(p);
-    quitarPorque();
-    quitarPorque = pintarPorque($("#porque"), p, { alActivarCapa: (c) => mapa?.capa(c) });
-  };
+  const estado = $("#estado");
 
+  function actualizarMapa() {
+    if (!mapa || !fila) return;
+    mapa.capa(null);
+    mapa.mostrar(fila, cerca(fila, datos.mapa.nudos), cerca(fila, datos.mapa.cpd));
+    $("#vista3d").disabled = fila.lon == null || fila.lat == null;
+  }
+
+  function seleccionar(ine) {
+    fila = consulta.municipios.find((candidato) => candidato.ine === ine);
+    if (!fila) return;
+    quitarPorque();
+    quitarPorque = pintarPorque($("#porque"), consulta, fila, {
+      alSeleccionar: seleccionar, alActivarCapa: (capa) => mapa?.capa(capa),
+    });
+    actualizarMapa();
+  }
+
+  const boton = $("#buscar");
   $("#proyecto").addEventListener("submit", async (ev) => {
     ev.preventDefault();
-    const primeraVez = cuerpo.dataset.fase !== "resultado";
-    cuerpo.dataset.fase = "resultado";
-    $("#resumen").hidden = false;
-    $("#buscar").textContent = "Actualizar resultado";
-    actualizarPorque();
-    if (!primeraVez) return;
-    escenas.parar();
+    boton.disabled = true;
+    estado.textContent = "Cargando el ranking municipal…";
     try {
-      mapa = await crearMapa({
-        contenedor: $("#mapa"), token: config.mapboxToken, lugar: LUGAR,
-        alCambiarVista: (v) => {
-          cuerpo.dataset.vista = v;
-          $("#vista3d").textContent = v === "3d" ? "Volver al mapa" : "Ver a pie de calle";
-          $("#leyenda").textContent = v === "3d" ? "Parcela propuesta en verde. Arrastra para girar la vista." : "";
-        },
-      });
-    } catch (err) {
-      $("#mapa").innerHTML = `<p class="mapa__aviso">No se ha podido cargar el mapa. Comprueba la conexión a internet y recarga la página. (${err.message})</p>`;
+      datos ??= await cargarResultados();
+      const p = leerProyecto();
+      consulta = { ...datos, municipios: dentroDelAmbito(datos.municipios, p.ambito) };
+      if (!consulta.municipios.length) {
+        estado.textContent = "No hay municipios en el ámbito elegido.";
+        return;
+      }
+      const primeraVez = cuerpo.dataset.fase !== "resultado";
+      cuerpo.dataset.fase = "resultado";
+      $("#resumen").hidden = false;
+      boton.textContent = "Actualizar resultado";
+      resumir(p);
+      estado.textContent = "";
+      seleccionar(consulta.municipios[0].ine);
+      if (primeraVez) escenas.parar();
+      if (!mapa) {
+        $("#mapa").textContent = "";
+        try {
+          mapa = await crearMapa({
+            contenedor: $("#mapa"), token: config.mapboxToken,
+            alCambiarVista: (inclinada) => {
+              $("#vista3d").textContent = inclinada ? "Volver al mapa" : "Vista inclinada";
+            },
+          });
+          actualizarMapa();
+        } catch {
+          $("#mapa").textContent = "Mapa no disponible. Puedes consultar los indicadores municipales.";
+        }
+      }
+    } catch (error) {
+      estado.textContent = error.message;
+    } finally {
+      boton.disabled = false;
     }
   });
-
-  // Cambios en el formulario con el resultado abierto: se recalculan las cifras.
-  $("#proyecto").addEventListener("change", () => { if (cuerpo.dataset.fase === "resultado") actualizarPorque(); });
 
   // Minimizar y desplegar el formulario.
   $("#plegar").addEventListener("click", () => {
@@ -95,14 +127,10 @@ async function iniciar() {
     setTimeout(() => mapa?.redimensionar(), 650);
   });
 
-  // Comunidad o municipio pintado en verde.
-  document.querySelectorAll(".conmutador button").forEach((b) => b.addEventListener("click", () => {
-    document.querySelectorAll(".conmutador button").forEach((o) => o.setAttribute("aria-checked", String(o === b)));
-    mapa?.zona(b.dataset.zona);
-  }));
-
-  $("#vista3d").addEventListener("click", () => (mapa?.vista === "3d" ? mapa.salir3d() : mapa?.entrar3d()));
-  document.addEventListener("keydown", (ev) => { if (ev.key === "Escape" && mapa?.vista === "3d") mapa.salir3d(); });
+  $("#vista3d").addEventListener("click", () => mapa?.alternarVista());
+  document.addEventListener("keydown", (ev) => {
+    if (ev.key === "Escape" && mapa?.inclinada) mapa.alternarVista();
+  });
 }
 
 iniciar();

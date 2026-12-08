@@ -142,6 +142,10 @@ Ejecuta `python -m pytest -q` desde la raíz después de generar los datos. Las
 pruebas de navegación y de columnas del dashboard necesitan
 `data/gold/dash_municipios.parquet`.
 
+La vista de cliente y la pestaña **Recomendaciones** comparten el ranking publicado
+por `python -m src.warehouse.export_resultados`. Véase la
+[puesta en marcha de la vista de cliente](src/web_cliente/README.md).
+
 ## 4. Limpieza para el modelo
 
 ```bash
