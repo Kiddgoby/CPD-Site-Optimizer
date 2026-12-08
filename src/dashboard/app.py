@@ -28,6 +28,7 @@ from src.dashboard.vistas import (  # noqa: E402
     ranking,
     recomendaciones,
     tabla,
+    viabilidad,
 )
 
 st.set_page_config(page_title="CPD Site Optimizer", layout="wide")
@@ -38,6 +39,7 @@ st.caption("Viabilidad de centros de datos por municipio en España.")
 PESTANAS = [
     ("Recomendaciones", recomendaciones),
     ("Ranking", ranking),
+    ("Viabilidad", viabilidad),
     ("Centros de datos", cpd),
     ("Electricidad", electricidad),
     ("Clima y riesgos", clima_riesgos),

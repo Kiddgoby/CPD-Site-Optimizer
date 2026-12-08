@@ -98,3 +98,33 @@ def test_seleccionar_ccaa_en_sidebar_no_rompe_la_app():
     assert not at.exception
     assert at.session_state["sel_ccaa"] == "Cataluña"
     assert at.session_state["sel_provincia"] is None
+
+
+# --- Pestaña de viabilidad --------------------------------------------------
+
+def test_viabilidad_resumen_y_bloques():
+    from src.dashboard.vistas import viabilidad as vv
+    sel = pd.DataFrame({"veredicto_referencia": ["viable", "no viable", "viable", "viable con condiciones"]})
+    r = vv.resumen_veredictos(sel)
+    assert r["veredicto"].tolist() == ["viable", "viable con condiciones", "no viable"]
+    assert r["municipios"].tolist() == [2, 1, 1] and r["pct"].sum() == pytest.approx(100)
+    fila = pd.Series({"nota_energia": 90.0, "nota_agua": 10.0, "nota_modelo": 50.0})
+    b = vv.notas_bloques(fila)
+    assert b["nota"].tolist() == [90.0, 50.0, 10.0] and set(b.columns) == {"bloque", "nota", "peso"}
+
+
+def test_viabilidad_tabla_mejores_pone_los_viables_primero():
+    from src.dashboard.vistas import viabilidad as vv
+    sel = pd.DataFrame({"municipio": list("abc"), "provincia": ["p"] * 3, "nota_global": [99.0, 80.0, 70.0],
+                        "veredicto_referencia": ["no viable", "viable", "viable"], "fortaleza": ["energia"] * 3,
+                        "debilidad": ["agua"] * 3, "motivos": [""] * 3})
+    assert vv.tabla_mejores(sel, 3)["Municipio"].tolist() == ["b", "c", "a"]
+
+
+def test_pestana_viabilidad_se_pinta():
+    from config.settings import WAREHOUSE_DIR
+    if not (WAREHOUSE_DIR / "viabilidad_municipios.parquet").is_file():
+        pytest.skip("sin data/gold/viabilidad_municipios.parquet")
+    at = AppTest.from_file(str(APP), default_timeout=120).run()
+    assert not at.exception
+    assert any("Fórmula de viabilidad" in c.value for c in at.caption)

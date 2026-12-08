@@ -23,6 +23,10 @@ ETIQUETA_ESTADO = {
     "planificado": "Planificado",
 }
 
+# Paleta fija para el veredicto de la fórmula de viabilidad (src/models/viabilidad.py).
+ORDEN_VEREDICTO = ["viable", "viable con condiciones", "no viable"]
+PALETA_VEREDICTO = {"viable": "#2E7D32", "viable con condiciones": "#E0A100", "no viable": "#C62828"}
+
 # Centro y zoom por defecto del mapa (España peninsular y Baleares).
 CENTRO_ESPANA = {"lat": 40.2, "lon": -3.7}
 ZOOM_ESPANA = 4.8
@@ -56,6 +60,8 @@ def _colores(color: str | None) -> dict:
     """Paleta a usar según la columna de color (estado_grupo tiene paleta fija)."""
     if color == "estado_grupo":
         return {"color_discrete_map": PALETA_ESTADO}
+    if color == "veredicto":
+        return {"color_discrete_map": PALETA_VEREDICTO, "category_orders": {"veredicto": ORDEN_VEREDICTO}}
     return {}
 
 
