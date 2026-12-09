@@ -43,17 +43,17 @@ Detalle por columna en `docs/calidad/calidad_columnas.csv`. Los atípicos usan l
 | municipio_sismicidad | 8.135 | ine | 0 (0,00 %) | 1,06 % | mag_max_50km (6,37 %) | n_sismos_50km (11,49 %) |
 | municipio_socioeconomico | 8.135 | ine | 0 (0,00 %) | 1,63 % | renta_mediana_uc (17,48 %) | parados_medios_12m (14,83 %) |
 | municipio_variables_extra | 8.135 | ine | 0 (0,00 %) | 0,00 % | valor_tasado_eur_m2 (0,01 %) | pct_inundable_t100 (21,11 %) |
-| precio_diario | 2.090 | fecha+tipo | 0 (0,00 %) | 0,00 % | fecha (0,00 %) | horas (0,57 %) |
+| precio_diario | 6.744 | fecha+tipo | 0 (0,00 %) | 0,00 % | fecha (0,00 %) | precio_min (7,33 %) |
 | precios_empresa_eurostat | 1.761 | - | - | 0,00 % | energia (0,00 %) | eur_kwh (5,45 %) |
-| ree_ccaa_anual | 978 | ccaa+anio+grupo+indicador | 0 (0,00 %) | 0,00 % | cod_ccaa (0,00 %) | valor_mwh (11,04 %) |
+| ree_ccaa_anual | 988 | ccaa+anio+grupo+indicador | 0 (0,00 %) | 0,00 % | cod_ccaa (0,00 %) | valor_mwh (11,23 %) |
 | ree_co2_ccaa | 95 | cod_ccaa+anio | 0 (0,00 %) | 0,00 % | ccaa (0,00 %) | generacion_con_emisiones_mwh (3,16 %) |
-| ree_demanda_mensual | 155 | mes | 0 (0,00 %) | 0,00 % | mes (0,00 %) | demanda_mwh (1,94 %) |
+| ree_demanda_mensual | 156 | mes | 0 (0,00 %) | 0,00 % | mes (0,00 %) | demanda_mwh (1,92 %) |
 | ree_nudos_capacidad | 937 | nudo | 0 (0,00 %) | 15,53 % | motivo_no_otorgable (66,28 %) | tension_kv (39,59 %) |
-| ree_precio_hora | 50.160 | datetime_utc+tipo | 0 (0,00 %) | 0,00 % | datetime_utc (0,00 %) | precio_eur_mwh (1,19 %) |
+| ree_precio_hora | 161.857 | datetime_utc+tipo | 0 (0,00 %) | 0,00 % | datetime_utc (0,00 %) | precio_eur_mwh (4,09 %) |
 | serie_agua_ipc | 298 | mes | 0 (0,00 %) | 0,00 % | mes (0,00 %) | ipc_agua (0,00 %) |
 | serie_co2_electricidad | 144 | mes | 0 (0,00 %) | 0,00 % | mes (0,00 %) | generacion_mwh (2,78 %) |
 | serie_gas | 131 | mes | 0 (0,00 %) | 0,00 % | mes (0,00 %) | precio_eur_mwh (9,16 %) |
-| serie_precio_electricidad | 34 | mes | 0 (0,00 %) | 0,00 % | mes (0,00 %) | dias (5,88 %) |
+| serie_precio_electricidad | 155 | mes | 0 (0,00 %) | 0,00 % | mes (0,00 %) | precio_eur_mwh (11,61 %) |
 
 ## 3. Estado de bronze
 
@@ -133,21 +133,21 @@ Notas sobre contenido no usado:
 - municipio_sismicidad.n_sismos_50km: 11,49 % de atípicos por IQR (mediana 11,00, máximo 2.431,00).
 - municipio_socioeconomico.parados_medios_12m: 14,83 % de atípicos por IQR (mediana 19,40, máximo 133.333,00).
 - municipio_variables_extra.pct_inundable_t100: 21,11 % de atípicos por IQR (mediana 0,00, máximo 99,19).
-- ree_ccaa_anual.valor_mwh: 11,04 % de atípicos por IQR (mediana 937.579,17, máximo 45.250.577,31).
-- ree_ccaa_anual: 1 años faltantes en 1 de 199 series ccaa x grupo x indicador.
+- ree_ccaa_anual.valor_mwh: 11,23 % de atípicos por IQR (mediana 902.250,47, máximo 45.250.577,31).
+- ree_ccaa_anual: 1 años faltantes en 1 de 201 series ccaa x grupo x indicador.
 - ree_demanda_mensual: 0 meses faltantes entre el primero y el último.
 - ree_nudos_capacidad.motivo_no_otorgable: 66,28 % de vacíos.
 - ree_nudos_capacidad.margen_estatico_demanda_mw: 28,82 % de vacíos.
 - ree_nudos_capacidad.tension_kv: 39,59 % de atípicos por IQR (mediana 220,00, máximo 400,00).
 - ree_precio_hora: 0 horas faltantes en 0 de 2 series (por tipo).
-- ree_precio_hora: 4 de 2092 días-serie (UTC) (0,19 %) tienen menos o más de 24 horas (entre 1 y 24 horas).
-- Drift ree_precio_hora (precio_eur_mwh, pvpc): media 2024 = 127,79, media 2025 = 136,44 (solo años con >= 8.000 horas).
-- Drift ree_precio_hora (precio_eur_mwh, spot): media 2024 = 63,05, media 2025 = 65,28 (solo años con >= 8.000 horas).
+- ree_precio_hora: 4 de 6746 días-serie (UTC) (0,06 %) tienen menos o más de 24 horas (entre 1 y 24 horas).
+- Drift ree_precio_hora (precio_eur_mwh, pvpc): media 2022 = 287,27, media 2026 = 156,01 (solo años con >= 8.000 horas).
+- Drift ree_precio_hora (precio_eur_mwh, spot): media 2014 = 42,14, media 2026 = 94,58 (solo años con >= 8.000 horas).
 - serie_agua_ipc: 0 meses faltantes entre el primero y el último.
 - serie_co2_electricidad: 0 meses faltantes entre el primero y el último.
 - serie_gas: 0 meses faltantes entre el primero y el último.
+- serie_precio_electricidad.precio_eur_mwh: 11,61 % de atípicos por IQR (mediana 54,88, máximo 283,39).
 - serie_precio_electricidad: 0 meses faltantes entre el primero y el último.
-- serie_precio_electricidad: solo 34 meses (2024-01-01 a 2026-10-01); los modelos necesitan al menos 60 para entrenar con el 60 %.
 - clima_mensual_puntos: el último dato es de 2025-12-01 (12 meses).
 
 ## 5. Decisiones de limpieza (2026-11-28)
@@ -165,9 +165,9 @@ Comprobaciones específicas de las series que usan la comparación de modelos y 
 
 | Serie | Desde | Hasta | Periodos | Huecos | Dup. fecha | Fuera de rango | Saltos | Meses desde el último | ¿Suficiente? |
 |---|---|---|---:|---:|---:|---:|---:|---:|---|
-| `serie_precio_electricidad` | 2024-01-01 | 2026-10-01 | 34 | 0 | 0 | 0 | 0 | 2 | no (< 60 meses) |
+| `serie_precio_electricidad` | 2014-01-01 | 2026-11-01 | 155 | 0 | 0 | 0 | 1 | 1 | sí |
 | `serie_co2_electricidad` | 2015-01-01 | 2026-12-01 | 144 | 0 | 0 | 0 | 0 | 0 | sí |
 | `serie_gas` | 2016-01-01 | 2026-11-01 | 131 | 0 | 0 | 0 | 1 | 1 | sí |
 | `serie_agua_ipc` | 2002-01-01 | 2026-10-01 | 298 | 0 | 0 | 0 | 4 | 2 | sí |
 | `clima_mensual_puntos` | 1996-01-01 | 2025-12-01 | 360 | 0 | 0 | 0 | 0 | 12 | sí |
-| `precio_diario` | 2024-01-01 | 2026-11-10 | 1045 | 0 | 0 | 0 | 1 | 1 | sí |
+| `precio_diario` | 2014-01-01 | 2026-12-09 | 4726 | 0 | 0 | 0 | 49 | 0 | sí |
