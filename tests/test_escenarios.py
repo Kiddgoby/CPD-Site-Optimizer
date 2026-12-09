@@ -93,7 +93,7 @@ def test_caracteristicas_del_cpd_cambian_coste_retorno_e_inversion():
     # suelo: 10.000 m² en vez de 20 × 1.500 = 30.000 m², a 100 €/m² industrial → 2 M€ menos
     assert base["capex_millones"] - otro["capex_millones"] == pytest.approx(2)
     assert otro["coste_operativo"]["plantilla"]["min"] == 40
-    assert otro["coste_operativo"]["partidas"]["conectividad"]["min"] == pytest.approx(100_000 * 0.10 * 12)
+    assert otro["coste_operativo"]["partidas"]["conectividad"]["min"] == pytest.approx(100_000 * 0.03 * 12)
     assert otro["retorno"]["vida_util"] == {"min": 25, "max": 25}
     c = otro["caracteristicas"]
     assert c["mw_por_sala"] == 10 and c["avisos"]

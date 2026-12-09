@@ -67,7 +67,7 @@ suelo industrial` (`inversion()` en `src/models/escenarios.py`). El suelo compra
 indique el usuario o, si no, 1.500 m² por MW. Con eso se calculan dos mínimos:
 
 - **El CPD más barato que se puede hacer** (`cpd_mas_barato()`): el CPD más pequeño de cada tipo (ver `MW_TIPO`:
-  como poco 1 MW, el mínimo del formulario; un hiperescala no baja de 20 MW), Tier I y el municipio con el suelo más
+  como poco 1 MW, el mínimo del formulario; un hiperescala no baja de 40 MW (DatacenterDynamics)), Tier I y el municipio con el suelo más
   barato de España; se queda con el tipo más barato. Se publica en `resultados.json` como `presupuesto_minimo`. Si el
   usuario pone menos, la web no busca y dice «El presupuesto mínimo es X».
 - **El mínimo para el proyecto del usuario** (`presupuesto_minimo()`): su potencia, tipo, Tier y superficie en el
@@ -78,7 +78,7 @@ indique el usuario o, si no, 1.500 m² por MW. Con eso se calculan dos mínimos:
 Por qué hay tamaño mínimo por tipo: la obra por MW de cada tipo ya supone su tamaño típico (un hiperescala sale a
 7 M€/MW porque se construye a 100 MW o más). Sin límite, un «hiperescala de 1 MW» saldría más barato que cualquier
 CPD real. Los rangos (`MW_TIPO` en `supuestos.py`, [C]) son: edge 0,1-5 MW, empresa 0,5-50, colocation 1-300,
-hiperescala 20-2.000.
+hiperescala 40-2.000.
 
 Con los datos actuales el CPD más barato es un colocation de 1 MW Tier I en Villarrobledo (suelo industrial estimado
 de 67 €/m²): unos 4,4 M€. Un colocation de 40 MW Tier III necesita al menos unos 344 M€; el formulario empieza en

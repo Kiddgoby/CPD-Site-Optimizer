@@ -103,7 +103,7 @@ export const CAMPOS = {
   trafico_medio_gbps: {
     etiqueta: "Tráfico medio", tecnico: "Gbps",
     ayuda: "Los datos que entran y salen de media. Con esto se calcula lo que cuesta al año la conexión a "
-      + "internet (tránsito IP, de 0,10 a 0,50 € por Mbps al mes).",
+      + "internet (tránsito IP, de 0,03 a 0,10 € por Mbps al mes, TeleGeography 2026).",
   },
   trafico_pico_gbps: {
     etiqueta: "Tráfico pico", tecnico: "Gbps",
@@ -131,7 +131,7 @@ export const OPCIONES = {
     edge: "Edge: centro pequeño cerca de la gente para responder muy rápido (5G, tiendas, ciudades). De 0,1 a 5 MW.",
     empresa: "Empresa: centro propio de una compañía para sus propios sistemas. De 0,5 a 50 MW.",
     colocation: "Colocation: se alquilan espacio y electricidad a varias empresas, que traen sus servidores. De 1 a 300 MW.",
-    hiperescala: "Hiperescala: centro enorme de una gran tecnológica (nube, IA). Desde 20 MW hasta cientos.",
+    hiperescala: "Hiperescala: centro enorme de una gran tecnológica (nube, IA). Desde 40 MW hasta cientos.",
   },
   refrigeracion: {
     aire: "Aire exterior: se usa el aire de fuera, filtrado. Gasta muy poca agua (0,2 litros por kWh).",
@@ -205,8 +205,8 @@ export const SUPUESTOS = {
   suelo: "Suelo: se compra. La superficie construida (o 1.500 m² por MW) × precio del suelo industrial, "
     + "estimado como el 10 % del precio de la vivienda del municipio (en Madrid el industrial vale entre el 7 y el "
     + "15 % de la vivienda). No se contempla alquilarlo.",
-  conectividad: "Conexión a internet: tráfico medio × de 0,10 a 0,50 € por Mbps al mes (tránsito IP en Europa para "
-    + "grandes volúmenes). Supuesto del proyecto, sin fuente oficial. Solo si indicas el tráfico.",
+  conectividad: "Conexión a internet: tráfico medio × de 0,03 a 0,10 € por Mbps al mes (precios de tránsito IP de "
+    + "TeleGeography, 2.º trimestre de 2026). Solo si indicas el tráfico.",
   plazos: "Vida útil de 10 a 15 años y tasa de descuento del 6 al 10 % (el dinero de mañana vale menos que el de hoy).",
 };
 
