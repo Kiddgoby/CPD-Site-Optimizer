@@ -128,7 +128,7 @@ export const CAMPOS = {
 // Una línea que explica la opción elegida.
 export const OPCIONES = {
   tipo: {
-    edge: "Edge: centro pequeño cerca de la gente para responder muy rápido (5G, tiendas, ciudades). De 0,1 a 5 MW.",
+    edge: "Edge: centro pequeño cerca de la gente para responder muy rápido (5G, tiendas, ciudades). De 0,1 a 10 MW.",
     empresa: "Empresa: centro propio de una compañía para sus propios sistemas. De 0,5 a 50 MW.",
     colocation: "Colocation: se alquilan espacio y electricidad a varias empresas, que traen sus servidores. De 1 a 300 MW.",
     hiperescala: "Hiperescala: centro enorme de una gran tecnológica (nube, IA). Desde 40 MW hasta cientos.",
@@ -200,8 +200,8 @@ export const SUPUESTOS = {
   ocupacion: "Potencia alquilada a clientes (ocupación): qué parte de la potencia de los servidores se "
     + "consigue alquilar. No son personas. Entre el 70 y el 95 %: supuesto del proyecto, sin fuente.",
   refacturacion: "La electricidad de los servidores se cobra aparte a los clientes, como es habitual en el sector.",
-  obra: "Obra: millones de € por MW de servidores según el tipo de centro (valores de la versión beta, sin "
-    + "fuente; como referencia, unos 10 $ por W en Madrid según Turner & Townsend 2025).",
+  obra: "Obra: millones de € por MW de servidores según el tipo de centro. El colocation (8,5 M€/MW) sale de "
+    + "Turner & Townsend 2025: 10 $ por W en Madrid. Los centros pequeños cuestan más por MW y los hiperescala menos.",
   suelo: "Suelo: se compra. La superficie construida (o 1.500 m² por MW) × precio del suelo industrial, "
     + "estimado como el 10 % del precio de la vivienda del municipio (en Madrid el industrial vale entre el 7 y el "
     + "15 % de la vivienda). No se contempla alquilarlo.",

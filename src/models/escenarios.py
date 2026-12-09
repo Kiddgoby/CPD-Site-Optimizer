@@ -29,6 +29,9 @@ REGLAS = {
                    "via_rapida": True, "restriccion_sequia": False},
 }
 WUE = {"aire": 0.2, "agua": 1.8, "liquida": 0.1, **WUE_NUEVAS}  # L/kWh TI, supuestos de la beta y supuestos.py
+# Obra por MW IT (M€/MW). Colocation calibrado [D] con Turner & Townsend, Data Centre Construction
+# Cost Index 2025: 10,0 US$/W en Madrid ≈ 8,5 M€/MW (a ~1,17 $/€). El resto escala por tamaño [C]:
+# los pequeños cuestan más por MW (edge +40 %, empresa +18 %) y el hiperescala menos (−18 %).
 CAPEX_MW = {"edge": 12, "empresa": 10, "colocation": 8.5, "hiperescala": 7}  # M€/MW TI
 SUPERFICIE_MW = 1500  # m²/MW TI, supuesto de la beta
 

@@ -77,7 +77,7 @@ indique el usuario o, si no, 1.500 m² por MW. Con eso se calculan dos mínimos:
 
 Por qué hay tamaño mínimo por tipo: la obra por MW de cada tipo ya supone su tamaño típico (un hiperescala sale a
 7 M€/MW porque se construye a 100 MW o más). Sin límite, un «hiperescala de 1 MW» saldría más barato que cualquier
-CPD real. Los rangos (`MW_TIPO` en `supuestos.py`, [C]) son: edge 0,1-5 MW, empresa 0,5-50, colocation 1-300,
+CPD real. Los rangos (`MW_TIPO` en `supuestos.py`, [S] DC BLOX y DatacenterDynamics con margen [D]) son: edge 0,1-10 MW, empresa 0,5-50, colocation 1-300,
 hiperescala 40-2.000.
 
 Con los datos actuales el CPD más barato es un colocation de 1 MW Tier I en Villarrobledo (suelo industrial estimado

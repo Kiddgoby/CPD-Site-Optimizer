@@ -16,7 +16,7 @@ límite de latencia) **no cambian** los resultados de antes.
 | `solar_kwp` | Resta su producción de la energía comprada a la red | PVGIS v5.3 [P] para 12 ciudades; cada municipio toma la más cercana (1.171 kWh/kWp en Bilbao, 1.723 en Almería) |
 | `eolica_mw` | Ídem, con horquilla | Factor de capacidad nacional 20-22 % [D] (REE y AEE 2024-2025) |
 | `latencia_max_ms` | Excluye o avisa según la ida y vuelta al punto neutro (IX) | 200 km de fibra por ms [S] (CommScope); factor de ruta 1,2-2,0 [C] |
-| `superficie_m2` | Es el suelo que se compra, en vez de 1.500 m² por MW | Entre 300 y 20.000 m² por MW IT [C] |
+| `superficie_m2` | Es el suelo que se compra, en vez de 1.500 m² por MW | Entre 150 y 5.000 m² por MW IT [D] (DC BLOX: de ~190 m²/MW en hiperescala a ~4.600 en un edge pequeño) |
 | `salas` | Ficha: MW por sala | Como poco una sala por cada 20 MW IT [C] |
 | `almacenamiento_pb`, `tflops` | Ficha: MWh al año por PB y kWh al año por TFLOPS | Solo descriptivas: no hay fuente para pasar de PB o TFLOPS a potencia |
 | `refrigeracion` adiabática e inmersión | Agua por kWh IT (WUE) | Adiabática 0,5 L/kWh [D] (media de CPD de EE. UU., Berkeley Lab 2024); inmersión 0,02 L/kWh [S] (casi nulo, Vertiv) |
@@ -28,8 +28,17 @@ límite de latencia) **no cambian** los resultados de antes.
 ### Valores realistas
 
 `revisar()` en `escenarios.py` rechaza con un mensaje claro lo que no es un CPD real (`LIMITES` y `MW_TIPO` en
-`supuestos.py`): potencia IT por tipo (edge 0,1-5 MW, empresa 0,5-50, colocation 1-300, hiperescala 40-2.000),
-PUE 1,05-3, carga 10-100 %, 1-150 kW por rack, 50-15.000 W por servidor y los límites de la tabla. La web enseña
+`supuestos.py`): potencia IT por tipo (edge 0,1-10 MW, empresa 0,5-50, colocation 1-300, hiperescala 40-2.000),
+PUE 1,05-3, carga 10-100 %, 1-150 kW por rack, 50-15.000 W por servidor y los límites de la tabla.
+
+| Límite | Fuente |
+|---|---|
+| Tamaño por tipo | [DC BLOX 2026](https://www.dcblox.com/wp-content/uploads/2026/07/Data-center-size-scale-and-function.pdf): edge hasta 10 MW, empresa 1-10, colocation 3-50, hiperescala 100-300+; [DatacenterDynamics](https://www.datacenterdynamics.com/en/analysis/what-is-a-hyperscale-data-center): hiperescala desde 40 MW. Se deja margen para casos reales (micro-CPD de 0,1 MW, CPD bancarios de hasta 50 MW, campus de colocation de 300 MW) |
+| PUE 1,05-3 | Google 1,09 en 2025 (el mejor parque publicado) y media del sector 1,54 (Uptime 2025), en [datacenters.google/efficiency](https://www.datacenters.google/efficiency) |
+| 1-150 kW por rack | Rack NVIDIA GB200 NVL72 ≈ 120 kW ([The Register](https://www.theregister.com/2024/03/21/a-closer-look-at-nvidias-120kw-dgx-gb200-nvl72-rack-system/)) |
+| 50-15.000 W por servidor | NVIDIA DGX B200 ≈ 14,3 kW máximo ([NVIDIA](https://www.nvidia.com/en-us/data-center/dgx-b200/)) |
+| Obra por MW | Colocation calibrado con Turner & Townsend 2025: 10,0 US$/W en Madrid ≈ 8,5 M€/MW; los demás tipos escalan por tamaño [C] |
+| Carga, salas, tráfico, operadores, vida útil, latencia | Sin fuente publicada [C]: límites de sentido común para no aceptar valores imposibles | La web enseña
 el mensaje del servidor; el dashboard lo enseña con `st.error`.
 
 ## Reglas
