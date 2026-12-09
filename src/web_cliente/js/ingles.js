@@ -1178,6 +1178,7 @@ export const PATRONES = [
   [/^Un\ colocation\ necesita\ al\ menos\ ([-−+]?\d[\d.,]*)\ personas\ para\ funcionar\ ([-−+]?\d[\d.,]*)\ horas\ los\ ([-−+]?\d[\d.,]*)\ días\.$/, "A colocation centre needs at least {1} people to run {2} hours, {3} days a week.", "nnn"],
   [/^Un\ hiperescala\ necesita\ al\ menos\ ([-−+]?\d[\d.,]*)\ personas\ para\ funcionar\ ([-−+]?\d[\d.,]*)\ horas\ los\ ([-−+]?\d[\d.,]*)\ días\.$/, "A hyperscale centre needs at least {1} people to run {2} hours, {3} days a week.", "nnn"],
   [/^La\ latencia\ máxima\ va\ de\ ([-−+]?\d[\d.,]*)\ a\ ([-−+]?\d[\d.,]*)\ ms\.$/, "Maximum latency ranges from {1} to {2} ms.", "nn"],
+  [/^Obra:\ millones\ de\ €\ por\ MW\ de\ servidores\ según\ el\ tipo\ de\ centro\.\ El\ colocation\ \(([-−+]?\d[\d.,]*)\ M€\/MW\)\ sale\ de\ Turner\ \&\ Townsend\ ([-−+]?\d[\d.,]*):\ ([-−+]?\d[\d.,]*)\ \$\ por\ W\ en\ Madrid\.\ Los\ centros\ pequeños\ cuestan\ más\ por\ MW\ y\ los\ hiperescala\ menos\.$/, "Construction: million € per MW of servers by type of centre. Colocation ({1} M€/MW) comes from Turner & Townsend {2}: {3} $ per W in Madrid. Small centres cost more per MW and hyperscale less.", "nnn"],
 ];
 
 // Trozos sueltos dentro de frases (orígenes de datos, unidades, nombres de opciones).

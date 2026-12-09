@@ -207,30 +207,43 @@ FACTOR_RUTA = {"min": 1.2, "max": 2.0}
 # --- Entradas del formulario: valores realistas -----------------------------
 # Tamaño de cada tipo de CPD en MW IT. La obra por MW de cada tipo (CAPEX_MW en
 # escenarios.py) ya supone ese tamaño: un hiperescala de 1 MW saldría «barato» sin existir.
-# Hiperescala desde 40 MW [S]: definición de consenso del sector (unos 5.000 servidores,
-# más de 930 m² y al menos 40 MW), DatacenterDynamics, «What is a hyperscale data center?»
-# https://www.datacenterdynamics.com/en/analysis/what-is-a-hyperscale-data-center
-# Edge, empresa y colocation [C]: de un contenedor de 100 kW a unos pocos MW (edge) y por
-# debajo del umbral de hiperescala (empresa); colocation hasta los campus de 300 MW.
+# Rangos típicos [S] de DC BLOX, «Data center size, scale and function» (2026):
+#   edge hasta 10 MW, empresa 1-10 MW, colocation 3-50 MW, hiperescala 100-300+ MW
+#   https://www.dcblox.com/wp-content/uploads/2026/07/Data-center-size-scale-and-function.pdf
+# Hiperescala desde 40 MW [S]: definición de consenso (unos 5.000 servidores, más de 930 m² y al
+# menos 40 MW), DatacenterDynamics: https://www.datacenterdynamics.com/en/analysis/what-is-a-hyperscale-data-center
+# El simulador deja un margen alrededor de los rangos típicos [D] para no rechazar casos reales:
+# edge desde 0,1 MW (un micro-CPD en contenedor), CPD de empresa grandes (banca, hasta 50 MW) y
+# campus de colocation de hasta 300 MW como los que hay en Madrid.
 MW_TIPO = {
-    "edge": {"min": 0.1, "max": 5},
+    "edge": {"min": 0.1, "max": 10},
     "empresa": {"min": 0.5, "max": 50},
     "colocation": {"min": 1, "max": 300},
     "hiperescala": {"min": 40, "max": 2000},
 }
 
-# Límites de cada entrada del formulario [C]: lo que se sale de aquí no es un CPD real.
+# Límites de cada entrada del formulario: lo que se sale de aquí no es un CPD real.
 LIMITES = {
-    "pue": {"min": 1.05, "max": 3.0},            # el mejor PUE publicado ronda 1,06-1,1; la media mundial 1,56 (Uptime 2024) [S]
-    "carga": {"min": 10, "max": 100},            # %: por debajo del 10 % el centro está prácticamente vacío
-    "kw_por_rack": {"min": 1, "max": 150},       # de un armario de red (1 kW) a uno de IA refrigerado por líquido
-    "w_por_servidor": {"min": 50, "max": 15000},  # de un microservidor a uno de 8 GPU
-    "superficie_m2_por_mw": {"min": 300, "max": 20000},  # m² construidos por MW IT: 300 en salas de IA muy densas
-    "mw_por_sala": {"max": 20},                  # una sala técnica grande tiene unos 5-20 MW IT
-    "trafico_gbps": {"min": 0.1, "max": 100000},
-    "operadores": {"min": 1, "max": 30},
-    "vida_util": {"min": 5, "max": 30},          # años: los equipos se renuevan; el edificio dura 20-30
-    "latencia_ms": {"min": 0.5, "max": 1000},
+    # PUE: el mejor parque publicado es el de Google, 1,09 (2025) [S]; la media del sector, 1,54
+    # (Uptime Institute 2025, citado por Google: https://www.datacenters.google/efficiency).
+    # Se deja de 1,05 (algo por debajo del mejor) a 3 (CPD muy antiguos) [D].
+    "pue": {"min": 1.05, "max": 3.0},
+    "carga": {"min": 10, "max": 100},            # % [C]: por debajo del 10 % el centro está prácticamente vacío
+    # kW por rack [S]: un rack NVIDIA GB200 NVL72 consume unos 120 kW (The Register, 2024:
+    # https://www.theregister.com/2024/03/21/a-closer-look-at-nvidias-120kw-dgx-gb200-nvl72-rack-system/);
+    # la mayoría de racks están entre 10 y 30 kW (Uptime Institute 2025). De 1 a 150 kW.
+    "kw_por_rack": {"min": 1, "max": 150},
+    # W por servidor [S]: un NVIDIA DGX B200 (8 GPU) consume ~14,3 kW como máximo
+    # (https://www.nvidia.com/en-us/data-center/dgx-b200/). Mínimo 50 W, un microservidor [C].
+    "w_por_servidor": {"min": 50, "max": 15000},
+    # m² construidos por MW IT [D] a partir de DC BLOX (superficie y potencia de cada tipo):
+    # hiperescala ~190-310 m²/MW, empresa ~930, colocation ~1.900-3.100, edge pequeño hasta ~4.600.
+    "superficie_m2_por_mw": {"min": 150, "max": 5000},
+    "mw_por_sala": {"max": 20},                  # [C] una sala técnica grande tiene unos 5-20 MW IT
+    "trafico_gbps": {"min": 0.1, "max": 100000},  # [C] de un enlace de 100 Mbps a 100 Tbps
+    "operadores": {"min": 1, "max": 30},          # [C]
+    "vida_util": {"min": 5, "max": 30},          # años [C]: los servidores se renuevan a los ~5; el edificio dura 20-30
+    "latencia_ms": {"min": 0.5, "max": 1000},     # [C]
 }
 
 # Agua por kWh IT de los dos sistemas nuevos de refrigeración, junto a los de la beta.
