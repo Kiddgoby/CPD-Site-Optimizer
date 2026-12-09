@@ -10,7 +10,8 @@ import pandas as pd
 
 from src.models.costes import coste_operativo
 from src.models import entradas
-from src.models.supuestos import TIER
+from src.models.supuestos import (IX_KM_VARIOS_OPERADORES, LIMITES, MW_TIPO, PERSONAL, SUELO_INDUSTRIAL_FRACCION, TIER,
+                                  TRANSITO_EUR_MBPS_MES, WUE_NUEVAS)
 from src.models.impacto_local import impacto
 from src.models.regulacion import avisos, contexto
 from src.models.roi import retorno
@@ -27,7 +28,7 @@ REGLAS = {
     "regulacion": {"n_espacios_protegidos_10km": False, "nudo_cercano_en_concurso": False,
                    "via_rapida": True, "restriccion_sequia": False},
 }
-WUE = {"aire": 0.2, "agua": 1.8, "liquida": 0.1}  # L/kWh TI, supuestos de la beta
+WUE = {"aire": 0.2, "agua": 1.8, "liquida": 0.1, **WUE_NUEVAS}  # L/kWh TI, supuestos de la beta y supuestos.py
 CAPEX_MW = {"edge": 12, "empresa": 10, "colocation": 8.5, "hiperescala": 7}  # M€/MW TI
 SUPERFICIE_MW = 1500  # m²/MW TI, supuesto de la beta
 
@@ -52,6 +53,16 @@ class Proyecto:
     solar_kwp: float = 0
     eolica_mw: float = 0
     latencia_max_ms: float = 0
+    # Resto de características del CPD que pide el enunciado; 0 = sin indicar (se calcula como antes).
+    superficie_m2: float = 0
+    salas: float = 0
+    almacenamiento_pb: float = 0
+    tflops: float = 0
+    trafico_medio_gbps: float = 0
+    trafico_pico_gbps: float = 0
+    operadores: float = 0
+    vida_util: float = 0
+    personal: float = 0
 
     def __post_init__(self):
         dominios = ((self.mw, 0.1, 2000), (self.pue, 1, 5), (self.carga, 0, 100),
@@ -70,6 +81,13 @@ class Proyecto:
         if (self.refrigeracion not in WUE or self.tipo not in CAPEX_MW or
                 self.prioridad not in ("equilibrado", *REGLAS) or not isinstance(self.ambito, str)):
             raise ValueError("Revisa el tipo de proyecto, la refrigeración, la prioridad y el ámbito.")
+        nuevos = (self.superficie_m2, self.salas, self.almacenamiento_pb, self.tflops, self.trafico_medio_gbps,
+                  self.trafico_pico_gbps, self.operadores, self.vida_util, self.personal)
+        if any(isinstance(v, bool) or not isinstance(v, (int, float)) or not isfinite(v) or v < 0 for v in nuevos):
+            raise ValueError("Las características del CPD deben ser números positivos o estar vacías.")
+        errores = revisar(self)
+        if errores:
+            raise ValueError(" ".join(errores))
 
     @property
     def potencia(self) -> dict:
@@ -82,6 +100,63 @@ class Proyecto:
     @property
     def potencia_total(self):
         return self.mw_it * self.pue
+
+
+def _num(v: float) -> str:
+    return f"{v:,.2f}".rstrip("0").rstrip(".").replace(",", "X").replace(".", ",").replace("X", ".")
+
+
+def revisar(p: "Proyecto") -> list[str]:
+    """Valores que no corresponden a un CPD real (supuestos.LIMITES y MW_TIPO). Lista vacía si todo cuadra."""
+    errores = []
+    mw, rango = p.mw_it, MW_TIPO[p.tipo]
+    nombre = {"edge": "Un CPD edge", "empresa": "Un CPD de empresa", "colocation": "Un colocation",
+              "hiperescala": "Un hiperescala"}[p.tipo]
+    if not rango["min"] <= mw <= rango["max"]:
+        errores.append(f"{nombre} tiene entre {_num(rango['min'])} y {_num(rango['max'])} MW de potencia IT "
+                       f"(has puesto {_num(mw)} MW).")
+    for campo, valor, texto in (("pue", p.pue, "El PUE"), ("carga", p.carga, "La carga IT media (%)")):
+        lim = LIMITES[campo]
+        if not lim["min"] <= valor <= lim["max"]:
+            errores.append(f"{texto} debe estar entre {_num(lim['min'])} y {_num(lim['max'])}.")
+    if p.racks and not LIMITES["kw_por_rack"]["min"] <= p.kw_por_rack <= LIMITES["kw_por_rack"]["max"]:
+        errores.append(f"La potencia por rack debe estar entre {_num(LIMITES['kw_por_rack']['min'])} y "
+                       f"{_num(LIMITES['kw_por_rack']['max'])} kW.")
+    if p.servidores and not p.racks and not (LIMITES["w_por_servidor"]["min"] <= p.w_por_servidor
+                                             <= LIMITES["w_por_servidor"]["max"]):
+        errores.append(f"El consumo por servidor debe estar entre {_num(LIMITES['w_por_servidor']['min'])} y "
+                       f"{_num(LIMITES['w_por_servidor']['max'])} W.")
+    if p.superficie_m2:
+        lim = LIMITES["superficie_m2_por_mw"]
+        if not lim["min"] * mw <= p.superficie_m2 <= lim["max"] * mw:
+            errores.append(f"Para {_num(mw)} MW la superficie construida va de {_num(lim['min'] * mw)} a "
+                           f"{_num(lim['max'] * mw)} m² ({_num(lim['min'])}-{_num(lim['max'])} m² por MW).")
+    if p.salas:
+        minimo = max(1, -(-mw // LIMITES["mw_por_sala"]["max"]))
+        if p.salas != int(p.salas) or p.salas < minimo:
+            errores.append(f"Con {_num(mw)} MW hacen falta al menos {_num(minimo)} salas "
+                           f"(una sala grande tiene hasta {_num(LIMITES['mw_por_sala']['max'])} MW).")
+    if p.racks and p.salas and p.salas > p.racks:
+        errores.append("No puede haber más salas que racks.")
+    lim = LIMITES["trafico_gbps"]
+    for valor, texto in ((p.trafico_medio_gbps, "medio"), (p.trafico_pico_gbps, "pico")):
+        if valor and not lim["min"] <= valor <= lim["max"]:
+            errores.append(f"El tráfico {texto} debe estar entre {_num(lim['min'])} y {_num(lim['max'])} Gbps.")
+    if p.trafico_pico_gbps and p.trafico_medio_gbps and p.trafico_pico_gbps < p.trafico_medio_gbps:
+        errores.append("El tráfico pico no puede ser menor que el medio.")
+    if p.operadores and (p.operadores != int(p.operadores) or not
+                         LIMITES["operadores"]["min"] <= p.operadores <= LIMITES["operadores"]["max"]):
+        errores.append(f"El número de operadores va de {LIMITES['operadores']['min']} a {LIMITES['operadores']['max']}.")
+    if p.vida_util and not LIMITES["vida_util"]["min"] <= p.vida_util <= LIMITES["vida_util"]["max"]:
+        errores.append(f"La vida útil va de {LIMITES['vida_util']['min']} a {LIMITES['vida_util']['max']} años.")
+    if p.personal:
+        minimo = PERSONAL[p.tipo]["minimo"]
+        if p.personal != int(p.personal) or p.personal < minimo:
+            errores.append(f"{nombre} necesita al menos {minimo} personas para funcionar 24 horas los 7 días.")
+    if p.latencia_max_ms and not LIMITES["latencia_ms"]["min"] <= p.latencia_max_ms <= LIMITES["latencia_ms"]["max"]:
+        errores.append(f"La latencia máxima va de {_num(LIMITES['latencia_ms']['min'])} a "
+                       f"{_num(LIMITES['latencia_ms']['max'])} ms.")
+    return errores
 
 
 def puntuar(datos: dict) -> pd.DataFrame:
@@ -137,18 +212,23 @@ def _prevision_anual(datos: dict, clave: str, ambito: str, unidad: str):
             "ambito": ambito}
 
 
-def inversion(mw: float, tipo: str, tier: int, suelo_eur_m2: float | None) -> float | None:
-    """Inversión inicial en M€: obra según tipo y Tier más el suelo comprado (docs/21_retorno_inversion.md)."""
+def inversion(mw: float, tipo: str, tier: int, suelo_eur_m2: float | None, superficie_m2: float = 0) -> float | None:
+    """Inversión inicial en M€: obra según tipo y Tier más el suelo comprado (docs/21_retorno_inversion.md).
+
+    El suelo es la superficie construida indicada o, si no se indica, 1.500 m² por MW IT, al precio del
+    suelo industrial: el valor tasado de la vivienda × SUELO_INDUSTRIAL_FRACCION (supuestos.py)."""
     if suelo_eur_m2 is None:
         return None
-    return mw * (CAPEX_MW[tipo] * entradas.tier(tier)["capex"] + SUPERFICIE_MW * suelo_eur_m2 / 1e6)
+    suelo_m2 = superficie_m2 or SUPERFICIE_MW * mw
+    return mw * CAPEX_MW[tipo] * entradas.tier(tier)["capex"] + suelo_m2 * suelo_eur_m2 * SUELO_INDUSTRIAL_FRACCION / 1e6
 
 
 # El CPD más pequeño que se puede simular: 1 MW (mínimo del formulario) y Tier I (sin equipos de reserva).
 MW_MINIMO = 1
 
 
-def presupuesto_minimo(datos: dict, mw: float, tipo: str, tier: int, ambito: str = "") -> dict | None:
+def presupuesto_minimo(datos: dict, mw: float, tipo: str, tier: int, ambito: str = "",
+                       superficie_m2: float = 0) -> dict | None:
     """Lo mínimo que cuesta construir ese CPD: la inversión en el municipio con el suelo más barato."""
     candidatos = [(fila["razones"]["coste"]["valor_tasado_eur_m2"], fila) for fila in datos["municipios"]
                   if (not ambito or fila["ccaa"] == ambito)
@@ -156,16 +236,38 @@ def presupuesto_minimo(datos: dict, mw: float, tipo: str, tier: int, ambito: str
     if not candidatos:
         return None
     suelo, fila = min(candidatos, key=lambda par: (par[0], par[1]["ine"]))
-    return {"millones": round(inversion(mw, tipo, tier, suelo), 2), "mw": mw, "tipo": tipo, "tier": tier,
+    return {"millones": round(inversion(mw, tipo, tier, suelo, superficie_m2), 2), "mw": mw, "tipo": tipo, "tier": tier,
             "ine": fila["ine"], "municipio": fila.get("municipio"), "ccaa": fila.get("ccaa"),
-            "suelo_eur_m2": round(suelo, 2)}
+            "suelo_eur_m2": round(suelo * SUELO_INDUSTRIAL_FRACCION, 2)}
 
 
 def cpd_mas_barato(datos: dict) -> dict | None:
-    """Lo mínimo que cuesta cualquier CPD del simulador: 1 MW, Tier I, el tipo y el suelo más baratos."""
-    opciones = [presupuesto_minimo(datos, MW_MINIMO, tipo, 1) for tipo in CAPEX_MW]
+    """Lo mínimo que cuesta cualquier CPD del simulador: el más pequeño de cada tipo (MW_TIPO, como poco
+    1 MW, el mínimo del formulario), Tier I y el suelo más barato; se queda con el tipo más barato."""
+    opciones = [presupuesto_minimo(datos, max(MW_MINIMO, MW_TIPO[tipo]["min"]), tipo, 1) for tipo in CAPEX_MW]
     opciones = [o for o in opciones if o is not None]
     return min(opciones, key=lambda o: o["millones"]) if opciones else None
+
+
+def caracteristicas(p: Proyecto, energia_ti_mwh: float, dist_ix_km: float | None) -> dict:
+    """Lo que el usuario ha indicado del CPD y lo que se deduce de ello (solo lo indicado)."""
+    mw = p.mw_it
+    c = {"superficie_m2": p.superficie_m2 or None,
+         "m2_por_mw": p.superficie_m2 / mw if p.superficie_m2 else None,
+         "salas": int(p.salas) or None, "mw_por_sala": mw / p.salas if p.salas else None,
+         "almacenamiento_pb": p.almacenamiento_pb or None,
+         "mwh_por_pb": energia_ti_mwh / p.almacenamiento_pb if p.almacenamiento_pb else None,
+         "tflops": p.tflops or None,
+         "kwh_por_tflops": energia_ti_mwh * 1000 / p.tflops if p.tflops else None,
+         "trafico_medio_gbps": p.trafico_medio_gbps or None, "trafico_pico_gbps": p.trafico_pico_gbps or None,
+         "operadores": int(p.operadores) or None, "vida_util": int(p.vida_util) or None,
+         "personal": int(p.personal) or None, "avisos": []}
+    if p.operadores >= 2 and dist_ix_km is not None and dist_ix_km > IX_KM_VARIOS_OPERADORES:
+        c["avisos"].append(f"Pides {int(p.operadores)} operadores y el punto neutro más cercano está a "
+                           f"{_num(round(dist_ix_km))} km: será difícil o caro tener varios.")
+    if p.tier >= 3 and p.operadores == 1:
+        c["avisos"].append("Un Tier III o IV suele pedir al menos 2 operadores para no depender de uno solo.")
+    return c
 
 
 def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | None,
@@ -184,7 +286,7 @@ def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | 
     nivel = entradas.tier(proyecto.tier)
     capex_mw = CAPEX_MW[proyecto.tipo] * nivel["capex"]
     suelo = fila["razones"]["coste"]["valor_tasado_eur_m2"]
-    capex = inversion(mw, proyecto.tipo, proyecto.tier, suelo)
+    capex = inversion(mw, proyecto.tipo, proyecto.tier, suelo, proyecto.superficie_m2)
     capacidad = energia["mw_libres_max_50km"]
     resultado = {
         "potencia_mw": proyecto.potencia_total, "potencia_it": proyecto.potencia, "energia_mwh": energia_total,
@@ -199,9 +301,12 @@ def simular(fila: dict, proyecto: Proyecto, precio: dict | None, factor: dict | 
         "capex_por_mw": capex_mw, "superficie_por_mw": SUPERFICIE_MW,
     }
     resultado["coste_operativo"] = coste_operativo(resultado, mw, proyecto.tipo, fila["ccaa"],
-                                                   (historico or {}).get("precio_electricidad"))
+                                                   (historico or {}).get("precio_electricidad"),
+                                                   personas=proyecto.personal,
+                                                   trafico_medio_gbps=proyecto.trafico_medio_gbps)
     resultado["retorno"] = retorno(capex, resultado["coste_operativo"], mw, proyecto.tipo,
-                                    proyecto.pue)
+                                    proyecto.pue, proyecto.vida_util)
+    resultado["caracteristicas"] = caracteristicas(proyecto, energia_ti, fila["razones"]["conectividad"].get("dist_ix_km"))
     resultado["avisos_regulatorios"] = avisos(mw, proyecto.potencia_total, proyecto.pue,
                                               WUE[proyecto.refrigeracion], proyecto.renovable)
     resultado["regulacion_ccaa"] = contexto(fila["ccaa"])
@@ -263,7 +368,8 @@ def evaluar(datos: dict, proyecto: Proyecto, puntuaciones: pd.DataFrame) -> dict
             fila["puesto"] = i
         if fila["indice"] is not None:
             fila["indice"] = round(fila["indice"], 4)
-    minimo = presupuesto_minimo(datos, proyecto.mw_it, proyecto.tipo, proyecto.tier, proyecto.ambito)
+    minimo = presupuesto_minimo(datos, proyecto.mw_it, proyecto.tipo, proyecto.tier, proyecto.ambito,
+                                proyecto.superficie_m2)
     return {"revision": datos.get("revision"), "pesos": pesos,
             "elegibles": sum(fila["elegible"] for fila in resultados), "municipios": resultados,
             "presupuesto": {"pedido": proyecto.presupuesto, "minimo": minimo,

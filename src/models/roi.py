@@ -65,7 +65,7 @@ def escenario(inversion: float, ingreso: float, refacturado: float, coste: float
 
 
 def retorno(capex_millones: float | None, coste: dict | None, mw_it: float, tipo: str,
-            pue: float = 1.0) -> dict | None:
+            pue: float = 1.0, vida_util: float = 0) -> dict | None:
     """Escenarios pesimista y optimista; None si falta la inversión o el coste operativo.
 
     La renta por kW de mercado no incluye la energía: se refactura al cliente [C].
@@ -76,14 +76,16 @@ def retorno(capex_millones: float | None, coste: dict | None, mw_it: float, tipo
         return None
     electricidad = coste["partidas"]["electricidad"]
     inversion = capex_millones * 1e6
+    # Vida útil indicada por el usuario: la misma en los dos escenarios.
+    vida = {"min": int(vida_util), "max": int(vida_util)} if vida_util else VIDA_UTIL_ANIOS
     precio, ocupacion = PRECIO_KW_MES[tipo], OCUPACION_PCT
     return {
-        "vida_util": VIDA_UTIL_ANIOS, "descuento_pct": DESCUENTO_PCT, "inversion": inversion,
+        "vida_util": vida, "descuento_pct": DESCUENTO_PCT, "inversion": inversion,
         "precio_kw_mes": precio, "ocupacion_pct": ocupacion,
         "pesimista": escenario(inversion, ingresos(mw_it, precio["min"], ocupacion["min"]),
                                electricidad["max"] / pue, coste["total"]["max"],
-                               VIDA_UTIL_ANIOS["min"], DESCUENTO_PCT["max"]),
+                               vida["min"], DESCUENTO_PCT["max"]),
         "optimista": escenario(inversion, ingresos(mw_it, precio["max"], ocupacion["max"]),
                                electricidad["min"], coste["total"]["min"],
-                               VIDA_UTIL_ANIOS["max"], DESCUENTO_PCT["min"]),
+                               vida["max"], DESCUENTO_PCT["min"]),
     }

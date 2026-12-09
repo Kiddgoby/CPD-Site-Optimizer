@@ -16,6 +16,21 @@ límite de latencia) **no cambian** los resultados de antes.
 | `solar_kwp` | Resta su producción de la energía comprada a la red | PVGIS v5.3 [P] para 12 ciudades; cada municipio toma la más cercana (1.171 kWh/kWp en Bilbao, 1.723 en Almería) |
 | `eolica_mw` | Ídem, con horquilla | Factor de capacidad nacional 20-22 % [D] (REE y AEE 2024-2025) |
 | `latencia_max_ms` | Excluye o avisa según la ida y vuelta al punto neutro (IX) | 200 km de fibra por ms [S] (CommScope); factor de ruta 1,2-2,0 [C] |
+| `superficie_m2` | Es el suelo que se compra, en vez de 1.500 m² por MW | Entre 300 y 20.000 m² por MW IT [C] |
+| `salas` | Ficha: MW por sala | Como poco una sala por cada 20 MW IT [C] |
+| `almacenamiento_pb`, `tflops` | Ficha: MWh al año por PB y kWh al año por TFLOPS | Solo descriptivas: no hay fuente para pasar de PB o TFLOPS a potencia |
+| `refrigeracion` adiabática e inmersión | Agua por kWh IT (WUE) | Adiabática 0,5 L/kWh; inmersión 0,02 L/kWh [C] |
+| `trafico_medio_gbps`, `trafico_pico_gbps` | Partida «Conexión a internet» en el coste operativo: tráfico medio × precio del tránsito IP | 0,10-0,50 €/Mbps al mes [C]; el pico no puede ser menor que el medio |
+| `operadores` | Aviso si se piden 2 o más y el punto neutro está a más de 100 km, o si un Tier III-IV pide solo 1 | [C] |
+| `vida_util` | Sustituye los 10-15 años del retorno de la inversión | Entre 5 y 30 años [C] |
+| `personal` | Sustituye la plantilla calculada en los sueldos | Como poco el mínimo para cubrir 24×7: 5 edge, 10 empresa o colocation, 15 hiperescala |
+
+### Valores realistas
+
+`revisar()` en `escenarios.py` rechaza con un mensaje claro lo que no es un CPD real (`LIMITES` y `MW_TIPO` en
+`supuestos.py`): potencia IT por tipo (edge 0,1-5 MW, empresa 0,5-50, colocation 1-300, hiperescala 20-2.000),
+PUE 1,05-3, carga 10-100 %, 1-150 kW por rack, 50-15.000 W por servidor y los límites de la tabla. La web enseña
+el mensaje del servidor; el dashboard lo enseña con `st.error`.
 
 ## Reglas
 

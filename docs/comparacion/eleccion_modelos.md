@@ -65,17 +65,16 @@ La regla (`python -m src.models.eleccion`, que escribe
 | viabilidad | **CatBoost con movilidad** | Yixin | +1,5 % / +4,4 % | empate |
 | humedad | **regresión con tendencia** | Marc | +1,4 % / +4,5 % | empate |
 | temperatura | **SARIMA** | Marc | +0,7 % / −0,3 % | empate |
+| precio diario | **regresión con calendario** | Marc | +2,0 % / −13,5 % | empate |
 | lluvia | media de cada mes | regla sin modelo | mejor modelo: Holt-Winters (Marc), −0,4 % | los modelos son peores |
-| precio diario | media histórica | regla sin modelo | mejor modelo: Holt-Winters semanal (Marc), −13,0 % | los modelos son peores |
 | gas | media de los 3 últimos años | regla sin modelo | mejor modelo: gradient boosting (Arnau), −0,7 % | los modelos son peores |
 | agua | repetir el último año | regla sin modelo | mejor modelo: gradient boosting (Arnau), −36,7 % | los modelos son peores |
-| precio mensual | media de cada mes | regla sin modelo | gradient boosting (Arnau) | el modelo no se puede entrenar: solo hay 34 meses y necesita al menos 36 para el 60 % |
+| precio mensual | media de los 3 últimos años | regla sin modelo | mejor modelo: gradient boosting (Arnau), −39,9 % | los modelos son peores |
 
-**Usamos modelo en 7 de las 12 tareas** (4 de Marc, 2 de Yixin y 1 de Arnau).
-En las otras 5, los modelos predicen peor que una regla sencilla o no se pueden
-entrenar. Solo dos modelos ganan con claridad: población y, con varios cortes,
+**Usamos modelo en 8 de las 12 tareas** (5 de Marc, 2 de Yixin y 1 de Arnau).
+En las otras 4, los modelos predicen peor que una regla sencilla. Solo dos modelos ganan con claridad: población y, con varios cortes,
 CO2. Los demás empatan con la regla. No es un fallo de los modelos: con series
-cortas, de 34 a 360 meses, y con pocos municipios con CPD (84), las reglas
+cortas, de 131 a 360 meses, y con pocos municipios con CPD (84), las reglas
 sencillas son difíciles de batir. Lo contamos tal cual en la memoria.
 
 ### Demanda: por qué el SARIMA de Yixin y no el de Marc
@@ -137,9 +136,10 @@ mismos que ordenar por población.
 | CatBoost | Yixin | Sí: viabilidad. |
 | SARIMA logarítmico de demanda | Yixin | Sí: demanda. |
 | Climatología + tendencia como referencia de clima | Arnau | Como referencia: es la que tienen que empatar los modelos de temperatura y calor. |
-| Gradient boosting de precio mensual, gas y agua (F2, F4, F5) | Arnau | No: peores que la regla o sin datos suficientes. |
+| Gradient boosting de precio mensual, gas y agua (F2, F4, F5) | Arnau | No: peores que la regla. El de precio mensual ya se puede entrenar (155 meses desde 2014), pero la validación cae en la crisis energética de 2022 y pierde un 40 %. |
 | Gradient boosting de clima sobre la anomalía (F6) | Arnau | No: pierde entre un 4 % y un 11 %. |
-| Modelos de precio diario y lluvia | Marc | No: peores que la regla. |
+| Regresión con calendario de precio diario | Marc | Sí: empata con la regla ahora que hay precios desde 2014. |
+| Modelos de lluvia | Marc | No: peores que la regla. |
 
 ## Previsiones que usa la aplicación
 
@@ -210,3 +210,12 @@ aquí.
 | `features_movilidad.parquet` | `a50792ffb17c3bf9` |
 | `ree_demanda_mensual.parquet` | `74c850a2735076b6` |
 | `clima_mensual_puntos.parquet` | `9825585444bb911c` |
+
+
+## Actualización (9-12-2026): precios de REE desde 2014
+
+El PC tenía solo dos años de precios horarios de REE (descarga antigua). Se volvió a bajar todo desde 2014
+(`python -m src.ingest.ree`, 152 meses) y se repitió la cadena: ETL, series, comparación, robustez, elección y
+previsiones finales. Cambian dos tareas: el **precio diario** pasa a usar la regresión con calendario de Marc
+(empata con la regla) y el **precio mensual** ya se puede entrenar (155 meses), pero el gradient boosting de Arnau
+queda un 40 % peor que la media de los tres últimos años y se usa la regla. El resto de elecciones no cambia.

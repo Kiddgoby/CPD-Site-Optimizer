@@ -10,6 +10,7 @@ import streamlit as st
 
 from src.dashboard import datos, territorio
 from src.dashboard.graficos import caja, formatear_numero, mapa_puntos
+from src.dashboard.compat import con_alt
 
 # columna -> (etiqueta, unidad, agregación del drill-down, por qué importa para un CPD)
 VARIABLES: dict[str, tuple[str, str, str, str]] = {
@@ -169,7 +170,7 @@ def _mapa(sel: pd.DataFrame, variable: str) -> None:
         hover=["municipio", "provincia"],
     )
     fig.update_layout(coloraxis_colorbar={"title": {"text": VARIABLES[variable][1]}})
-    st.plotly_chart(fig, width="stretch", key="infra_mapa", alt="Mapa de municipios coloreados por la variable elegida")
+    con_alt(st.plotly_chart, fig, width="stretch", key="infra_mapa", alt="Mapa de municipios coloreados por la variable elegida")
 
 
 def _histograma(sel: pd.DataFrame, variable: str) -> None:
@@ -220,7 +221,7 @@ def _accesibilidad(sel: pd.DataFrame) -> None:
     if tabla.empty:
         st.info("Ningún municipio tiene las cuatro distancias informadas.")
         return
-    st.dataframe(
+    con_alt(st.dataframe,
         tabla,
         hide_index=True,
         width="stretch",

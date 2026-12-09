@@ -10,6 +10,10 @@ export const FRASES = new Map([
 "Update result"
 ],
 [
+"Adiabática",
+"Adiabatic"
+],
+[
 "Agua",
 "Water"
 ],
@@ -28,6 +32,14 @@ export const FRASES = new Map([
 [
 "Aire exterior",
 "Outside air"
+],
+[
+"Almacenamiento",
+"Storage"
+],
+[
+"Almacenamiento (PB)",
+"Storage (PB)"
 ],
 [
 "Analizamos los 8.135 municipios con datos públicos de energía, clima, agua, conectividad y riesgo.",
@@ -74,12 +86,24 @@ export const FRASES = new Map([
 "Hyperscale campus"
 ],
 [
+"Capacidad de proceso",
+"Processing capacity"
+],
+[
+"Capacidad de proceso (TFLOPS)",
+"Processing capacity (TFLOPS)"
+],
+[
 "Capacidad eléctrica insuficiente",
 "Insufficient grid capacity"
 ],
 [
 "Capacidad eléctrica sin dato",
 "Grid capacity unknown"
+],
+[
+"Características del CPD. Vacías: se calculan solas.",
+"Data centre characteristics. Empty: calculated automatically."
 ],
 [
 "Carga IT media anual",
@@ -110,16 +134,20 @@ export const FRASES = new Map([
 "Colocation"
 ],
 [
-"Colocation: se alquilan espacio y electricidad a varias empresas, que traen sus servidores.",
-"Colocation: space and power are rented to several companies, which bring their own servers."
-],
-[
 "Comunidad",
 "Region"
 ],
 [
 "Conectividad",
 "Connectivity"
+],
+[
+"Conexión a internet",
+"Internet connection"
+],
+[
+"Conexión a internet (tránsito IP)",
+"Internet connection (IP transit)"
 ],
 [
 "Conexión a la red eléctrica",
@@ -148,6 +176,10 @@ export const FRASES = new Map([
 [
 "Cuántos",
 "How many"
+],
+[
+"Cuántos cálculos por segundo puede hacer (billones de operaciones). Una tarjeta de IA actual da decenas o cientos de TFLOPS. Se usa para decir cuánta electricidad gasta por cada TFLOPS.",
+"How many calculations per second it can do (trillions of operations). A current AI card gives tens or hundreds of TFLOPS. Used to show how much electricity it uses per TFLOPS."
 ],
 [
 "Cómo es el centro",
@@ -234,6 +266,14 @@ export const FRASES = new Map([
 "The municipality or the region"
 ],
 [
+"El máximo en los momentos de más uso. No puede ser menor que el tráfico medio.",
+"The maximum at the busiest moments. It cannot be lower than the average traffic."
+],
+[
+"El tráfico pico no puede ser menor que el medio.",
+"Peak traffic cannot be lower than average traffic."
+],
+[
 "Electricidad",
 "Electricity"
 ],
@@ -296,10 +336,6 @@ export const FRASES = new Map([
 [
 "Empresa",
 "Enterprise"
-],
-[
-"Empresa: centro propio de una compañía para sus propios sistemas.",
-"Enterprise: a company's own centre for its own systems."
 ],
 [
 "Energía",
@@ -370,10 +406,6 @@ export const FRASES = new Map([
 "Hyperscale"
 ],
 [
-"Hiperescala: centro enorme de una gran tecnológica (nube, IA), de decenas o cientos de MW.",
-"Hyperscale: a huge centre of a big tech company (cloud, AI), of tens or hundreds of MW."
-],
-[
 "Hogares con fibra óptica (FTTH)",
 "Homes with fibre (FTTH)"
 ],
@@ -384,6 +416,10 @@ export const FRASES = new Map([
 [
 "Imágenes",
 "Images"
+],
+[
+"Inmersión",
+"Immersion"
 ],
 [
 "La capacidad libre en los nudos de alta tensión decide cuántos MW se pueden instalar.",
@@ -400,6 +436,10 @@ export const FRASES = new Map([
 [
 "La potencia de las placas que instales. Lo que producen, según el sol de la zona (PVGIS), se resta de la electricidad comprada. No se suma lo que cuestan.",
 "The power of the panels you install. What they produce, according to the local sunshine (PVGIS), is subtracted from the electricity bought. Their cost is not added."
+],
+[
+"Las características del CPD deben ser números positivos o estar vacías.",
+"The data centre characteristics must be positive numbers or left empty."
 ],
 [
 "Las casas del municipio",
@@ -514,6 +554,10 @@ export const FRASES = new Map([
 "There are no municipalities in the chosen area."
 ],
 [
+"No puede haber más salas que racks.",
+"There cannot be more rooms than racks."
+],
+[
 "Normas que le afectan",
 "Rules that apply"
 ],
@@ -524,6 +568,10 @@ export const FRASES = new Map([
 [
 "Opciones avanzadas",
 "Advanced options"
+],
+[
+"Operadores de red",
+"Network operators"
 ],
 [
 "Ordenados con la fórmula de viabilidad: primero los viables y, dentro de cada grupo, por nota global (0-100: «mejor que el X % de los municipios»).",
@@ -548,6 +596,18 @@ export const FRASES = new Map([
 [
 "Peligro de terremoto (aceleración sísmica PGA)",
 "Earthquake hazard (seismic acceleration PGA)"
+],
+[
+"Personal",
+"Staff"
+],
+[
+"Personal (personas)",
+"Staff (people)"
+],
+[
+"Personal indicado",
+"Staff entered"
 ],
 [
 "Personal: sueldos de la plantilla (técnicos, seguridad y mantenimiento) según el tamaño del centro y los sueldos de la comunidad (INE).",
@@ -690,6 +750,10 @@ export const FRASES = new Map([
 "Drought water restrictions in the region"
 ],
 [
+"Revisa la potencia, PUE, carga, presupuesto y porcentaje sin emisiones.",
+"Check the power, PUE, load, budget and emission-free percentage."
+],
+[
 "Riesgo",
 "Risk"
 ],
@@ -700,6 +764,14 @@ export const FRASES = new Map([
 [
 "Sala de servidores",
 "Server hall"
+],
+[
+"Salas técnicas",
+"Technical rooms"
+],
+[
+"Se calcula",
+"Calculated"
 ],
 [
 "Selecciona un ámbito y consulta el ranking municipal.",
@@ -758,6 +830,14 @@ export const FRASES = new Map([
 "Land, cost and logistics"
 ],
 [
+"Superficie construida",
+"Built area"
+],
+[
+"Superficie construida (m²)",
+"Built area (m²)"
+],
+[
 "Sí",
 "Yes"
 ],
@@ -802,6 +882,26 @@ export const FRASES = new Map([
 "All"
 ],
 [
+"Tráfico medio",
+"Average traffic"
+],
+[
+"Tráfico medio (Gbps)",
+"Average traffic (Gbps)"
+],
+[
+"Tráfico medio y pico",
+"Average and peak traffic"
+],
+[
+"Tráfico pico",
+"Peak traffic"
+],
+[
+"Tráfico pico (Gbps)",
+"Peak traffic (Gbps)"
+],
+[
 "Tu presupuesto",
 "Your budget"
 ],
@@ -826,6 +926,18 @@ export const FRASES = new Map([
 "Viable and with conditions"
 ],
 [
+"Vida útil",
+"Useful life"
+],
+[
+"Vida útil (años)",
+"Useful life (years)"
+],
+[
+"Vida útil indicada",
+"Useful life entered"
+],
+[
 "Vista inclinada",
 "Tilted view"
 ],
@@ -840,6 +952,10 @@ export const FRASES = new Map([
 [
 "al año",
 "per year"
+],
+[
+"años",
+"years"
 ],
 [
 "cuanto menos, mejor",
@@ -878,6 +994,10 @@ export const FRASES = new Map([
 "not viable"
 ],
 [
+"personas",
+"people"
+],
+[
 "sin veredicto",
 "no verdict"
 ],
@@ -909,7 +1029,10 @@ export const PATRONES = [
   [/^Un\ servidor\ normal\ gasta\ unos\ ([-−+]?\d[\d.,]*)\ W\ \(vatios\);\ uno\ con\ tarjetas\ de\ inteligencia\ artificial,\ varios\ miles\.$/, "A normal server uses about {1} W (watts); one with artificial intelligence cards, several thousand.", "n"],
   [/^La\ potencia\ de\ los\ aerogeneradores\ que\ instales\.\ De\ media\ producen\ entre\ el\ ([-−+]?\d[\d.,]*)\ y\ el\ ([-−+]?\d[\d.,]*)\ %\ de\ su\ máximo\ \(REE\)\.\ No\ se\ suma\ lo\ que\ cuestan\.$/, "The power of the wind turbines you install. On average they produce between {1} and {2} % of their maximum (REE). Their cost is not added.", "nn"],
   [/^Qué\ es:\ (.+?)$/, "What is it: {1}", "t"],
-  [/^Edge:\ centro\ pequeño\ cerca\ de\ la\ gente\ para\ responder\ muy\ rápido\ \(([-−+]?\d[\d.,]*)G,\ tiendas,\ ciudades\)\.$/, "Edge: a small centre close to people to respond very fast ({1}G, shops, cities).", "n"],
+  [/^Edge:\ centro\ pequeño\ cerca\ de\ la\ gente\ para\ responder\ muy\ rápido\ \(([-−+]?\d[\d.,]*)G,\ tiendas,\ ciudades\)\.\ De\ ([-−+]?\d[\d.,]*)\ a\ ([-−+]?\d[\d.,]*)\ MW\.$/, "Edge: a small centre close to people to respond very fast ({1}G, shops, cities). From {2} to {3} MW.", "nnn"],
+  [/^Empresa:\ centro\ propio\ de\ una\ compañía\ para\ sus\ propios\ sistemas\.\ De\ ([-−+]?\d[\d.,]*)\ a\ ([-−+]?\d[\d.,]*)\ MW\.$/, "Enterprise: a company's own centre for its own systems. From {1} to {2} MW.", "nn"],
+  [/^Colocation:\ se\ alquilan\ espacio\ y\ electricidad\ a\ varias\ empresas,\ que\ traen\ sus\ servidores\.\ De\ ([-−+]?\d[\d.,]*)\ a\ ([-−+]?\d[\d.,]*)\ MW\.$/, "Colocation: space and power are rented to several companies, which bring their own servers. From {1} to {2} MW.", "nn"],
+  [/^Hiperescala:\ centro\ enorme\ de\ una\ gran\ tecnológica\ \(nube,\ IA\)\.\ Desde\ ([-−+]?\d[\d.,]*)\ MW\ hasta\ cientos\.$/, "Hyperscale: a huge centre of a big tech company (cloud, AI). From {1} MW up to hundreds.", "n"],
   [/^Aire\ exterior:\ se\ usa\ el\ aire\ de\ fuera,\ filtrado\.\ Gasta\ muy\ poca\ agua\ \(([-−+]?\d[\d.,]*)\ litros\ por\ kWh\)\.$/, "Outside air: filtered outdoor air is used. It uses very little water ({1} litres per kWh).", "n"],
   [/^Evaporativa:\ se\ enfría\ evaporando\ agua,\ como\ un\ botijo\.\ Gasta\ mucha\ más\ agua\ \(([-−+]?\d[\d.,]*)\ litros\ por\ kWh\)\.$/, "Evaporative: it cools by evaporating water, like a clay jug. It uses much more water ({1} litres per kWh).", "n"],
   [/^Líquida:\ un\ líquido\ pasa\ por\ tubos\ pegados\ a\ los\ chips,\ en\ circuito\ cerrado\.\ Casi\ no\ gasta\ agua\ \(([-−+]?\d[\d.,]*)\ litros\ por\ kWh\)\.$/, "Liquid: a liquid flows through pipes attached to the chips, in a closed loop. It uses almost no water ({1} litres per kWh).", "n"],
@@ -936,7 +1059,7 @@ export const PATRONES = [
   [/^Alquiler\ cobrado\ a\ los\ clientes\ \(€\ por\ kW\ al\ mes\):\ es\ lo\ que\ gana\ el\ centro,\ no\ lo\ que\ cuesta\ construirlo\.\ Precios\ de\ mercado\ de\ Madrid\ y\ de\ Europa\ \(Voltarione\ ([-−+]?\d[\d.,]*)\ CBRE\ ([-−+]?\d[\d.,]*)\);\ fiabilidad\ baja\.$/, "Rent charged to customers (€ per kW per month): what the centre earns, not what it costs to build. Market prices for Madrid and Europe (Voltarione {1} CBRE {2}); low reliability.", "nn"],
   [/^Potencia\ alquilada\ a\ clientes\ \(ocupación\):\ qué\ parte\ de\ la\ potencia\ de\ los\ servidores\ se\ consigue\ alquilar\.\ No\ son\ personas\.\ Entre\ el\ ([-−+]?\d[\d.,]*)\ y\ el\ ([-−+]?\d[\d.,]*)\ %:\ supuesto\ del\ proyecto,\ sin\ fuente\.$/, "Power rented to customers (occupancy): the share of server power that gets rented. Not people. Between {1} and {2} %: project assumption, no source.", "nn"],
   [/^Obra:\ millones\ de\ €\ por\ MW\ de\ servidores\ según\ el\ tipo\ de\ centro\ \(valores\ de\ la\ versión\ beta,\ sin\ fuente;\ como\ referencia,\ unos\ ([-−+]?\d[\d.,]*)\ \$\ por\ W\ en\ Madrid\ según\ Turner\ \&\ Townsend\ ([-−+]?\d[\d.,]*)\)\.$/, "Construction: million € per MW of servers by type of centre (beta values, no source; for reference, about {1} $ per W in Madrid according to Turner & Townsend {2}).", "nn"],
-  [/^Suelo:\ se\ compra\.\ ([-−+]?\d[\d.,]*)\ m²\ por\ MW\ ×\ precio\ de\ la\ vivienda\ del\ municipio\.\ No\ se\ contempla\ alquilarlo\.$/, "Land: bought. {1} m² per MW × the municipality's housing price. Renting is not considered.", "n"],
+  [/^Suelo:\ se\ compra\.\ La\ superficie\ construida\ \(o\ ([-−+]?\d[\d.,]*)\ m²\ por\ MW\)\ ×\ precio\ del\ suelo\ industrial,\ estimado\ como\ el\ ([-−+]?\d[\d.,]*)\ %\ del\ precio\ de\ la\ vivienda\ del\ municipio\ \(en\ Madrid\ el\ industrial\ vale\ entre\ el\ ([-−+]?\d[\d.,]*)\ y\ el\ ([-−+]?\d[\d.,]*)\ %\ de\ la\ vivienda\)\.\ No\ se\ contempla\ alquilarlo\.$/, "Land: bought. The built area (or {1} m² per MW) × the industrial land price, estimated as {2} % of the municipality's housing price (in Madrid industrial land is worth {3} to {4} % of housing). Renting is not considered.", "nnnn"],
   [/^Vida\ útil\ de\ ([-−+]?\d[\d.,]*)\ a\ ([-−+]?\d[\d.,]*)\ años\ y\ tasa\ de\ descuento\ del\ ([-−+]?\d[\d.,]*)\ al\ ([-−+]?\d[\d.,]*)\ %\ \(el\ dinero\ de\ mañana\ vale\ menos\ que\ el\ de\ hoy\)\.$/, "Useful life of {1} to {2} years and discount rate of {3} to {4} % (tomorrow's money is worth less than today's).", "nnnn"],
   [/^Nota\ global\ de\ viabilidad:\ mejor\ que\ el\ ([-−+]?\d[\d.,]*)\ %\ de\ los\ municipios\ ·$/, "Overall viability score: better than {1} % of municipalities ·", "n"],
   [/^Nota\ global\ de\ viabilidad:\ mejor\ que\ el\ ([-−+]?\d[\d.,]*)\ %\ de\ los\ municipios$/, "Overall viability score: better than {1} % of municipalities", "n"],
@@ -1023,6 +1146,38 @@ export const PATRONES = [
   [/^([-−+]?\d[\d.,]*)\ municipios\ pasan\ el\ filtro\ territorial\.\ Tu\ presupuesto\ alcanza\ en\ ([-−+]?\d[\d.,]*)\ municipios\.$/, "{1} municipalities pass the territorial filter. Your budget is enough in {2} municipalities.", "nn"],
   [/^Ningún\ municipio\ pasa\ el\ filtro\.\ Puedes\ consultar\ los\ motivos\ y\ comparar\ cifras\.\ Tu\ presupuesto\ alcanza\ en\ ([-−+]?\d[\d.,]*)\ municipios\.$/, "No municipality passes the filter. You can still see the reasons and compare figures. Your budget is enough in {1} municipalities.", "n"],
   [/^Tu\ presupuesto\ no\ llega\ aquí:\ construir\ en\ este\ municipio\ cuesta\ (.+?)\ y\ tienes\ (.+?)\.$/, "Your budget is not enough here: building in this municipality costs {1} and you have {2}.", "tt"],
+  [/^Adiabática:\ aire\ exterior\ que\ solo\ se\ moja\ los\ días\ de\ calor\.\ Gasta\ poca\ agua\ \(([-−+]?\d[\d.,]*)\ litros\ por\ kWh\)\.$/, "Adiabatic: outside air that is only wetted on hot days. It uses little water ({1} litres per kWh).", "n"],
+  [/^Inmersión:\ los\ servidores\ van\ sumergidos\ en\ un\ líquido\ que\ no\ se\ evapora\.\ Casi\ no\ gasta\ agua\ \(([-−+]?\d[\d.,]*)\ litros\ por\ kWh\)\.$/, "Immersion: servers are submerged in a liquid that does not evaporate. It uses almost no water ({1} litres per kWh).", "n"],
+  [/^Los\ metros\ cuadrados\ del\ edificio\.\ Si\ la\ indicas,\ es\ el\ suelo\ que\ se\ compra\ \(en\ vez\ de\ ([-−+]?\d[\d.,]*)\ m²\ por\ MW\)\.\ Lo\ normal\ va\ de\ ([-−+]?\d[\d.,]*)\ m²\ por\ MW\ \(salas\ de\ IA\ muy\ densas\)\ a\ varios\ miles\.$/, "The building's square metres. If you enter it, it is the land bought (instead of {1} m² per MW). Normal values go from {2} m² per MW (very dense AI halls) to several thousand.", "nn"],
+  [/^Cuántas\ salas\ de\ servidores\ tendrá\.\ Una\ sala\ grande\ tiene\ hasta\ unos\ ([-−+]?\d[\d.,]*)\ MW,\ así\ que\ con\ ([-−+]?\d[\d.,]*)\ MW\ hacen\ falta\ al\ menos\ ([-−+]?\d[\d.,]*)\.$/, "How many server halls it will have. A large hall holds up to about {1} MW, so {2} MW needs at least {3}.", "nnn"],
+  [/^Cuántos\ datos\ puede\ guardar\.\ ([-−+]?\d[\d.,]*)\ PB\ \(petabyte\)\ son\ ([-−+]?\d[\d.,]*)\ TB\.\ Se\ usa\ para\ decir\ cuánta\ electricidad\ gasta\ el\ centro\ por\ cada\ PB\.$/, "How much data it can store. {1} PB (petabyte) is {2} TB. Used to show how much electricity the centre uses per PB.", "nn"],
+  [/^Los\ datos\ que\ entran\ y\ salen\ de\ media\.\ Con\ esto\ se\ calcula\ lo\ que\ cuesta\ al\ año\ la\ conexión\ a\ internet\ \(tránsito\ IP,\ de\ ([-−+]?\d[\d.,]*)\ a\ ([-−+]?\d[\d.,]*)\ €\ por\ Mbps\ al\ mes\)\.$/, "The data going in and out on average. Used to calculate the yearly cost of the internet connection (IP transit, {1} to {2} € per Mbps per month).", "nn"],
+  [/^Con\ cuántas\ compañías\ de\ telecomunicaciones\ quieres\ conectarte\.\ Un\ Tier\ III\ o\ IV\ suele\ pedir\ al\ menos\ ([-−+]?\d[\d.,]*)\.\ Si\ el\ punto\ neutro\ de\ internet\ está\ a\ más\ de\ ([-−+]?\d[\d.,]*)\ km,\ se\ avisa:\ será\ difícil\ tener\ varios\.$/, "How many telecom companies you want to connect to. A Tier III or IV usually requires at least {1}. If the internet exchange is more than {2} km away, you are warned: it will be hard to have several.", "nn"],
+  [/^Cuántos\ años\ funcionará\ el\ centro\ antes\ de\ renovarlo\.\ Vacío:\ de\ ([-−+]?\d[\d.,]*)\ a\ ([-−+]?\d[\d.,]*)\ años\.\ Entre\ ([-−+]?\d[\d.,]*)\ y\ ([-−+]?\d[\d.,]*)\.$/, "How many years the centre will run before being renewed. Empty: {1} to {2} years. Between {3} and {4}.", "nnnn"],
+  [/^Cuántas\ personas\ trabajarán\.\ Vacío:\ se\ calcula\ según\ el\ tamaño\.\ Nunca\ menos\ de\ las\ necesarias\ para\ cubrir\ las\ ([-−+]?\d[\d.,]*)\ horas\ los\ ([-−+]?\d[\d.,]*)\ días\ \(([-−+]?\d[\d.,]*)\ en\ un\ edge,\ ([-−+]?\d[\d.,]*)\ en\ empresa\ o\ colocation,\ ([-−+]?\d[\d.,]*)\ en\ hiperescala\)\.$/, "How many people will work there. Empty: calculated from the size. Never fewer than needed to cover {1} hours, {2} days a week ({3} in an edge, {4} in enterprise or colocation, {5} in hyperscale).", "nnnnn"],
+  [/^Conexión\ a\ internet:\ entre\ (.+?)\ y\ (.+?)\ al\ año$/, "Internet connection: between {1} and {2} per year", "tt"],
+  [/^Conexión\ a\ internet:\ tráfico\ medio\ ×\ de\ ([-−+]?\d[\d.,]*)\ a\ ([-−+]?\d[\d.,]*)\ €\ por\ Mbps\ al\ mes\ \(tránsito\ IP\ en\ Europa\ para\ grandes\ volúmenes\)\.\ Supuesto\ del\ proyecto,\ sin\ fuente\ oficial\.\ Solo\ si\ indicas\ el\ tráfico\.$/, "Internet connection: average traffic × {1} to {2} € per Mbps per month (IP transit in Europe for large volumes). Project assumption, no official source. Only if you enter the traffic.", "nn"],
+  [/^Pides\ ([-−+]?\d[\d.,]*)\ operadores\ y\ el\ punto\ neutro\ más\ cercano\ está\ a\ ([-−+]?\d[\d.,]*)\ km:\ será\ difícil\ o\ caro\ tener\ varios\.$/, "You ask for {1} operators and the nearest internet exchange is {2} km away: having several will be hard or expensive.", "nn"],
+  [/^Un\ Tier\ III\ o\ IV\ suele\ pedir\ al\ menos\ ([-−+]?\d[\d.,]*)\ operadores\ para\ no\ depender\ de\ uno\ solo\.$/, "A Tier III or IV usually requires at least {1} operators so as not to depend on just one.", "n"],
+  [/^Un\ CPD\ edge\ tiene\ entre\ ([-−+]?\d[\d.,]*)\ y\ ([-−+]?\d[\d.,]*)\ MW\ de\ potencia\ IT\ \(has\ puesto\ ([-−+]?\d[\d.,]*)\ MW\)\.$/, "An edge data centre has between {1} and {2} MW of IT power (you entered {3} MW).", "nnn"],
+  [/^Un\ CPD\ de\ empresa\ tiene\ entre\ ([-−+]?\d[\d.,]*)\ y\ ([-−+]?\d[\d.,]*)\ MW\ de\ potencia\ IT\ \(has\ puesto\ ([-−+]?\d[\d.,]*)\ MW\)\.$/, "An enterprise data centre has between {1} and {2} MW of IT power (you entered {3} MW).", "nnn"],
+  [/^Un\ colocation\ tiene\ entre\ ([-−+]?\d[\d.,]*)\ y\ ([-−+]?\d[\d.,]*)\ MW\ de\ potencia\ IT\ \(has\ puesto\ ([-−+]?\d[\d.,]*)\ MW\)\.$/, "A colocation centre has between {1} and {2} MW of IT power (you entered {3} MW).", "nnn"],
+  [/^Un\ hiperescala\ tiene\ entre\ ([-−+]?\d[\d.,]*)\ y\ ([-−+]?\d[\d.,]*)\ MW\ de\ potencia\ IT\ \(has\ puesto\ ([-−+]?\d[\d.,]*)\ MW\)\.$/, "A hyperscale centre has between {1} and {2} MW of IT power (you entered {3} MW).", "nnn"],
+  [/^El\ PUE\ debe\ estar\ entre\ ([-−+]?\d[\d.,]*)\ y\ ([-−+]?\d[\d.,]*)\.$/, "The PUE must be between {1} and {2}.", "nn"],
+  [/^La\ carga\ IT\ media\ \(%\)\ debe\ estar\ entre\ ([-−+]?\d[\d.,]*)\ y\ ([-−+]?\d[\d.,]*)\.$/, "The average IT load (%) must be between {1} and {2}.", "nn"],
+  [/^La\ potencia\ por\ rack\ debe\ estar\ entre\ ([-−+]?\d[\d.,]*)\ y\ ([-−+]?\d[\d.,]*)\ kW\.$/, "The power per rack must be between {1} and {2} kW.", "nn"],
+  [/^El\ consumo\ por\ servidor\ debe\ estar\ entre\ ([-−+]?\d[\d.,]*)\ y\ ([-−+]?\d[\d.,]*)\ W\.$/, "The consumption per server must be between {1} and {2} W.", "nn"],
+  [/^Para\ ([-−+]?\d[\d.,]*)\ MW\ la\ superficie\ construida\ va\ de\ ([-−+]?\d[\d.,]*)\ a\ ([-−+]?\d[\d.,]*)\ m²\ \(([-−+]?\d[\d.,]*)\-([-−+]?\d[\d.,]*)\ m²\ por\ MW\)\.$/, "For {1} MW the built area ranges from {2} to {3} m² ({4}-{5} m² per MW).", "nnnnn"],
+  [/^Con\ ([-−+]?\d[\d.,]*)\ MW\ hacen\ falta\ al\ menos\ ([-−+]?\d[\d.,]*)\ salas\ \(una\ sala\ grande\ tiene\ hasta\ ([-−+]?\d[\d.,]*)\ MW\)\.$/, "With {1} MW you need at least {2} rooms (a large room holds up to {3} MW).", "nnn"],
+  [/^El\ tráfico\ medio\ debe\ estar\ entre\ ([-−+]?\d[\d.,]*)\ y\ ([-−+]?\d[\d.,]*)\ Gbps\.$/, "Average traffic must be between {1} and {2} Gbps.", "nn"],
+  [/^El\ tráfico\ pico\ debe\ estar\ entre\ ([-−+]?\d[\d.,]*)\ y\ ([-−+]?\d[\d.,]*)\ Gbps\.$/, "Peak traffic must be between {1} and {2} Gbps.", "nn"],
+  [/^El\ número\ de\ operadores\ va\ de\ ([-−+]?\d[\d.,]*)\ a\ ([-−+]?\d[\d.,]*)\.$/, "The number of operators ranges from {1} to {2}.", "nn"],
+  [/^La\ vida\ útil\ va\ de\ ([-−+]?\d[\d.,]*)\ a\ ([-−+]?\d[\d.,]*)\ años\.$/, "Useful life ranges from {1} to {2} years.", "nn"],
+  [/^Un\ CPD\ edge\ necesita\ al\ menos\ ([-−+]?\d[\d.,]*)\ personas\ para\ funcionar\ ([-−+]?\d[\d.,]*)\ horas\ los\ ([-−+]?\d[\d.,]*)\ días\.$/, "An edge data centre needs at least {1} people to run {2} hours, {3} days a week.", "nnn"],
+  [/^Un\ CPD\ de\ empresa\ necesita\ al\ menos\ ([-−+]?\d[\d.,]*)\ personas\ para\ funcionar\ ([-−+]?\d[\d.,]*)\ horas\ los\ ([-−+]?\d[\d.,]*)\ días\.$/, "An enterprise data centre needs at least {1} people to run {2} hours, {3} days a week.", "nnn"],
+  [/^Un\ colocation\ necesita\ al\ menos\ ([-−+]?\d[\d.,]*)\ personas\ para\ funcionar\ ([-−+]?\d[\d.,]*)\ horas\ los\ ([-−+]?\d[\d.,]*)\ días\.$/, "A colocation centre needs at least {1} people to run {2} hours, {3} days a week.", "nnn"],
+  [/^Un\ hiperescala\ necesita\ al\ menos\ ([-−+]?\d[\d.,]*)\ personas\ para\ funcionar\ ([-−+]?\d[\d.,]*)\ horas\ los\ ([-−+]?\d[\d.,]*)\ días\.$/, "A hyperscale centre needs at least {1} people to run {2} hours, {3} days a week.", "nnn"],
+  [/^La\ latencia\ máxima\ va\ de\ ([-−+]?\d[\d.,]*)\ a\ ([-−+]?\d[\d.,]*)\ ms\.$/, "Maximum latency ranges from {1} to {2} ms.", "nn"],
 ];
 
 // Trozos sueltos dentro de frases (orígenes de datos, unidades, nombres de opciones).

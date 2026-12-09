@@ -1,7 +1,7 @@
 // Textos fijos de la vista de cliente: un solo sitio para todo lo que se lee.
 // Regla: primero en lenguaje de calle y, entre paréntesis, el término técnico.
 // Las cifras de los supuestos coinciden con src/models/supuestos.py y
-// docs/25_glosario_supuestos.md: si cambia una, hay que cambiar las tres.
+// docs/11_glosario_supuestos.md: si cambia una, hay que cambiar las tres.
 
 // Campos del formulario: etiqueta, término técnico y ayuda de una o dos líneas.
 export const CAMPOS = {
@@ -80,19 +80,64 @@ export const CAMPOS = {
     ayuda: "Lo que tarda un dato en ir y volver hasta donde se conectan las redes de internet (IX). "
       + "Si ni en el mejor caso se cumple, se descarta el municipio. Vacío: sin límite.",
   },
+  superficie_m2: {
+    etiqueta: "Superficie construida", tecnico: "m²",
+    ayuda: "Los metros cuadrados del edificio. Si la indicas, es el suelo que se compra (en vez de 1.500 m² "
+      + "por MW). Lo normal va de 300 m² por MW (salas de IA muy densas) a varios miles.",
+  },
+  salas: {
+    etiqueta: "Salas técnicas",
+    ayuda: "Cuántas salas de servidores tendrá. Una sala grande tiene hasta unos 20 MW, así que con 40 MW "
+      + "hacen falta al menos 2.",
+  },
+  almacenamiento_pb: {
+    etiqueta: "Almacenamiento", tecnico: "PB",
+    ayuda: "Cuántos datos puede guardar. 1 PB (petabyte) son 1.000 TB. Se usa para decir cuánta electricidad "
+      + "gasta el centro por cada PB.",
+  },
+  tflops: {
+    etiqueta: "Capacidad de proceso", tecnico: "TFLOPS",
+    ayuda: "Cuántos cálculos por segundo puede hacer (billones de operaciones). Una tarjeta de IA actual da "
+      + "decenas o cientos de TFLOPS. Se usa para decir cuánta electricidad gasta por cada TFLOPS.",
+  },
+  trafico_medio_gbps: {
+    etiqueta: "Tráfico medio", tecnico: "Gbps",
+    ayuda: "Los datos que entran y salen de media. Con esto se calcula lo que cuesta al año la conexión a "
+      + "internet (tránsito IP, de 0,10 a 0,50 € por Mbps al mes).",
+  },
+  trafico_pico_gbps: {
+    etiqueta: "Tráfico pico", tecnico: "Gbps",
+    ayuda: "El máximo en los momentos de más uso. No puede ser menor que el tráfico medio.",
+  },
+  operadores: {
+    etiqueta: "Operadores de red",
+    ayuda: "Con cuántas compañías de telecomunicaciones quieres conectarte. Un Tier III o IV suele pedir al menos 2. "
+      + "Si el punto neutro de internet está a más de 100 km, se avisa: será difícil tener varios.",
+  },
+  vida_util: {
+    etiqueta: "Vida útil", tecnico: "años",
+    ayuda: "Cuántos años funcionará el centro antes de renovarlo. Vacío: de 10 a 15 años. Entre 5 y 30.",
+  },
+  personal: {
+    etiqueta: "Personal", tecnico: "personas",
+    ayuda: "Cuántas personas trabajarán. Vacío: se calcula según el tamaño. Nunca menos de las necesarias para "
+      + "cubrir las 24 horas los 7 días (5 en un edge, 10 en empresa o colocation, 15 en hiperescala).",
+  },
 };
 
 // Una línea que explica la opción elegida.
 export const OPCIONES = {
   tipo: {
-    edge: "Edge: centro pequeño cerca de la gente para responder muy rápido (5G, tiendas, ciudades).",
-    empresa: "Empresa: centro propio de una compañía para sus propios sistemas.",
-    colocation: "Colocation: se alquilan espacio y electricidad a varias empresas, que traen sus servidores.",
-    hiperescala: "Hiperescala: centro enorme de una gran tecnológica (nube, IA), de decenas o cientos de MW.",
+    edge: "Edge: centro pequeño cerca de la gente para responder muy rápido (5G, tiendas, ciudades). De 0,1 a 5 MW.",
+    empresa: "Empresa: centro propio de una compañía para sus propios sistemas. De 0,5 a 50 MW.",
+    colocation: "Colocation: se alquilan espacio y electricidad a varias empresas, que traen sus servidores. De 1 a 300 MW.",
+    hiperescala: "Hiperescala: centro enorme de una gran tecnológica (nube, IA). Desde 20 MW hasta cientos.",
   },
   refrigeracion: {
     aire: "Aire exterior: se usa el aire de fuera, filtrado. Gasta muy poca agua (0,2 litros por kWh).",
     agua: "Evaporativa: se enfría evaporando agua, como un botijo. Gasta mucha más agua (1,8 litros por kWh).",
+    adiabatica: "Adiabática: aire exterior que solo se moja los días de calor. Gasta poca agua (0,5 litros por kWh).",
+    inmersion: "Inmersión: los servidores van sumergidos en un líquido que no se evapora. Casi no gasta agua (0,02 litros por kWh).",
     liquida: "Líquida: un líquido pasa por tubos pegados a los chips, en circuito cerrado. Casi no gasta agua (0,1 litros por kWh).",
   },
   tier: {
@@ -157,8 +202,11 @@ export const SUPUESTOS = {
   refacturacion: "La electricidad de los servidores se cobra aparte a los clientes, como es habitual en el sector.",
   obra: "Obra: millones de € por MW de servidores según el tipo de centro (valores de la versión beta, sin "
     + "fuente; como referencia, unos 10 $ por W en Madrid según Turner & Townsend 2025).",
-  suelo: "Suelo: se compra. 1.500 m² por MW × precio de la vivienda del municipio. No se contempla "
-    + "alquilarlo.",
+  suelo: "Suelo: se compra. La superficie construida (o 1.500 m² por MW) × precio del suelo industrial, "
+    + "estimado como el 10 % del precio de la vivienda del municipio (en Madrid el industrial vale entre el 7 y el "
+    + "15 % de la vivienda). No se contempla alquilarlo.",
+  conectividad: "Conexión a internet: tráfico medio × de 0,10 a 0,50 € por Mbps al mes (tránsito IP en Europa para "
+    + "grandes volúmenes). Supuesto del proyecto, sin fuente oficial. Solo si indicas el tráfico.",
   plazos: "Vida útil de 10 a 15 años y tasa de descuento del 6 al 10 % (el dinero de mañana vale menos que el de hoy).",
 };
 
