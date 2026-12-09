@@ -205,15 +205,18 @@ FIBRA_KM_POR_MS = 200
 FACTOR_RUTA = {"min": 1.2, "max": 2.0}
 
 # --- Entradas del formulario: valores realistas -----------------------------
-# Tamaño de cada tipo de CPD en MW IT [C]. La obra por MW de cada tipo (CAPEX_MW en
+# Tamaño de cada tipo de CPD en MW IT. La obra por MW de cada tipo (CAPEX_MW en
 # escenarios.py) ya supone ese tamaño: un hiperescala de 1 MW saldría «barato» sin existir.
-# Edge: de un contenedor de 100 kW a unos pocos MW. Hiperescala: campus de decenas o
-# cientos de MW (los proyectos de Aragón y Madrid van de 30 a más de 300 MW).
+# Hiperescala desde 40 MW [S]: definición de consenso del sector (unos 5.000 servidores,
+# más de 930 m² y al menos 40 MW), DatacenterDynamics, «What is a hyperscale data center?»
+# https://www.datacenterdynamics.com/en/analysis/what-is-a-hyperscale-data-center
+# Edge, empresa y colocation [C]: de un contenedor de 100 kW a unos pocos MW (edge) y por
+# debajo del umbral de hiperescala (empresa); colocation hasta los campus de 300 MW.
 MW_TIPO = {
     "edge": {"min": 0.1, "max": 5},
     "empresa": {"min": 0.5, "max": 50},
     "colocation": {"min": 1, "max": 300},
-    "hiperescala": {"min": 20, "max": 2000},
+    "hiperescala": {"min": 40, "max": 2000},
 }
 
 # Límites de cada entrada del formulario [C]: lo que se sale de aquí no es un CPD real.
@@ -230,14 +233,20 @@ LIMITES = {
     "latencia_ms": {"min": 0.5, "max": 1000},
 }
 
-# Agua por kWh IT de los dos sistemas nuevos de refrigeración [C], junto a los de la beta.
-# Adiabática: enfría con aire y solo moja el intercambiador los días de calor.
-# Inmersión: los servidores van sumergidos en un líquido que no se evapora.
+# Agua por kWh IT de los dos sistemas nuevos de refrigeración, junto a los de la beta.
+# Adiabática 0,5 L/kWh [D]: enfría con aire y solo moja el intercambiador los días de calor; se
+# toma del orden de la media de los CPD de EE. UU. (0,45-0,48 L/kWh, Berkeley Lab 2024, citado
+# por Vertiv: https://www.vertiv.com/en-asia/about/news-and-insights/articles/educational-articles/optimizing-water-usage-effectiveness-for-data-centers/).
+# Inmersión 0,02 L/kWh [S]: circuito cerrado sin evaporación; Vertiv indica que los sistemas
+# secos o de refrigerante tienen un WUE casi nulo. Se deja un mínimo por el agua de servicios.
 WUE_NUEVAS = {"adiabatica": 0.5, "inmersion": 0.02}
 
-# Tránsito IP (conexión a internet contratada) en € por Mbps al mes [C], según el tráfico medio.
-# Precios de mercado europeos de 2024-2025 para grandes volúmenes, de 0,10 a 0,50 €/Mbps.
-TRANSITO_EUR_MBPS_MES = {"min": 0.10, "max": 0.50}
+# Tránsito IP (conexión a internet contratada) en € por Mbps al mes [S], según el tráfico medio.
+# TeleGeography, 2.º trimestre de 2026: lo más barato en los mercados más competitivos es 0,03 $/Mbps
+# en puertos de 100 GigE y 0,07 $/Mbps en 10 GigE; la mediana de 400 GigE en EE. UU. y Europa, 0,08 $.
+# Se usa de 0,03 a 0,10 €/Mbps (1 $ ≈ 1 € a efectos del simulador; el máximo cubre mercados menos
+# competitivos como el español). https://resources.telegeography.com/ip-transit-price-erosion-significant-regional-differences-remain
+TRANSITO_EUR_MBPS_MES = {"min": 0.03, "max": 0.10}
 # Más allá de esta distancia a un punto neutro (IX) es difícil tener varios operadores [C].
 IX_KM_VARIOS_OPERADORES = 100
 
