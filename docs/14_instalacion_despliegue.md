@@ -2,7 +2,7 @@
 
 ## Instalación
 
-Se ha usado Python 3.12. En VS Code abre la raíz del repositorio y selecciona
+Se ha usado Python 3.12. Hace falta Python 3.11 o superior, porque `requirements.txt` pide scikit-learn 1.8 o superior: con la 1.6 y la 1.7 las validaciones cruzadas salen distintas. En VS Code abre la raíz del repositorio y selecciona
 el intérprete de `.venv`. Desde PowerShell ejecuta:
 
 ```powershell
