@@ -138,6 +138,51 @@ Salidas en `data/gold/`:
 
 La web puede pintar el veredicto con su color y listar motivos y avisos.
 
+## Corrección de la puntuación regulatoria (2026-12-10)
+
+Hasta ahora la puntuación regulatoria de cada comunidad (1-5, dentro del bloque «Suelo, coste y
+logística») era provisional, por criterio del equipo, y se apoyaba sobre todo en noticias sobre
+las alegaciones al real decreto estatal. Se ha sustituido por una **rúbrica fija**
+(`docs/viabilidad/rubrica_regulacion.md`), escrita y guardada en el repositorio antes de buscar
+las fuentes y de recalcular. La rúbrica es la misma para las 19 comunidades y solo acepta fuentes
+oficiales (BOE, boletines autonómicos y webs de los gobiernos regionales). Parte de 3 y suma un
+punto por cada uno de estos criterios: instrumento de aceleración ya aplicado a un CPD, plazo
+máximo de ese instrumento de 6 meses o menos, incentivo fiscal autonómico y norma o plan propio de
+centros de datos. Resta uno si hay restricciones de agua o una moratoria. Lo que no se pudo
+verificar cuenta como 0. El real decreto estatal (RD 1032/2026, BOE-A-2026-24439) se aplica igual
+en todas las comunidades, así que no puntúa.
+
+| Comunidad | Antes | Ahora | Por qué (fuente en `regulacion_ccaa.csv`) |
+|---|---|---|---|
+| Aragón | 5 | 5 | Interés autonómico (DL 1/2008) aplicado a campus de CPD; 3 meses |
+| Cantabria | 3 | 5 | Proyecto Empresarial Estratégico (Ley 2/2025) para el campus Altamira; 3 meses (art. 21.6) |
+| Comunidad de Madrid | 4 | 5 | Aceleradora de Inversiones (Decreto 15/2023) con proyectos de CPD; 30 días hábiles |
+| Extremadura | 4 | 5 | PREMIA (Decreto 151/2025, Data Riocaya); 6 meses |
+| Andalucía | 4 | 4 | Interés estratégico (DL 4/2019) para el CPD del PTA de Málaga; sin plazo en meses |
+| Galicia | 3 | 4 | Proyecto Industrial Estratégico (DOG 16/2/2026, Curtis); plazo de un año |
+| Navarra | 3 | 4 | Inversión de interés foral para el CPD del Gobierno (pequeño: la rúbrica no distingue tamaño) |
+| Cataluña | 3 | 4 | Marco estratégico propio de centros de datos (Acord GOV/64/2025) |
+| Castilla-La Mancha | 4 | 3 | Ningún criterio verificado: las alegaciones al real decreto no puntúan |
+| Resto (10) | 3 | 3 | Ningún criterio verificado |
+
+Es una **corrección de datos, no un ajuste de pesos**. No se han tocado `V.PESOS`, los umbrales
+(60 y 25) ni las reglas del veredicto, y el cambio no se ha hecho para que suba ninguna comunidad:
+Aragón ya tenía la nota máxima y se queda igual. La puntuación también es una variable del
+CatBoost (bloque «modelo»), así que se reconstruyeron el almacén, la limpieza y la fórmula.
+Antes y después, en el mismo entorno:
+
+| | Antes | Después |
+|---|---|---|
+| ROC-AUC con CPD operativos | 0,876 | 0,874 |
+| ROC-AUC con CPD en cartera (31 municipios) | 0,789 | 0,792 |
+| MW en cartera en municipios con nota ≥ 60 | 94,0 % | 94,0 % |
+| Viable / con condiciones / no viable | 2.237 / 3.164 / 2.734 | 2.238 / 3.163 / 2.734 |
+| Municipios de Aragón en el top 100 / 200 / 500 | 2 / 6 / 13 | 2 / 5 / 13 |
+
+Las diferencias en el ROC-AUC están dentro del ruido (intervalo de confianza al 95 % del ROC-AUC de
+cartera: unas 0,06 a cada lado), así que el cambio se conserva. En el top 10 entran Torrelavega,
+Polanco y Terrassa, y salen Burgos, Lemoa y Villagonzalo Pedernales; Derio sigue el primero.
+
 ## Limitaciones
 
 - La economía usa el valor tasado de la vivienda como precio del suelo. En

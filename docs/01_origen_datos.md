@@ -126,4 +126,4 @@ No tienen API estable, así que se descargan a mano y se dejan en `data/bronze/m
 ## Notas de la última ingesta (9/11/2026)
 - OSM: añadidas universidades (1.173) y bomberos (959); aeropuertos descargados correctamente en el segundo intento.
 - Inundaciones (SNCZI/IDEE): el servidor WMS responde 503 de forma sostenida tras la primera petición; la variable queda pendiente y el ETL la omite con un aviso. Se reintentará más adelante.
-- `data/reference/regulacion_ccaa.csv`: puntuación regulatoria **provisional** (criterio del equipo), con fuentes en la columna `fuente_url`.
+- `data/reference/regulacion_ccaa.csv`: puntuación regulatoria 1-5 calculada con la rúbrica de `docs/viabilidad/rubrica_regulacion.md` (BOE, boletines autonómicos y webs de los gobiernos regionales), con la fuente de cada valor en `fuente_url`.
