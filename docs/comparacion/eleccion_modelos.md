@@ -60,12 +60,12 @@ La regla (`python -m src.models.eleccion`, que escribe
 |---|---|---|---|---|
 | población | **regresión global** | Marc | +7,6 % / +10,0 % | gana claro |
 | CO2 | **gradient boosting** | Arnau | +6,6 % / −5,5 % | empate (pasa con varios cortes, no en la oficial) |
-| demanda | **SARIMA logarítmico** | Yixin | +2,1 % / −20,5 % | empate |
+| precio diario | **regresión con calendario** | Marc | +2,0 % / −13,5 % | empate |
 | calor extremo | **SARIMA** | Marc | +1,6 % / +0,3 % | empate |
 | viabilidad | **CatBoost con movilidad** | Yixin | +1,5 % / +4,4 % | empate |
 | humedad | **regresión con tendencia** | Marc | +1,4 % / +4,5 % | empate |
 | temperatura | **SARIMA** | Marc | +0,7 % / −0,3 % | empate |
-| precio diario | **regresión con calendario** | Marc | +2,0 % / −13,5 % | empate |
+| demanda | **SARIMA logarítmico** | Yixin | +0,5 % / −17,6 % | empate |
 | lluvia | media de cada mes | regla sin modelo | mejor modelo: Holt-Winters (Marc), −0,4 % | los modelos son peores |
 | gas | media de los 3 últimos años | regla sin modelo | mejor modelo: gradient boosting (Arnau), −0,7 % | los modelos son peores |
 | agua | repetir el último año | regla sin modelo | mejor modelo: gradient boosting (Arnau), −36,7 % | los modelos son peores |
@@ -79,18 +79,17 @@ sencillas son difíciles de batir. Lo contamos tal cual en la memoria.
 
 ### Demanda: por qué el SARIMA de Yixin y no el de Marc
 
-El SARIMA de Marc gana la validación oficial con mucha ventaja (+30 %). Esa
-ventana va de septiembre de 2021 a marzo de 2024, justo la crisis energética, y
-el SARIMA acierta su forma. En la prueba de 2024 a 2026 queda peor que tres
-referencias (1.347 GWh de RMSE frente a 779 de la media de cada mes). Con
-varios cortes, el corte de mayo de 2020 lo hace entrenar justo después del
-confinamiento, y su previsión se dispara (4.428 GWh de RMSE). El Holt-Winters
-de Marc tiene el mismo problema. Ganó por la ventana, no por ser mejor.
+El Holt-Winters de Marc gana la validación oficial (+16,1 %). Esa ventana va de
+octubre de 2021 a abril de 2024, justo la crisis energética. Con varios cortes
+pierde un 18,5 %: ganó por la ventana, no por ser mejor. El SARIMA de Marc tiene
+otro problema: en el corte de junio de 2020 entrena justo después del
+confinamiento y su previsión se dispara (3.332 GWh de RMSE), así que con varios
+cortes pierde un 56,7 %.
 
-El SARIMA logarítmico de Yixin es el mejor modelo de demanda con varios cortes
-y en la prueba (682 GWh, el más bajo). Mejora la referencia solo un 2,1 %, así
-que es un empate y no una victoria clara. Su previsión a 10 años acaba en un
-perfil estacional casi constante.
+El SARIMA logarítmico de Yixin es el único modelo de demanda que no pierde con
+varios cortes (+0,5 %) y en la prueba es el mejor (717 GWh de RMSE, frente a 783
+de la media de cada mes). Como mejora tan poco, es un empate y no una victoria
+clara. Su previsión a 10 años acaba en un perfil estacional casi constante.
 
 ### Agua: por qué no el gradient boosting
 
@@ -107,8 +106,8 @@ frente a 8,5).
   por población obtiene 0,481, 0,441 y 0,450. La mejora es pequeña (4,4 % y
   1,5 %), así que es un empate a favor del modelo.
 - Los modelos de Arnau quedan por debajo de CatBoost. Con varios cortes, la
-  regresión logística pierde un 23,5 %, el Random Forest un 20,1 % y el
-  gradient boosting un 7,3 %.
+  regresión logística pierde un 23,5 %, el Random Forest un 20,0 % y el
+  gradient boosting un 4,1 %.
 - La etiqueta es "ya tiene un CPD", y los CPD de hoy están en las ciudades
   grandes. Por eso la población es tan difícil de batir: la métrica mide dónde
   están los CPD, no dónde conviene poner el siguiente. La viabilidad de un
