@@ -242,11 +242,13 @@ def percentil(serie: pd.Series, sentido: int) -> pd.Series:
     return 100 * serie.rank(pct=True, method="average", ascending=sentido > 0)
 
 
-def variables_nota() -> dict[str, list[tuple[str, int]]]:
+def variables_nota(variables: dict | None = None) -> dict[str, list[tuple[str, int]]]:
+    """Variables que puntúan, por bloque. `variables` (una copia de VARIABLES) sirve para
+    probar hipótesis en el análisis de sensibilidad sin cambiar la fórmula."""
     out: dict[str, list[tuple[str, int]]] = {b: [] for b in BLOQUES if b != "modelo"}
-    for var, (papel, bloque, sentido, *_ ) in VARIABLES.items():
+    for var, (papel, bloque, sentido, *_ ) in (VARIABLES if variables is None else variables).items():
         if papel in ("nota", "eliminatoria"):
-            out[bloque].append((var, sentido))
+            out.setdefault(bloque, []).append((var, sentido))
     return out
 
 
@@ -299,13 +301,19 @@ def puntuacion_modelo(tabla: pd.DataFrame, gold: Path = WAREHOUSE_DIR) -> pd.Ser
     return pd.Series(oof, index=df["ine"]).reindex(tabla["ine"]).to_numpy()
 
 
-def calcular(tabla: pd.DataFrame, modelo: np.ndarray | None = None, pesos: dict | None = None) -> pd.DataFrame:
-    """Notas por bloque (0-100), nota global (percentil 0-100), fortaleza, debilidad y datos que faltan."""
+def calcular(tabla: pd.DataFrame, modelo: np.ndarray | None = None, pesos: dict | None = None,
+             variables: dict | None = None) -> pd.DataFrame:
+    """Notas por bloque (0-100), nota global (percentil 0-100), fortaleza, debilidad y datos que faltan.
+
+    `pesos` y `variables` solo se pasan en el análisis de sensibilidad (comprobar_viabilidad):
+    por defecto se usan PESOS y VARIABLES, que no se modifican.
+    """
     pesos = dict(PESOS if pesos is None else pesos)
     out = pd.DataFrame({"ine": tabla["ine"].astype(str).to_numpy()})
     faltan = np.zeros(len(tabla), dtype=int)
     usadas = 0
-    for bloque, variables in variables_nota().items():
+    por_bloque = variables_nota(variables)
+    for bloque, variables in por_bloque.items():
         cols = []
         for var, sentido in variables:
             if var not in tabla:
@@ -321,7 +329,8 @@ def calcular(tabla: pd.DataFrame, modelo: np.ndarray | None = None, pesos: dict 
         usadas += 1
     else:
         pesos.pop("modelo", None)
-    bloques = [b for b in BLOQUES if f"nota_{b}" in out and b in pesos]
+    orden = [*BLOQUES, *[b for b in por_bloque if b not in BLOQUES]]
+    bloques = [b for b in orden if f"nota_{b}" in out and b in pesos]
     w = np.array([pesos[b] for b in bloques], float)
     bruta = out[[f"nota_{b}" for b in bloques]].to_numpy() @ w / w.sum()
     out["nota_bruta"] = bruta

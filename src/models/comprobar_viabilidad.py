@@ -11,6 +11,8 @@ construirla:
 4. Bloques: ¿qué pasa si se quita cada bloque?
 5. Sentido de las variables: ¿alguna va claramente al revés de lo que se observa?
 6. Por comunidad autónoma, con detalle de Aragón.
+7. Sensibilidad a los pesos: unos pocos repartos de pesos alternativos (sin cambiar
+   V.PESOS) y cuánto cambian el ROC-AUC, los MW en cartera con nota ≥ 60 y el top.
 
     python -m src.models.comprobar_viabilidad      # -> docs/viabilidad/comprobaciones.md
 """
@@ -31,6 +33,61 @@ log = logging.getLogger("comprobar_viabilidad")
 DOC = ROOT_DIR / "docs" / "viabilidad" / "comprobaciones.md"
 SEMILLA = 178
 PRUEBAS_PESOS = 200
+REMUESTREOS = 1000  # bootstrap del intervalo de confianza del ROC-AUC de cartera
+REGULACION = "puntuacion_regulatoria"
+
+
+def escenarios_pesos() -> dict[str, dict]:
+    """Repartos de pesos para el análisis de sensibilidad. No cambian V.PESOS ni V.VARIABLES.
+
+    Se fijaron antes de mirar sus resultados; ninguno sustituye a los pesos oficiales.
+    """
+    actual = dict(V.PESOS)
+    variables = dict(V.VARIABLES)
+    papel, _bloque, *resto = variables[REGULACION]
+    variables[REGULACION] = (papel, "regulacion", *resto)  # copia: V.VARIABLES no se toca
+    return {
+        "actual": {"pesos": actual, "nota": "pesos oficiales (V.PESOS)"},
+        "energia_3_modelo_05": {"pesos": actual | {"energia": 3, "modelo": 0.5}, "nota": "energía 3, modelo 0,5"},
+        "clima_075": {"pesos": actual | {"clima": 0.75}, "nota": "clima 0,75"},
+        "combinado": {"pesos": actual | {"clima": 0.75, "energia": 3, "modelo": 0.5},
+                      "nota": "clima 0,75, energía 3, modelo 0,5"},
+        "propuesta_externa": {"pesos": {"energia": 4.5, "conectividad": 1.5, "coste": 1.5, "clima": 1.0, "agua": 0.5,
+                                        "riesgo": 0.5, "talento": 0.25, "economia": 0.25, "modelo": 0.0},
+                              "nota": "reparto propuesto desde fuera del equipo (modelo 0)"},
+        "regulacion_bloque_propio": {"pesos": actual | {"regulacion": 1}, "variables": variables,
+                                     "nota": "hipótesis: la puntuación regulatoria sale de «coste» y es un bloque "
+                                             "propio de peso 1 (no es un cambio del modelo)"},
+    }
+
+
+def intervalo_auc(y: np.ndarray, s: np.ndarray, remuestreos: int = REMUESTREOS, semilla: int = SEMILLA) -> tuple:
+    """Intervalo de confianza al 95 % del ROC-AUC por bootstrap (remuestreo de municipios con reemplazo)."""
+    rng = np.random.default_rng(semilla)
+    n, aucs = len(y), []
+    while len(aucs) < remuestreos:
+        i = rng.integers(0, n, n)
+        if 0 < y[i].sum() < n:  # hacen falta positivos y negativos
+            aucs.append(roc_auc_score(y[i], s[i]))
+    return round(float(np.percentile(aucs, 2.5)), 3), round(float(np.percentile(aucs, 97.5)), 3)
+
+
+def sensibilidad_pesos(tabla: pd.DataFrame, modelo, op: np.ndarray, car: np.ndarray, mw: np.ndarray) -> dict:
+    """Métricas de cada escenario de escenarios_pesos(), con el intervalo del ROC-AUC de cartera del actual."""
+    aragon = (tabla["ccaa"] == "Aragón").to_numpy()
+    nombres = tabla["municipio"].to_numpy()
+    out = {}
+    for nombre, e in escenarios_pesos().items():
+        n = V.calcular(tabla, modelo, e["pesos"], e.get("variables"))
+        orden = np.argsort(-n["nota_bruta"].to_numpy(), kind="stable")
+        out[nombre] = {"nota": e["nota"], "pesos": e["pesos"],
+                       **_metricas(n["nota_global"].to_numpy(), op, car, mw),
+                       **{f"aragon_top{k}": int(aragon[orden[:k]].sum()) for k in (100, 200, 500)},
+                       "top10": [str(m) for m in nombres[orden[:10]]]}
+    g = V.calcular(tabla, modelo)["nota_global"].to_numpy()
+    out["actual"]["auc_cartera_ic95"] = intervalo_auc(car[~op], g[~op])
+    out["actual"]["positivos_cartera"] = int(car.sum())
+    return out
 
 
 def _datos():
@@ -117,6 +174,9 @@ def run() -> dict:
     out["aragon_mejores"] = t[t["ccaa"] == "Aragón"].nlargest(10, "nota")[["municipio", "nota", "veredicto"]] \
         .round(1).to_dict("records")
     out["aragon_puesto_mejor"] = int(np.where(t["ccaa"].to_numpy()[orden] == "Aragón")[0][0] + 1)
+
+    # 7. sensibilidad a unos pocos repartos de pesos
+    out["sensibilidad_pesos"] = sensibilidad_pesos(tabla, modelo, op, car, mw)
     escribir(out)
     return out
 
@@ -174,9 +234,61 @@ def escribir(o: dict) -> None:
     L += [f"| {r['municipio']} | {r['nota']} | {r['veredicto']} |" for r in o["aragon_mejores"]]
     L += ["", "| Municipios aragoneses con CPD o en cartera | Nota | Veredicto | MW en cartera |", "|---|---|---|---|"]
     L += [f"| {r['municipio']} | {r['nota']} | {r['veredicto']} | {r['mw']:.0f} |" for r in o["aragon_proyectos"]]
+    L += _texto_sensibilidad(o["sensibilidad_pesos"])
     DOC.parent.mkdir(parents=True, exist_ok=True)
     DOC.write_text("\n".join(L) + "\n", encoding="utf-8")
     DOC.with_suffix(".json").write_text(json.dumps(o, ensure_ascii=False, indent=1, default=float), encoding="utf-8")
+
+
+def _texto_sensibilidad(s: dict) -> list[str]:
+    a = s["actual"]
+    lo, hi = a["auc_cartera_ic95"]
+    L = ["", "## 7. Sensibilidad a los pesos", "",
+         "Los pesos oficiales (`V.PESOS`) no se han ajustado a estos resultados: esto es un análisis de",
+         "sensibilidad. Los repartos alternativos se fijaron antes de calcularlos y no cambian la fórmula;",
+         "«regulación con bloque propio» es una hipótesis, no un cambio del modelo.", "",
+         "| Escenario | Pesos | ROC-AUC operativo | ROC-AUC cartera | % MW cartera con nota ≥ 60 | "
+         "Aragón en top 100 / 200 / 500 |", "|---|---|---|---|---|---|"]
+    for nombre, m in s.items():
+        L.append(f"| {nombre} | {m['nota']} | {m['auc_operativo']} | {m['auc_cartera']} | "
+                 f"{m['pct_mw_cartera_nota60']} | {m['aragon_top100']} / {m['aragon_top200']} / {m['aragon_top500']} |")
+    L += ["", f"Intervalo de confianza al 95 % del ROC-AUC de cartera con los pesos actuales: **{lo} - {hi}** "
+          f"(bootstrap, {REMUESTREOS} remuestreos, semilla {SEMILLA}). Con solo {a['positivos_cartera']} municipios "
+          "en cartera, diferencias de 0,01-0,02 entre escenarios son ruido.", "",
+          "Los 10 primeros (por nota bruta) en cada escenario:", "",
+          "| Escenario | Top 10 |", "|---|---|"]
+    L += [f"| {nombre} | {', '.join(m['top10'])} |" for nombre, m in s.items()]
+    L += ["", _conclusion_sensibilidad(s)]
+    return L
+
+
+def _conclusion_sensibilidad(s: dict) -> str:
+    """Párrafo de conclusión escrito a partir de las cifras (no fijo), para que diga lo que sale."""
+    a = s["actual"]
+    lo, hi = a["auc_cartera_ic95"]
+    dentro = [n for n, m in s.items() if n != "actual" and lo <= m["auc_cartera"] <= hi]
+    fuera = [n for n, m in s.items() if n != "actual" and not lo <= m["auc_cartera"] <= hi]
+
+    def cambio(nombre):
+        d = s[nombre]["aragon_top200"] - a["aragon_top200"]
+        return f"{'sube' if d > 0 else 'baja' if d < 0 else 'no cambia'} ({a['aragon_top200']} → {s[nombre]['aragon_top200']} en el top 200)"
+
+    peor_mw = min(s, key=lambda n: s[n]["pct_mw_cartera_nota60"])
+    texto = (f"**Lectura.** Los pesos oficiales no se han ajustado a estos resultados; es un análisis de "
+             f"sensibilidad. El ROC-AUC de cartera de {len(dentro)} de {len(s) - 1} escenarios alternativos cae dentro "
+             f"del intervalo de confianza del actual" + (f" (fuera: {', '.join(fuera)})" if fuera else "") +
+             f", así que {'el resultado es estable' if not fuera else 'el resultado depende en parte de los pesos'}"
+             f"; el ROC-AUC con CPD operativos va de {min(m['auc_operativo'] for m in s.values())} a "
+             f"{max(m['auc_operativo'] for m in s.values())} y el escenario con menos MW en cartera con nota ≥ 60 es "
+             f"{peor_mw} ({s[peor_mw]['pct_mw_cartera_nota60']} %). "
+             f"Aragón, con más peso a la energía, {cambio('energia_3_modelo_05')}; con la regulación como bloque "
+             f"propio, {cambio('regulacion_bloque_propio')}; y con menos peso al clima, {cambio('clima_075')}"
+             + (": es decir, baja cuanto más se prioriza el clima fresco. "
+                if s["clima_075"]["aragon_top200"] > a["aragon_top200"] else ". ")
+             + "El escenario de regulación se apoya en la "
+             "puntuación regulatoria de `data/reference/regulacion_ccaa.csv`, que hoy es provisional (criterio del "
+             "equipo), así que no se adopta.")
+    return texto
 
 
 if __name__ == "__main__":
