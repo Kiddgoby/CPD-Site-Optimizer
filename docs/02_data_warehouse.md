@@ -117,7 +117,7 @@ vista DuckDB y el fichero base que usa el equipo para comparar modelos.
 
 ## 6. Limitaciones conocidas
 
-- **Regulación provisional:** las 19 puntuaciones de `regulacion_ccaa.csv` son provisionales hasta que el equipo las valide (columna `regulacion_provisional`).
+- **Regulación:** desde el 2026-12-10 las 19 puntuaciones de `regulacion_ccaa.csv` salen de una rúbrica fija con fuentes oficiales (`docs/viabilidad/rubrica_regulacion.md`); la columna `regulacion_provisional` queda en falso. Las comunidades sin nada verificado tienen el valor neutro 3.
 - **Renta:** el INE no publica la mediana por unidad de consumo en los municipios pequeños (17,5 % vacíos) y no da renta para 83 municipios. La renta neta por persona cubre el 99 %.
 - **Tasa de paro aproximada:** parados / población total. El SEPE no publica población activa por municipio. Los valores "<5" del SEPE se cuentan como 2,5.
 - **Territorios compartidos:** OSM incluye 3 "comunidades" o "cotos" de tierras compartidas entre pueblos (INE 09711, 37701, 53053). No tienen población ni paro; se mantienen para no perder filas. El de código de provincia 53 se asigna a la provincia del municipio más cercano (León).

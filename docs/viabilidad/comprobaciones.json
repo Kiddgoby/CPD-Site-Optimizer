@@ -1,9 +1,9 @@
 {
  "base": {
-  "auc_operativo": 0.876,
-  "auc_cartera": 0.789,
+  "auc_operativo": 0.874,
+  "auc_cartera": 0.792,
   "pct_operativo_nota60": 95.2,
-  "pct_mw_cartera_nota60": 92.6,
+  "pct_mw_cartera_nota60": 94.0,
   "pct_todos_nota60": 40.1
  },
  "veredictos": {
@@ -13,12 +13,12 @@
    "no viable": 15.5
   },
   "cartera": {
-   "viable": 51.6,
+   "viable": 54.8,
    "no viable": 25.8,
-   "viable con condiciones": 22.6
+   "viable con condiciones": 19.4
   },
   "todos": {
-   "viable con condiciones": 38.8,
+   "viable con condiciones": 38.9,
    "no viable": 33.6,
    "viable": 27.5
   }
@@ -29,73 +29,73 @@
  },
  "pesos_al_azar": {
   "pruebas": 200,
-  "spearman_min": 0.937,
+  "spearman_min": 0.938,
   "spearman_media": 0.982,
-  "top100_que_se_mantienen_media": 81.0,
-  "top100_que_se_mantienen_min": 61,
-  "auc_operativo_min": 0.815,
-  "auc_operativo_max": 0.902
+  "top100_que_se_mantienen_media": 82.6,
+  "top100_que_se_mantienen_min": 65,
+  "auc_operativo_min": 0.813,
+  "auc_operativo_max": 0.901
  },
  "sin_bloque": {
   "energia": {
-   "auc_operativo": 0.871,
-   "auc_cartera": 0.763,
-   "pct_operativo_nota60": 94.0,
-   "pct_mw_cartera_nota60": 92.6,
+   "auc_operativo": 0.868,
+   "auc_cartera": 0.769,
+   "pct_operativo_nota60": 92.9,
+   "pct_mw_cartera_nota60": 94.0,
    "pct_todos_nota60": 40.1
   },
   "agua": {
-   "auc_operativo": 0.9,
-   "auc_cartera": 0.773,
+   "auc_operativo": 0.899,
+   "auc_cartera": 0.778,
    "pct_operativo_nota60": 95.2,
    "pct_mw_cartera_nota60": 91.4,
    "pct_todos_nota60": 40.1
   },
   "clima": {
-   "auc_operativo": 0.891,
-   "auc_cartera": 0.805,
+   "auc_operativo": 0.889,
+   "auc_cartera": 0.81,
    "pct_operativo_nota60": 95.2,
    "pct_mw_cartera_nota60": 92.8,
    "pct_todos_nota60": 40.1
   },
   "conectividad": {
-   "auc_operativo": 0.853,
-   "auc_cartera": 0.8,
-   "pct_operativo_nota60": 94.0,
+   "auc_operativo": 0.85,
+   "auc_cartera": 0.802,
+   "pct_operativo_nota60": 95.2,
    "pct_mw_cartera_nota60": 94.0,
    "pct_todos_nota60": 40.1
   },
   "riesgo": {
-   "auc_operativo": 0.878,
-   "auc_cartera": 0.781,
+   "auc_operativo": 0.876,
+   "auc_cartera": 0.784,
    "pct_operativo_nota60": 94.0,
    "pct_mw_cartera_nota60": 94.1,
    "pct_todos_nota60": 40.1
   },
   "coste": {
    "auc_operativo": 0.871,
-   "auc_cartera": 0.776,
+   "auc_cartera": 0.781,
    "pct_operativo_nota60": 94.0,
-   "pct_mw_cartera_nota60": 92.6,
+   "pct_mw_cartera_nota60": 94.0,
    "pct_todos_nota60": 40.1
   },
   "talento": {
-   "auc_operativo": 0.856,
-   "auc_cartera": 0.772,
+   "auc_operativo": 0.854,
+   "auc_cartera": 0.777,
    "pct_operativo_nota60": 95.2,
-   "pct_mw_cartera_nota60": 92.6,
+   "pct_mw_cartera_nota60": 94.0,
    "pct_todos_nota60": 40.1
   },
   "economia": {
-   "auc_operativo": 0.865,
-   "auc_cartera": 0.782,
+   "auc_operativo": 0.863,
+   "auc_cartera": 0.786,
    "pct_operativo_nota60": 95.2,
-   "pct_mw_cartera_nota60": 92.6,
+   "pct_mw_cartera_nota60": 94.0,
    "pct_todos_nota60": 40.1
   },
   "modelo": {
-   "auc_operativo": 0.831,
-   "auc_cartera": 0.779,
+   "auc_operativo": 0.828,
+   "auc_cartera": 0.778,
    "pct_operativo_nota60": 91.7,
    "pct_mw_cartera_nota60": 99.3,
    "pct_todos_nota60": 40.1
@@ -133,68 +133,68 @@
   {
    "ccaa": "Aragón",
    "municipios": 731,
-   "nota_media": 35.3,
-   "nota_p90": 71.4,
-   "en_top500": 14,
-   "pct_viable": 8.6,
+   "nota_media": 35.5,
+   "nota_p90": 72.3,
+   "en_top500": 13,
+   "pct_viable": 8.8,
    "mw_cartera": 2985.9,
    "mw_cartera_nota60": 2585.9
   },
   {
    "ccaa": "Extremadura",
    "municipios": 388,
-   "nota_media": 42.1,
-   "nota_p90": 71.2,
+   "nota_media": 40.2,
+   "nota_p90": 69.0,
    "en_top500": 1,
-   "pct_viable": 19.3,
+   "pct_viable": 15.2,
    "mw_cartera": 1034.0,
    "mw_cartera_nota60": 1034.0
   },
   {
    "ccaa": "Cataluña",
    "municipios": 947,
-   "nota_media": 73.5,
-   "nota_p90": 96.3,
-   "en_top500": 163,
-   "pct_viable": 30.6,
+   "nota_media": 74.8,
+   "nota_p90": 96.4,
+   "en_top500": 170,
+   "pct_viable": 31.0,
    "mw_cartera": 839.0,
    "mw_cartera_nota60": 839.0
   },
   {
    "ccaa": "Castilla-La Mancha",
    "municipios": 919,
-   "nota_media": 33.5,
-   "nota_p90": 71.0,
-   "en_top500": 4,
-   "pct_viable": 14.8,
+   "nota_media": 32.9,
+   "nota_p90": 70.5,
+   "en_top500": 2,
+   "pct_viable": 15.5,
    "mw_cartera": 732.0,
    "mw_cartera_nota60": 692.0
   },
   {
    "ccaa": "Comunidad de Madrid",
    "municipios": 179,
-   "nota_media": 66.8,
+   "nota_media": 67.4,
    "nota_p90": 89.1,
    "en_top500": 0,
-   "pct_viable": 43.6,
+   "pct_viable": 45.3,
    "mw_cartera": 727.2,
    "mw_cartera_nota60": 727.2
   },
   {
    "ccaa": "Cantabria",
    "municipios": 102,
-   "nota_media": 83.5,
+   "nota_media": 84.2,
    "nota_p90": 99.4,
    "en_top500": 47,
-   "pct_viable": 85.3,
+   "pct_viable": 86.3,
    "mw_cartera": 500.0,
    "mw_cartera_nota60": 500.0
   },
   {
    "ccaa": "Andalucía",
    "municipios": 785,
-   "nota_media": 36.7,
-   "nota_p90": 79.4,
+   "nota_media": 36.6,
+   "nota_p90": 79.7,
    "en_top500": 6,
    "pct_viable": 7.6,
    "mw_cartera": 310.0,
@@ -203,8 +203,8 @@
   {
    "ccaa": "Región de Murcia",
    "municipios": 45,
-   "nota_media": 54.1,
-   "nota_p90": 81.3,
+   "nota_media": 53.8,
+   "nota_p90": 80.9,
    "en_top500": 0,
    "pct_viable": 6.7,
    "mw_cartera": 140.0,
@@ -213,19 +213,19 @@
   {
    "ccaa": "Principado de Asturias",
    "municipios": 78,
-   "nota_media": 51.8,
-   "nota_p90": 94.6,
+   "nota_media": 51.3,
+   "nota_p90": 94.3,
    "en_top500": 9,
-   "pct_viable": 38.5,
+   "pct_viable": 37.2,
    "mw_cartera": 100.0,
-   "mw_cartera_nota60": 0.0
+   "mw_cartera_nota60": 100.0
   },
   {
    "ccaa": "País Vasco",
    "municipios": 252,
-   "nota_media": 90.8,
-   "nota_p90": 99.4,
-   "en_top500": 121,
+   "nota_media": 90.5,
+   "nota_p90": 99.3,
+   "en_top500": 123,
    "pct_viable": 98.0,
    "mw_cartera": 80.0,
    "mw_cartera_nota60": 80.0
@@ -233,38 +233,38 @@
   {
    "ccaa": "Castilla y León",
    "municipios": 2251,
-   "nota_media": 42.4,
-   "nota_p90": 80.5,
-   "en_top500": 68,
-   "pct_viable": 22.0,
+   "nota_media": 42.1,
+   "nota_p90": 80.1,
+   "en_top500": 60,
+   "pct_viable": 21.8,
    "mw_cartera": 6.0,
    "mw_cartera_nota60": 6.0
   },
   {
    "ccaa": "Comunitat Valenciana",
    "municipios": 542,
-   "nota_media": 55.6,
-   "nota_p90": 85.1,
+   "nota_media": 55.2,
+   "nota_p90": 85.0,
    "en_top500": 3,
-   "pct_viable": 36.7,
+   "pct_viable": 35.6,
    "mw_cartera": 5.0,
    "mw_cartera_nota60": 5.0
   },
   {
    "ccaa": "Canarias",
    "municipios": 88,
-   "nota_media": 55.9,
-   "nota_p90": 80.5,
+   "nota_media": 56.5,
+   "nota_p90": 80.3,
    "en_top500": 0,
-   "pct_viable": 42.0,
+   "pct_viable": 45.5,
    "mw_cartera": 0.0,
    "mw_cartera_nota60": 0.0
   },
   {
    "ccaa": "Ceuta",
    "municipios": 1,
-   "nota_media": 73.1,
-   "nota_p90": 73.1,
+   "nota_media": 75.4,
+   "nota_p90": 75.4,
    "en_top500": 0,
    "pct_viable": 0.0,
    "mw_cartera": 0.0,
@@ -273,8 +273,8 @@
   {
    "ccaa": "Comunidad Foral de Navarra",
    "municipios": 272,
-   "nota_media": 69.4,
-   "nota_p90": 90.6,
+   "nota_media": 69.8,
+   "nota_p90": 91.1,
    "en_top500": 14,
    "pct_viable": 46.3,
    "mw_cartera": 0.0,
@@ -283,38 +283,38 @@
   {
    "ccaa": "La Rioja",
    "municipios": 174,
-   "nota_media": 61.2,
-   "nota_p90": 92.9,
+   "nota_media": 62.1,
+   "nota_p90": 92.3,
    "en_top500": 15,
-   "pct_viable": 54.0,
+   "pct_viable": 55.2,
    "mw_cartera": 0.0,
    "mw_cartera_nota60": 0.0
   },
   {
    "ccaa": "Illes Balears",
    "municipios": 67,
-   "nota_media": 73.7,
-   "nota_p90": 91.5,
+   "nota_media": 72.9,
+   "nota_p90": 90.9,
    "en_top500": 4,
-   "pct_viable": 70.1,
+   "pct_viable": 71.6,
    "mw_cartera": 0.0,
    "mw_cartera_nota60": 0.0
   },
   {
    "ccaa": "Galicia",
    "municipios": 313,
-   "nota_media": 65.9,
-   "nota_p90": 93.8,
-   "en_top500": 31,
-   "pct_viable": 55.3,
+   "nota_media": 67.2,
+   "nota_p90": 94.2,
+   "en_top500": 33,
+   "pct_viable": 56.9,
    "mw_cartera": 0.0,
    "mw_cartera_nota60": 0.0
   },
   {
    "ccaa": "Melilla",
    "municipios": 1,
-   "nota_media": 72.6,
-   "nota_p90": 72.6,
+   "nota_media": 71.8,
+   "nota_p90": 71.8,
    "en_top500": 0,
    "pct_viable": 0.0,
    "mw_cartera": 0.0,
@@ -324,61 +324,61 @@
  "aragon_proyectos": [
   {
    "municipio": "San Mateo de Gállego",
-   "nota": 71.9,
+   "nota": 74.1,
    "veredicto": "viable",
    "mw": 885.9
   },
   {
    "municipio": "Calatorao",
-   "nota": 83.4,
+   "nota": 85.7,
    "veredicto": "viable",
    "mw": 650.0
   },
   {
    "municipio": "Zaragoza",
-   "nota": 98.3,
+   "nota": 98.2,
    "veredicto": "viable con condiciones",
    "mw": 400.0
   },
   {
    "municipio": "Villamayor de Gállego",
-   "nota": 77.8,
+   "nota": 79.7,
    "veredicto": "viable",
    "mw": 350.0
   },
   {
    "municipio": "Villanueva de Gállego",
-   "nota": 94.3,
+   "nota": 92.4,
    "veredicto": "viable",
    "mw": 300.0
   },
   {
    "municipio": "Escatrón",
-   "nota": 55.4,
+   "nota": 55.1,
    "veredicto": "no viable",
    "mw": 300.0
   },
   {
    "municipio": "La Puebla de Híjar",
-   "nota": 47.2,
+   "nota": 51.0,
    "veredicto": "no viable",
    "mw": 100.0
   },
   {
    "municipio": "Magallón",
-   "nota": 62.4,
+   "nota": 63.7,
    "veredicto": "viable",
    "mw": 0.0
   },
   {
    "municipio": "Huesca/Uesca",
-   "nota": 90.3,
+   "nota": 90.1,
    "veredicto": "no viable",
    "mw": 0.0
   },
   {
    "municipio": "El Burgo de Ebro",
-   "nota": 93.5,
+   "nota": 94.5,
    "veredicto": "viable",
    "mw": 0.0
   }
@@ -386,12 +386,12 @@
  "aragon_mejores": [
   {
    "municipio": "Cuarte de Huerva",
-   "nota": 99.2,
+   "nota": 99.0,
    "veredicto": "viable"
   },
   {
    "municipio": "Pinseque",
-   "nota": 98.9,
+   "nota": 98.8,
    "veredicto": "viable"
   },
   {
@@ -406,34 +406,34 @@
   },
   {
    "municipio": "Zaragoza",
-   "nota": 98.3,
+   "nota": 98.2,
    "veredicto": "viable con condiciones"
   },
   {
    "municipio": "Cadrete",
-   "nota": 97.9,
+   "nota": 97.5,
    "veredicto": "viable"
   },
   {
    "municipio": "María de Huerva",
-   "nota": 97.4,
+   "nota": 97.1,
    "veredicto": "viable"
   },
   {
    "municipio": "Sobradiel",
-   "nota": 96.8,
+   "nota": 96.7,
    "veredicto": "viable con condiciones"
   },
   {
    "municipio": "Figueruelas",
-   "nota": 96.8,
+   "nota": 96.5,
    "veredicto": "viable"
   },
   {
    "municipio": "La Puebla de Alfindén",
-   "nota": 96.3,
+   "nota": 96.1,
    "veredicto": "viable"
   }
  ],
- "aragon_puesto_mejor": 68
+ "aragon_puesto_mejor": 85
 }

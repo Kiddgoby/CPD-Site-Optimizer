@@ -2,7 +2,7 @@
   "cpd_operativo": {
     "positivos": 84,
     "nota_global": {
-      "roc_auc": 0.876,
+      "roc_auc": 0.874,
       "pr_auc": 0.1002
     },
     "nota_energia": {
@@ -26,8 +26,8 @@
       "pr_auc": 0.0127
     },
     "nota_coste": {
-      "roc_auc": 0.782,
-      "pr_auc": 0.0276
+      "roc_auc": 0.784,
+      "pr_auc": 0.0284
     },
     "nota_talento": {
       "roc_auc": 0.886,
@@ -38,24 +38,24 @@
       "pr_auc": 0.1139
     },
     "nota_modelo": {
-      "roc_auc": 0.928,
-      "pr_auc": 0.4408
+      "roc_auc": 0.927,
+      "pr_auc": 0.4465
     },
     "referencia_poblacion": {
       "roc_auc": 0.954,
       "pr_auc": 0.4405
     },
-    "mediana_nota_global": 91.69999999999999,
+    "mediana_nota_global": 91.35,
     "pct_con_nota_viable": 95.2
   },
   "cartera_sin_operativo": {
     "positivos": 31,
     "nota_global": {
-      "roc_auc": 0.789,
-      "pr_auc": 0.0125
+      "roc_auc": 0.792,
+      "pr_auc": 0.0129
     },
     "nota_energia": {
-      "roc_auc": 0.675,
+      "roc_auc": 0.674,
       "pr_auc": 0.0076
     },
     "nota_clima": {
@@ -75,8 +75,8 @@
       "pr_auc": 0.0056
     },
     "nota_coste": {
-      "roc_auc": 0.734,
-      "pr_auc": 0.0115
+      "roc_auc": 0.748,
+      "pr_auc": 0.0128
     },
     "nota_talento": {
       "roc_auc": 0.772,
@@ -87,21 +87,21 @@
       "pr_auc": 0.0123
     },
     "nota_modelo": {
-      "roc_auc": 0.732,
-      "pr_auc": 0.028
+      "roc_auc": 0.746,
+      "pr_auc": 0.0307
     },
     "referencia_poblacion": {
       "roc_auc": 0.812,
       "pr_auc": 0.0453
     },
-    "mediana_nota_global": 80.0,
-    "pct_con_nota_viable": 80.6
+    "mediana_nota_global": 79.9,
+    "pct_con_nota_viable": 87.1
   },
   "pct_municipios_con_nota_viable": 40.1,
   "variables_en_la_nota": 106,
   "veredictos_referencia": {
-    "viable con condiciones": 3160,
+    "viable con condiciones": 3163,
     "no viable": 2734,
-    "viable": 2241
+    "viable": 2238
   }
 }
