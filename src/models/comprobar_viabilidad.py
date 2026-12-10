@@ -286,9 +286,9 @@ def _conclusion_sensibilidad(s: dict) -> str:
              f"propio, {cambio('regulacion_bloque_propio')}; y con menos peso al clima, {cambio('clima_075')}"
              + (": es decir, baja cuanto más se prioriza el clima fresco. "
                 if s["clima_075"]["aragon_top200"] > a["aragon_top200"] else ". ")
-             + "El escenario de regulación se apoya en la "
-             "puntuación regulatoria de `data/reference/regulacion_ccaa.csv`, que hoy es provisional (criterio del "
-             "equipo), así que no se adopta.")
+             + "La puntuación regulatoria ya sale de la rúbrica con fuentes oficiales "
+             "(docs/viabilidad/rubrica_regulacion.md); darle un bloque propio cambiaría la estructura de la "
+             "fórmula, así que se queda como hipótesis y no se adopta.")
     return texto
 
 
