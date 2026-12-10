@@ -11,6 +11,13 @@ from src.warehouse.export_resultados import SALIDA
 
 
 class VistaCliente(SimpleHTTPRequestHandler):
+    def end_headers(self):
+        # Los JS y el JSON se revalidan en cada visita: si no, el navegador sigue usando
+        # la versión anterior del código (por ejemplo, el orden del ranking) tras actualizarlo.
+        if self.command == "GET":
+            self.send_header("Cache-Control", "no-cache")
+        super().end_headers()
+
     def responder(self, codigo, datos):
         contenido = json.dumps(datos, allow_nan=False, ensure_ascii=False).encode("utf-8")
         self.send_response(codigo)

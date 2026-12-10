@@ -97,3 +97,23 @@ def test_mejorar_un_dato_nunca_baja_la_nota():
     assert despues.loc[5, "nota_energia"] >= antes.loc[5, "nota_energia"]
     assert despues.loc[5, "nota_clima"] >= antes.loc[5, "nota_clima"]
     assert despues.loc[5, "nota_bruta"] >= antes.loc[5, "nota_bruta"]
+
+
+def test_desempate_por_nota_bruta_y_luego_ine():
+    """Con la misma nota global va primero la de mayor nota bruta; el INE solo si ambas coinciden."""
+    t = pd.DataFrame({"ine": ["39008", "48902", "39080", "00001", "00002"],
+                      "nota_global": [100.0, 100.0, 100.0, 99.9, 99.9],
+                      "nota_bruta": [70.93, 72.03, 70.95, 69.0, 69.0],
+                      "veredicto_referencia": ["viable"] * 5})
+    assert v.ordenar(t)["ine"].tolist() == ["48902", "39080", "39008", "00001", "00002"]
+    # El veredicto va antes que la nota.
+    t.loc[t["ine"] == "48902", "veredicto_referencia"] = "viable con condiciones"
+    assert v.ordenar(t)["ine"].tolist()[-1] == "48902"
+    assert v.ordenar(t, por_veredicto=False)["ine"].tolist()[0] == "48902"
+
+
+def test_puesto_de_la_web_usa_la_nota_bruta():
+    t = _tabla(200)
+    notas = v.calcular(t)
+    orden = v.ordenar(notas, por_veredicto=False)
+    assert orden["nota_bruta"].is_monotonic_decreasing

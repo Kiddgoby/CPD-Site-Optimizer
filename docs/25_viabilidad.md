@@ -32,6 +32,18 @@ vio en clase, y el modelo de ML entra como una parte más de la nota.
    que 100 es siempre lo mejor. La nota de un bloque es la media de sus
    variables. La nota global es la media ponderada de los bloques, pasada otra
    vez a percentil: un 80 quiere decir «mejor que el 80 % de los municipios».
+
+   **Empates y desempate.** La nota global es un percentil relativo a los
+   8.135 municipios, no una probabilidad de éxito. Se redondea a un decimal y,
+   como es un percentil, arriba hay empates técnicos: varios municipios tienen
+   100,0. Antes el orden entre ellos lo decidía el código INE, por eso El
+   Astillero (39008) salía siempre el primero. Ahora el ranking (web de cliente,
+   dashboard y tabla de resultados) ordena por veredicto, después por nota global
+   y, cuando empata, por la nota bruta (la media ponderada antes de pasarla a
+   percentil, sin redondear). El INE solo decide si también coincide la nota
+   bruta. Es un cambio del orden, no de la fórmula: no se han tocado pesos,
+   umbrales ni veredictos, y el redondeo de la nota global sigue igual. Con el
+   proyecto por defecto de la web, el primero pasa a ser Derio (Bizkaia).
 3. **Economía.** El simulador calcula el VAN del proyecto concreto (inversión,
    suelo, electricidad, agua, personal, ingresos). Si es negativo incluso en el
    escenario optimista, el resultado es *no viable*. El escenario pesimista sale
