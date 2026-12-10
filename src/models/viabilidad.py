@@ -236,6 +236,23 @@ NOTA_VIABLE = 60.0              # nota global (percentil) para «viable»; ver l
 NOTA_FLOJA = 25.0               # un bloque por debajo de esto es una condición a resolver
 
 
+ORDEN_VEREDICTO = {"viable": 0, "viable con condiciones": 1, "no viable": 2}
+
+
+def ordenar(tabla: pd.DataFrame, por_veredicto: bool = True) -> pd.DataFrame:
+    """Orden del ranking: veredicto, nota global, nota bruta y, solo si todo empata, el código INE.
+
+    La nota global es un percentil redondeado a un decimal, así que en lo alto de la lista
+    varios municipios empatan en 100,0. La nota bruta (la media ponderada antes de pasarla a
+    percentil) sí los separa; el INE solo decide si también coincide.
+    """
+    claves, sentido = ["nota_global", "nota_bruta", "ine"], [False, False, True]
+    if por_veredicto and "veredicto_referencia" in tabla:
+        tabla = tabla.assign(_v=tabla["veredicto_referencia"].map(ORDEN_VEREDICTO).fillna(3))
+        claves, sentido = ["_v", *claves], [True, *sentido]
+    return tabla.sort_values(claves, ascending=sentido, kind="mergesort").drop(columns="_v", errors="ignore")
+
+
 def percentil(serie: pd.Series, sentido: int) -> pd.Series:
     """0-100, más es mejor; empates con rango medio; sin dato -> NaN."""
     serie = serie.astype(float)
@@ -411,6 +428,7 @@ def evaluar_proyecto(fila: dict, simulacion: dict, potencia_mw: float, refrigera
     v = veredicto(float(nota) if nota is not None else 0.0, eliminatorias(datos, potencia_mw, refrigeracion),
                   van_opt, van_pes, notas, condiciones_terreno(datos))
     v["nota_global"] = nota
+    v["nota_bruta"] = formula.get("nota_bruta")
     v["puesto_referencia"] = formula.get("puesto")
     return v
 
@@ -471,7 +489,7 @@ def run(gold: Path = WAREHOUSE_DIR, potencia_mw: float = 26.0, refrigeracion: st
     web = out.copy()
     web["fuente"] = FUENTE
     web["indice"] = web["nota_global"]
-    web = web.sort_values(["indice", "nota_bruta", "ine"], ascending=[False, False, True])
+    web = ordenar(web, por_veredicto=False)
     web["puesto"] = range(1, len(web) + 1)
     criterios = set(contrato.CRITERIOS)
     for col in ("fortaleza", "debilidad"):

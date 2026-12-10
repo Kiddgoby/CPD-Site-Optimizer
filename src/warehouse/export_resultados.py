@@ -127,16 +127,15 @@ def _formula(gold: Path) -> dict | None:
     ruta = gold / "viabilidad_municipios.parquet"
     if not ruta.is_file():
         return None
-    from src.models.viabilidad import BLOQUES
-    tabla = _ine(pd.read_parquet(ruta))
-    orden = {"viable": 0, "viable con condiciones": 1, "no viable": 2}
-    tabla = tabla.assign(_v=tabla["veredicto_referencia"].map(orden)) \
-        .sort_values(["_v", "nota_global", "ine"], ascending=[True, False, True])
+    from src.models.viabilidad import BLOQUES, ordenar
+    # Veredicto, nota global y, en los empates del percentil redondeado, la nota bruta.
+    tabla = ordenar(_ine(pd.read_parquet(ruta)))
     tabla["puesto_formula"] = range(1, len(tabla) + 1)
     salida = {}
     for fila in _registros(tabla):
         salida[fila["ine"]] = {
-            "nota_global": fila["nota_global"], "puesto": fila["puesto_formula"],
+            "nota_global": fila["nota_global"], "nota_bruta": fila.get("nota_bruta"),
+            "puesto": fila["puesto_formula"],
             "veredicto_referencia": fila["veredicto_referencia"],
             "motivos_referencia": [m for m in (fila.get("motivos") or "").split(" · ") if m],
             "fortaleza": fila.get("fortaleza"), "debilidad": fila.get("debilidad"),

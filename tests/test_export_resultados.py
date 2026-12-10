@@ -53,3 +53,14 @@ def test_tabla_de_resultados_comun_llena_las_puntuaciones(tmp_path):
     assert fila["puntuaciones"] == {clave: notas.get(f"nota_{clave}") for clave in CRITERIOS}
     assert fila["puntuaciones"]["regulacion"] is None
     assert fila["fortaleza"] == "coste" and fila["indice"] == 80.0
+
+
+def test_formula_desempata_por_nota_bruta(tmp_path):
+    """Puesto de la fórmula: con la nota global empatada en 100,0 decide la nota bruta, no el INE."""
+    from src.warehouse.export_resultados import _formula
+    pd.DataFrame({"ine": ["39008", "48902", "39080"], "nota_global": [100.0, 100.0, 100.0],
+                  "nota_bruta": [70.93, 72.03, 70.95], "veredicto_referencia": ["viable"] * 3,
+                  "motivos": [""] * 3}).to_parquet(tmp_path / "viabilidad_municipios.parquet")
+    formula = _formula(tmp_path)
+    assert {ine: f["puesto"] for ine, f in formula.items()} == {"48902": 1, "39080": 2, "39008": 3}
+    assert formula["48902"]["nota_bruta"] == 72.03

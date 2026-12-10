@@ -2,7 +2,9 @@ import { LOCALE } from "./idioma.js";
 // Ranking de los mejores sitios para el proyecto del usuario.
 // Ordena con la fórmula de viabilidad (src/models/viabilidad.py): primero los
 // «viables», luego «con condiciones» y al final «no viables»; dentro de cada
-// grupo, por nota global. Al pulsar una fila se abre ese municipio en el mapa.
+// grupo, por nota global. La nota global es un percentil redondeado y arriba hay
+// empates en 100,0: se desempatan con la nota bruta (sin redondear) y, solo si
+// también coincide, con el código INE. Al pulsar una fila se abre ese municipio en el mapa.
 
 const ORDEN = { "viable": 0, "viable con condiciones": 1, "no viable": 2 };
 const CLASE = { "viable": "viable", "viable con condiciones": "condiciones", "no viable": "no-viable" };
@@ -13,11 +15,13 @@ const escapar = (valor) => String(valor ?? "").replace(/[&<>"']/g, (c) =>
 
 const veredicto = (m) => m.viabilidad?.veredicto ?? "sin veredicto";
 const nota = (m) => m.viabilidad?.nota_global ?? m.indice_base ?? m.indice ?? null;
+const bruta = (m) => m.viabilidad?.nota_bruta ?? m.formula?.nota_bruta ?? null;
 
 export function ordenar(municipios) {
   return [...municipios].sort((a, b) =>
     (ORDEN[veredicto(a)] ?? 3) - (ORDEN[veredicto(b)] ?? 3)
     || (nota(b) ?? -1) - (nota(a) ?? -1)
+    || (bruta(b) ?? -1) - (bruta(a) ?? -1)
     || String(a.ine).localeCompare(String(b.ine)));
 }
 

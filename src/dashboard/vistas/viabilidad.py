@@ -31,9 +31,11 @@ def notas_bloques(fila: pd.Series) -> pd.DataFrame:
 
 
 def tabla_mejores(sel: pd.DataFrame, n: int) -> pd.DataFrame:
-    """Los n mejores: primero los viables y, dentro de cada veredicto, por nota global."""
+    """Los n mejores: primero los viables y, dentro de cada veredicto, por nota global
+    (los empates del percentil redondeado se deshacen con la nota bruta)."""
     orden = sel.assign(_v=sel["veredicto_referencia"].map({v: i for i, v in enumerate(ORDEN_VEREDICTO)}))
-    top = orden.sort_values(["_v", "nota_global"], ascending=[True, False]).head(n).copy()
+    claves = [c for c in ("_v", "nota_global", "nota_bruta", "ine") if c in orden]
+    top = orden.sort_values(claves, ascending=[c in ("_v", "ine") for c in claves], kind="mergesort").head(n).copy()
     # En los viables el motivo es siempre el mismo: solo se enseña lo que falla.
     top["motivos"] = top["motivos"].where(top["veredicto_referencia"] != "viable", "")
     return top[["municipio", "provincia", "nota_global", "veredicto_referencia", "fortaleza", "debilidad", "motivos"]] \
@@ -107,7 +109,8 @@ def render() -> None:
         "Nota global": st.column_config.ProgressColumn("Nota global", min_value=0, max_value=100, format="%.0f")})
 
     st.subheader("Un municipio por dentro")
-    opciones = sel.sort_values("nota_global", ascending=False)
+    claves = [c for c in ("nota_global", "nota_bruta", "ine") if c in sel]
+    opciones = sel.sort_values(claves, ascending=[c == "ine" for c in claves], kind="mergesort")
     etiquetas = (opciones["municipio"] + " (" + opciones["provincia"] + ")").tolist()
     elegido = st.selectbox("Municipio", range(len(opciones)), format_func=lambda i: etiquetas[i],
                            key="viabilidad_municipio")

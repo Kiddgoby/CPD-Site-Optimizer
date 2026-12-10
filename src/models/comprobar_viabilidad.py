@@ -102,7 +102,8 @@ def run() -> dict:
 
     # 6. comunidades
     t = tabla[["ine", "municipio", "ccaa"]].assign(nota=g, veredicto=ver, mw=mw, op=op)
-    orden = np.argsort(-g)
+    # Orden por la nota bruta: es el mismo que el de la nota global, pero sin los empates del redondeo.
+    orden = np.argsort(-base["nota_bruta"].to_numpy(), kind="stable")
     t["top500"] = False
     t.loc[t.index[orden[:500]], "top500"] = True
     cc = t.groupby("ccaa").agg(municipios=("ine", "size"), nota_media=("nota", "mean"),
