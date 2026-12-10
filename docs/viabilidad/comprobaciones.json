@@ -1,7 +1,7 @@
 {
  "base": {
-  "auc_operativo": 0.874,
-  "auc_cartera": 0.792,
+  "auc_operativo": 0.876,
+  "auc_cartera": 0.789,
   "pct_operativo_nota60": 95.2,
   "pct_mw_cartera_nota60": 94.0,
   "pct_todos_nota60": 40.1
@@ -13,9 +13,9 @@
    "no viable": 15.5
   },
   "cartera": {
-   "viable": 54.8,
+   "viable": 51.6,
    "no viable": 25.8,
-   "viable con condiciones": 19.4
+   "viable con condiciones": 22.6
   },
   "todos": {
    "viable con condiciones": 38.9,
@@ -29,73 +29,73 @@
  },
  "pesos_al_azar": {
   "pruebas": 200,
-  "spearman_min": 0.938,
-  "spearman_media": 0.982,
-  "top100_que_se_mantienen_media": 82.6,
-  "top100_que_se_mantienen_min": 65,
-  "auc_operativo_min": 0.813,
-  "auc_operativo_max": 0.901
+  "spearman_min": 0.935,
+  "spearman_media": 0.981,
+  "top100_que_se_mantienen_media": 81.2,
+  "top100_que_se_mantienen_min": 63,
+  "auc_operativo_min": 0.816,
+  "auc_operativo_max": 0.902
  },
  "sin_bloque": {
   "energia": {
-   "auc_operativo": 0.868,
-   "auc_cartera": 0.769,
-   "pct_operativo_nota60": 92.9,
+   "auc_operativo": 0.871,
+   "auc_cartera": 0.764,
+   "pct_operativo_nota60": 94.0,
    "pct_mw_cartera_nota60": 94.0,
    "pct_todos_nota60": 40.1
   },
   "agua": {
-   "auc_operativo": 0.899,
-   "auc_cartera": 0.778,
+   "auc_operativo": 0.9,
+   "auc_cartera": 0.773,
    "pct_operativo_nota60": 95.2,
-   "pct_mw_cartera_nota60": 91.4,
+   "pct_mw_cartera_nota60": 88.7,
    "pct_todos_nota60": 40.1
   },
   "clima": {
-   "auc_operativo": 0.889,
-   "auc_cartera": 0.81,
+   "auc_operativo": 0.891,
+   "auc_cartera": 0.805,
    "pct_operativo_nota60": 95.2,
    "pct_mw_cartera_nota60": 92.8,
    "pct_todos_nota60": 40.1
   },
   "conectividad": {
-   "auc_operativo": 0.85,
-   "auc_cartera": 0.802,
-   "pct_operativo_nota60": 95.2,
+   "auc_operativo": 0.853,
+   "auc_cartera": 0.799,
+   "pct_operativo_nota60": 94.0,
    "pct_mw_cartera_nota60": 94.0,
    "pct_todos_nota60": 40.1
   },
   "riesgo": {
-   "auc_operativo": 0.876,
-   "auc_cartera": 0.784,
+   "auc_operativo": 0.878,
+   "auc_cartera": 0.781,
    "pct_operativo_nota60": 94.0,
    "pct_mw_cartera_nota60": 94.1,
    "pct_todos_nota60": 40.1
   },
   "coste": {
-   "auc_operativo": 0.871,
-   "auc_cartera": 0.781,
+   "auc_operativo": 0.872,
+   "auc_cartera": 0.776,
    "pct_operativo_nota60": 94.0,
    "pct_mw_cartera_nota60": 94.0,
    "pct_todos_nota60": 40.1
   },
   "talento": {
-   "auc_operativo": 0.854,
-   "auc_cartera": 0.777,
+   "auc_operativo": 0.857,
+   "auc_cartera": 0.773,
    "pct_operativo_nota60": 95.2,
    "pct_mw_cartera_nota60": 94.0,
    "pct_todos_nota60": 40.1
   },
   "economia": {
-   "auc_operativo": 0.863,
-   "auc_cartera": 0.786,
+   "auc_operativo": 0.866,
+   "auc_cartera": 0.782,
    "pct_operativo_nota60": 95.2,
    "pct_mw_cartera_nota60": 94.0,
    "pct_todos_nota60": 40.1
   },
   "modelo": {
-   "auc_operativo": 0.828,
-   "auc_cartera": 0.778,
+   "auc_operativo": 0.831,
+   "auc_cartera": 0.779,
    "pct_operativo_nota60": 91.7,
    "pct_mw_cartera_nota60": 99.3,
    "pct_todos_nota60": 40.1
@@ -133,17 +133,17 @@
   {
    "ccaa": "Aragón",
    "municipios": 731,
-   "nota_media": 35.5,
-   "nota_p90": 72.3,
+   "nota_media": 35.8,
+   "nota_p90": 73.3,
    "en_top500": 13,
-   "pct_viable": 8.8,
+   "pct_viable": 9.4,
    "mw_cartera": 2985.9,
    "mw_cartera_nota60": 2585.9
   },
   {
    "ccaa": "Extremadura",
    "municipios": 388,
-   "nota_media": 40.2,
+   "nota_media": 39.5,
    "nota_p90": 69.0,
    "en_top500": 1,
    "pct_viable": 15.2,
@@ -153,39 +153,39 @@
   {
    "ccaa": "Cataluña",
    "municipios": 947,
-   "nota_media": 74.8,
-   "nota_p90": 96.4,
-   "en_top500": 170,
-   "pct_viable": 31.0,
+   "nota_media": 73.7,
+   "nota_p90": 96.3,
+   "en_top500": 165,
+   "pct_viable": 30.8,
    "mw_cartera": 839.0,
    "mw_cartera_nota60": 839.0
   },
   {
    "ccaa": "Castilla-La Mancha",
    "municipios": 919,
-   "nota_media": 32.9,
-   "nota_p90": 70.5,
-   "en_top500": 2,
-   "pct_viable": 15.5,
+   "nota_media": 34.7,
+   "nota_p90": 73.1,
+   "en_top500": 4,
+   "pct_viable": 16.3,
    "mw_cartera": 732.0,
    "mw_cartera_nota60": 692.0
   },
   {
    "ccaa": "Comunidad de Madrid",
    "municipios": 179,
-   "nota_media": 67.4,
-   "nota_p90": 89.1,
+   "nota_media": 66.7,
+   "nota_p90": 89.2,
    "en_top500": 0,
-   "pct_viable": 45.3,
+   "pct_viable": 44.7,
    "mw_cartera": 727.2,
    "mw_cartera_nota60": 727.2
   },
   {
    "ccaa": "Cantabria",
    "municipios": 102,
-   "nota_media": 84.2,
+   "nota_media": 83.3,
    "nota_p90": 99.4,
-   "en_top500": 47,
+   "en_top500": 44,
    "pct_viable": 86.3,
    "mw_cartera": 500.0,
    "mw_cartera_nota60": 500.0
@@ -193,18 +193,18 @@
   {
    "ccaa": "Andalucía",
    "municipios": 785,
-   "nota_media": 36.6,
-   "nota_p90": 79.7,
-   "en_top500": 6,
-   "pct_viable": 7.6,
+   "nota_media": 37.6,
+   "nota_p90": 80.6,
+   "en_top500": 8,
+   "pct_viable": 8.2,
    "mw_cartera": 310.0,
    "mw_cartera_nota60": 300.0
   },
   {
    "ccaa": "Región de Murcia",
    "municipios": 45,
-   "nota_media": 53.8,
-   "nota_p90": 80.9,
+   "nota_media": 54.0,
+   "nota_p90": 81.5,
    "en_top500": 0,
    "pct_viable": 6.7,
    "mw_cartera": 140.0,
@@ -213,48 +213,48 @@
   {
    "ccaa": "Principado de Asturias",
    "municipios": 78,
-   "nota_media": 51.3,
-   "nota_p90": 94.3,
+   "nota_media": 51.8,
+   "nota_p90": 94.6,
    "en_top500": 9,
-   "pct_viable": 37.2,
+   "pct_viable": 38.5,
    "mw_cartera": 100.0,
    "mw_cartera_nota60": 100.0
   },
   {
    "ccaa": "País Vasco",
    "municipios": 252,
-   "nota_media": 90.5,
-   "nota_p90": 99.3,
-   "en_top500": 123,
-   "pct_viable": 98.0,
+   "nota_media": 90.9,
+   "nota_p90": 99.4,
+   "en_top500": 126,
+   "pct_viable": 97.6,
    "mw_cartera": 80.0,
    "mw_cartera_nota60": 80.0
   },
   {
    "ccaa": "Castilla y León",
    "municipios": 2251,
-   "nota_media": 42.1,
-   "nota_p90": 80.1,
-   "en_top500": 60,
-   "pct_viable": 21.8,
+   "nota_media": 41.7,
+   "nota_p90": 79.9,
+   "en_top500": 61,
+   "pct_viable": 21.2,
    "mw_cartera": 6.0,
    "mw_cartera_nota60": 6.0
   },
   {
    "ccaa": "Comunitat Valenciana",
    "municipios": 542,
-   "nota_media": 55.2,
-   "nota_p90": 85.0,
-   "en_top500": 3,
-   "pct_viable": 35.6,
+   "nota_media": 55.9,
+   "nota_p90": 85.3,
+   "en_top500": 4,
+   "pct_viable": 36.9,
    "mw_cartera": 5.0,
    "mw_cartera_nota60": 5.0
   },
   {
    "ccaa": "Canarias",
    "municipios": 88,
-   "nota_media": 56.5,
-   "nota_p90": 80.3,
+   "nota_media": 56.6,
+   "nota_p90": 80.8,
    "en_top500": 0,
    "pct_viable": 45.5,
    "mw_cartera": 0.0,
@@ -263,8 +263,8 @@
   {
    "ccaa": "Ceuta",
    "municipios": 1,
-   "nota_media": 75.4,
-   "nota_p90": 75.4,
+   "nota_media": 76.5,
+   "nota_p90": 76.5,
    "en_top500": 0,
    "pct_viable": 0.0,
    "mw_cartera": 0.0,
@@ -273,28 +273,28 @@
   {
    "ccaa": "Comunidad Foral de Navarra",
    "municipios": 272,
-   "nota_media": 69.8,
-   "nota_p90": 91.1,
+   "nota_media": 68.9,
+   "nota_p90": 90.7,
    "en_top500": 14,
-   "pct_viable": 46.3,
+   "pct_viable": 45.2,
    "mw_cartera": 0.0,
    "mw_cartera_nota60": 0.0
   },
   {
    "ccaa": "La Rioja",
    "municipios": 174,
-   "nota_media": 62.1,
-   "nota_p90": 92.3,
+   "nota_media": 61.0,
+   "nota_p90": 92.5,
    "en_top500": 15,
-   "pct_viable": 55.2,
+   "pct_viable": 53.4,
    "mw_cartera": 0.0,
    "mw_cartera_nota60": 0.0
   },
   {
    "ccaa": "Illes Balears",
    "municipios": 67,
-   "nota_media": 72.9,
-   "nota_p90": 90.9,
+   "nota_media": 73.4,
+   "nota_p90": 91.4,
    "en_top500": 4,
    "pct_viable": 71.6,
    "mw_cartera": 0.0,
@@ -303,18 +303,18 @@
   {
    "ccaa": "Galicia",
    "municipios": 313,
-   "nota_media": 67.2,
-   "nota_p90": 94.2,
-   "en_top500": 33,
-   "pct_viable": 56.9,
+   "nota_media": 65.8,
+   "nota_p90": 94.0,
+   "en_top500": 32,
+   "pct_viable": 55.6,
    "mw_cartera": 0.0,
    "mw_cartera_nota60": 0.0
   },
   {
    "ccaa": "Melilla",
    "municipios": 1,
-   "nota_media": 71.8,
-   "nota_p90": 71.8,
+   "nota_media": 72.7,
+   "nota_p90": 72.7,
    "en_top500": 0,
    "pct_viable": 0.0,
    "mw_cartera": 0.0,
@@ -324,61 +324,61 @@
  "aragon_proyectos": [
   {
    "municipio": "San Mateo de Gállego",
-   "nota": 74.1,
+   "nota": 71.5,
    "veredicto": "viable",
    "mw": 885.9
   },
   {
    "municipio": "Calatorao",
-   "nota": 85.7,
+   "nota": 85.8,
    "veredicto": "viable",
    "mw": 650.0
   },
   {
    "municipio": "Zaragoza",
-   "nota": 98.2,
+   "nota": 98.4,
    "veredicto": "viable con condiciones",
    "mw": 400.0
   },
   {
    "municipio": "Villamayor de Gállego",
-   "nota": 79.7,
+   "nota": 75.5,
    "veredicto": "viable",
    "mw": 350.0
   },
   {
    "municipio": "Villanueva de Gállego",
-   "nota": 92.4,
+   "nota": 92.9,
    "veredicto": "viable",
    "mw": 300.0
   },
   {
    "municipio": "Escatrón",
-   "nota": 55.1,
+   "nota": 54.4,
    "veredicto": "no viable",
    "mw": 300.0
   },
   {
    "municipio": "La Puebla de Híjar",
-   "nota": 51.0,
+   "nota": 51.7,
    "veredicto": "no viable",
    "mw": 100.0
   },
   {
    "municipio": "Magallón",
-   "nota": 63.7,
+   "nota": 63.2,
    "veredicto": "viable",
    "mw": 0.0
   },
   {
    "municipio": "Huesca/Uesca",
-   "nota": 90.1,
+   "nota": 90.4,
    "veredicto": "no viable",
    "mw": 0.0
   },
   {
    "municipio": "El Burgo de Ebro",
-   "nota": 94.5,
+   "nota": 93.5,
    "veredicto": "viable",
    "mw": 0.0
   }
@@ -386,42 +386,42 @@
  "aragon_mejores": [
   {
    "municipio": "Cuarte de Huerva",
-   "nota": 99.0,
+   "nota": 99.1,
    "veredicto": "viable"
   },
   {
    "municipio": "Pinseque",
-   "nota": 98.8,
+   "nota": 99.0,
    "veredicto": "viable"
   },
   {
    "municipio": "Utebo",
-   "nota": 98.4,
+   "nota": 98.6,
    "veredicto": "viable"
   },
   {
    "municipio": "La Joyosa",
-   "nota": 98.3,
+   "nota": 98.5,
    "veredicto": "viable"
   },
   {
    "municipio": "Zaragoza",
-   "nota": 98.2,
+   "nota": 98.4,
    "veredicto": "viable con condiciones"
   },
   {
-   "municipio": "Cadrete",
-   "nota": 97.5,
+   "municipio": "María de Huerva",
+   "nota": 97.6,
    "veredicto": "viable"
   },
   {
-   "municipio": "María de Huerva",
+   "municipio": "Cadrete",
    "nota": 97.1,
    "veredicto": "viable"
   },
   {
    "municipio": "Sobradiel",
-   "nota": 96.7,
+   "nota": 96.9,
    "veredicto": "viable con condiciones"
   },
   {
@@ -431,9 +431,221 @@
   },
   {
    "municipio": "La Puebla de Alfindén",
-   "nota": 96.1,
+   "nota": 95.7,
    "veredicto": "viable"
   }
  ],
- "aragon_puesto_mejor": 85
+ "aragon_puesto_mejor": 73,
+ "sensibilidad_pesos": {
+  "actual": {
+   "nota": "pesos oficiales (V.PESOS)",
+   "pesos": {
+    "energia": 2,
+    "agua": 1.5,
+    "clima": 1.5,
+    "conectividad": 1.5,
+    "riesgo": 1,
+    "coste": 1,
+    "talento": 1,
+    "economia": 0.5,
+    "modelo": 1
+   },
+   "auc_operativo": 0.876,
+   "auc_cartera": 0.789,
+   "pct_operativo_nota60": 95.2,
+   "pct_mw_cartera_nota60": 94.0,
+   "pct_todos_nota60": 40.1,
+   "aragon_top100": 2,
+   "aragon_top200": 6,
+   "aragon_top500": 13,
+   "top10": [
+    "Derio",
+    "Santa Cruz de Bezana",
+    "Santander",
+    "Amorebieta-Etxano",
+    "El Astillero",
+    "Santurtzi",
+    "Leioa",
+    "Burgos",
+    "Lemoa",
+    "Villagonzalo Pedernales"
+   ],
+   "auc_cartera_ic95": [
+    0.731,
+    0.845
+   ],
+   "positivos_cartera": 31
+  },
+  "energia_3_modelo_05": {
+   "nota": "energía 3, modelo 0,5",
+   "pesos": {
+    "energia": 3,
+    "agua": 1.5,
+    "clima": 1.5,
+    "conectividad": 1.5,
+    "riesgo": 1,
+    "coste": 1,
+    "talento": 1,
+    "economia": 0.5,
+    "modelo": 0.5
+   },
+   "auc_operativo": 0.854,
+   "auc_cartera": 0.79,
+   "pct_operativo_nota60": 95.2,
+   "pct_mw_cartera_nota60": 96.6,
+   "pct_todos_nota60": 40.1,
+   "aragon_top100": 5,
+   "aragon_top200": 9,
+   "aragon_top500": 19,
+   "top10": [
+    "Villagonzalo Pedernales",
+    "Burgos",
+    "Villalbilla de Burgos",
+    "El Astillero",
+    "Santa Cruz de Bezana",
+    "Derio",
+    "Amorebieta-Etxano",
+    "Torrelavega",
+    "Santander",
+    "Polanco"
+   ]
+  },
+  "clima_075": {
+   "nota": "clima 0,75",
+   "pesos": {
+    "energia": 2,
+    "agua": 1.5,
+    "clima": 0.75,
+    "conectividad": 1.5,
+    "riesgo": 1,
+    "coste": 1,
+    "talento": 1,
+    "economia": 0.5,
+    "modelo": 1
+   },
+   "auc_operativo": 0.885,
+   "auc_cartera": 0.799,
+   "pct_operativo_nota60": 95.2,
+   "pct_mw_cartera_nota60": 94.0,
+   "pct_todos_nota60": 40.1,
+   "aragon_top100": 5,
+   "aragon_top200": 8,
+   "aragon_top500": 13,
+   "top10": [
+    "Derio",
+    "Santa Cruz de Bezana",
+    "Terrassa",
+    "Santander",
+    "El Astillero",
+    "Amorebieta-Etxano",
+    "Torrelavega",
+    "Polanco",
+    "Santurtzi",
+    "Leioa"
+   ]
+  },
+  "combinado": {
+   "nota": "clima 0,75, energía 3, modelo 0,5",
+   "pesos": {
+    "energia": 3,
+    "agua": 1.5,
+    "clima": 0.75,
+    "conectividad": 1.5,
+    "riesgo": 1,
+    "coste": 1,
+    "talento": 1,
+    "economia": 0.5,
+    "modelo": 0.5
+   },
+   "auc_operativo": 0.866,
+   "auc_cartera": 0.804,
+   "pct_operativo_nota60": 95.2,
+   "pct_mw_cartera_nota60": 99.3,
+   "pct_todos_nota60": 40.1,
+   "aragon_top100": 6,
+   "aragon_top200": 13,
+   "aragon_top500": 18,
+   "top10": [
+    "El Astillero",
+    "Santa Cruz de Bezana",
+    "Villagonzalo Pedernales",
+    "Burgos",
+    "Torrelavega",
+    "Villalbilla de Burgos",
+    "Polanco",
+    "Santander",
+    "Derio",
+    "Amorebieta-Etxano"
+   ]
+  },
+  "propuesta_externa": {
+   "nota": "reparto propuesto desde fuera del equipo (modelo 0)",
+   "pesos": {
+    "energia": 4.5,
+    "conectividad": 1.5,
+    "coste": 1.5,
+    "clima": 1.0,
+    "agua": 0.5,
+    "riesgo": 0.5,
+    "talento": 0.25,
+    "economia": 0.25,
+    "modelo": 0.0
+   },
+   "auc_operativo": 0.801,
+   "auc_cartera": 0.747,
+   "pct_operativo_nota60": 86.9,
+   "pct_mw_cartera_nota60": 80.0,
+   "pct_todos_nota60": 40.1,
+   "aragon_top100": 9,
+   "aragon_top200": 16,
+   "aragon_top500": 27,
+   "top10": [
+    "Burgos",
+    "San Mamés de Burgos",
+    "Villalbilla de Burgos",
+    "Buniel",
+    "Villagonzalo Pedernales",
+    "Albillos",
+    "Tardajos",
+    "Boecillo",
+    "Sotragero",
+    "Quintanilla Vivar"
+   ]
+  },
+  "regulacion_bloque_propio": {
+   "nota": "hipótesis: la puntuación regulatoria sale de «coste» y es un bloque propio de peso 1 (no es un cambio del modelo)",
+   "pesos": {
+    "energia": 2,
+    "agua": 1.5,
+    "clima": 1.5,
+    "conectividad": 1.5,
+    "riesgo": 1,
+    "coste": 1,
+    "talento": 1,
+    "economia": 0.5,
+    "modelo": 1,
+    "regulacion": 1
+   },
+   "auc_operativo": 0.888,
+   "auc_cartera": 0.822,
+   "pct_operativo_nota60": 95.2,
+   "pct_mw_cartera_nota60": 98.1,
+   "pct_todos_nota60": 40.1,
+   "aragon_top100": 14,
+   "aragon_top200": 21,
+   "aragon_top500": 32,
+   "top10": [
+    "Cuarte de Huerva",
+    "Pinseque",
+    "Derio",
+    "Utebo",
+    "La Joyosa",
+    "Zaragoza",
+    "Santa Cruz de Bezana",
+    "Santander",
+    "Amorebieta-Etxano",
+    "El Astillero"
+   ]
+  }
+ }
 }

@@ -117,3 +117,27 @@ def test_puesto_de_la_web_usa_la_nota_bruta():
     notas = v.calcular(t)
     orden = v.ordenar(notas, por_veredicto=False)
     assert orden["nota_bruta"].is_monotonic_decreasing
+
+def test_sensibilidad_pesos_no_modifica_pesos_ni_variables():
+    import copy
+    from src.models import comprobar_viabilidad as cv
+    pesos, variables = copy.deepcopy(v.PESOS), copy.deepcopy(v.VARIABLES)
+    esc = cv.escenarios_pesos()
+    assert {"actual", "energia_3_modelo_05", "clima_075", "combinado", "propuesta_externa",
+            "regulacion_bloque_propio"} == set(esc)
+    assert esc["actual"]["pesos"] == v.PESOS and esc["combinado"]["pesos"]["energia"] == 3
+    assert esc["regulacion_bloque_propio"]["variables"][cv.REGULACION][1] == "regulacion"
+    t = _tabla(120)
+    t["ccaa"] = ["Aragón", "Cantabria", "Madrid"] * 40
+    t["municipio"] = t["ine"]
+    op = np.zeros(len(t), bool); op[:6] = True
+    car = np.zeros(len(t), bool); car[10:16] = True
+    out = cv.sensibilidad_pesos(t, None, op, car, np.where(car, 50.0, 0.0))
+    assert set(out) == set(esc) and len(out["actual"]["top10"]) == 10
+    lo, hi = out["actual"]["auc_cartera_ic95"]
+    assert 0 <= lo <= hi <= 1
+    # Con la regulación como bloque propio aparece su nota y «coste» la pierde.
+    n = v.calcular(t, None, esc["regulacion_bloque_propio"]["pesos"], esc["regulacion_bloque_propio"]["variables"])
+    assert "nota_regulacion" in n
+    assert v.PESOS == pesos and v.VARIABLES == variables
+    assert "regulacion" not in v.variables_nota()
