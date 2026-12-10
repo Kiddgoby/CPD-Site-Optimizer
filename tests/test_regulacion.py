@@ -6,7 +6,21 @@ from src.models.escenarios import REGLAS
 def test_indicadores_de_la_comunidad():
     assert regulacion.indicadores_ccaa("Aragón") == {"via_rapida": True, "restriccion_sequia": False}
     assert regulacion.indicadores_ccaa("Cataluña") == {"via_rapida": False, "restriccion_sequia": True}
-    assert regulacion.indicadores_ccaa("Galicia") == {"via_rapida": False, "restriccion_sequia": False}
+    assert regulacion.indicadores_ccaa("Galicia") == {"via_rapida": True, "restriccion_sequia": False}
+    assert regulacion.indicadores_ccaa("Castilla-La Mancha")["via_rapida"] is False
+
+
+def test_via_rapida_y_puntuacion_siguen_la_rubrica_del_csv():
+    import csv
+    filas = list(csv.DictReader(open(regulacion.REGULACION_CSV, encoding="utf-8")))
+    assert len(filas) == 19
+    for f in filas:
+        assert regulacion.puntuacion_rubrica(f) == int(f["puntuacion_regulatoria_1a5"]), f["ccaa"]
+        tiene = f["ccaa"] in regulacion.via_rapida_ccaa()
+        assert tiene == (f["criterio_a_instrumento_aplicado"] == "1"), f["ccaa"]
+        if tiene:
+            assert f["fuente_url"].startswith("https://"), f["ccaa"]
+        assert "provisional" not in f["notas"].lower(), f["ccaa"]
 
 
 def test_criterio_en_el_indice_experto():

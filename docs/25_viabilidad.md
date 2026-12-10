@@ -206,6 +206,17 @@ Polanco y Terrassa, y salen Burgos, Lemoa y Villagonzalo Pedernales; Derio sigue
   exige tocar las constantes del principio del fichero.
 - La comprobación es retrospectiva: dice que la fórmula valora bien los sitios
   donde ya se ha construido, no garantiza dónde se construirá.
+- La rúbrica regulatoria no distingue el tamaño ni el promotor del CPD al que se
+  aplicó el instrumento de aceleración. Navarra suma el criterio A porque declaró
+  de interés foral el centro de proceso de datos del propio Gobierno (200-400 kW),
+  que no es un CPD comercial. No se ha cambiado: la rúbrica se fijó antes de ver
+  los resultados y cambiarla ahora sería ajustarla. El efecto es pequeño: con
+  Navarra en 3 en vez de 4, el ROC-AUC sigue en 0,874 (operativos) y pasa de
+  0,792 a 0,793 (cartera), y solo 3 de sus 272 municipios cruzan la nota 60.
+- La puntuación regulatoria solo recoge lo que se pudo comprobar en fuentes
+  oficiales. Las comunidades sin nada verificado se quedan en 3, que no quiere
+  decir que tramitar allí sea más difícil. Algunas webs oficiales no se pudieron
+  abrir (La Rioja, notas de prensa de la Generalitat).
 
 
 ## Preguntas que nos pueden hacer
@@ -216,19 +227,20 @@ lo deciden diferencias pequeñas. Media de las notas por bloque:
 
 | Bloque | Cantabria (El Astillero, Santander, Bezana) | Aragón (Zaragoza, Cuarte, Pinseque, Utebo) | Madrid (Madrid, Alcobendas, Getafe, S. Fernando) |
 |---|---|---|---|
-| Energía | 69,5 | 73,4 | 53,2 |
+| Energía | 69,4 | 73,4 | 53,2 |
 | Refrigeración y clima | 57,7 | 40,0 | 33,4 |
-| Agua | 67,1 | 65,1 | 38,5 |
+| Agua | 67,0 | 65,1 | 38,4 |
 | Conectividad | 76,0 | 62,6 | 69,5 |
 | Riesgo natural | 59,5 | 55,2 | 57,2 |
-| Suelo, coste y logística | 66,4 | 68,5 | 58,5 |
+| Suelo, coste y logística | 72,4 | 68,2 | 60,0 |
 | Población, formación y empleo | 75,9 | 80,8 | 80,8 |
 | Economía local | 80,7 | 77,4 | 83,0 |
-| Patrón de los CPD existentes | 97,8 | 94,4 | 99,5 |
-| **Nota global** | **100** | **98,7** | **88,6** |
+| Patrón de los CPD existentes | 97,3 | 94,6 | 99,4 |
+| **Nota global** | **100** | **98,6** | **88,6** |
 
-Aragón gana en energía y suelo, pero Cantabria tiene un clima más fresco (enfriar cuesta menos) y mejor
-conectividad. La fórmula no se ha tocado para que salga una comunidad concreta: Aragón queda en el 1-2 % mejor de
+Aragón gana en energía, pero Cantabria tiene un clima más fresco (enfriar cuesta menos), mejor conectividad y,
+desde la corrección regulatoria (las dos comunidades tienen ahora un 5), también algo más de nota en suelo y coste.
+Las cifras de la tabla son de la fórmula con la regulación verificada. La fórmula no se ha tocado para que salga una comunidad concreta: Aragón queda en el 1-2 % mejor de
 España y el corredor de Zaragoza concentra 2.586 de los 2.986 MW de cartera con nota ≥ 60. Zaragoza capital sale
 «con condiciones» porque el 79 % del entorno del núcleo es inundable (Ebro): hay que buscar parcela fuera.
 

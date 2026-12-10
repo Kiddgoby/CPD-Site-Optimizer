@@ -129,21 +129,8 @@ AGUA_L_HAB_DIA: dict[str, dict] = {ccaa: {"valor": v, "fuente": _FUENTE_LITROS} 
 # Comunidades con un instrumento autonómico que ya se ha usado para tramitar
 # CPD más deprisa [P]. Las demás no tienen datos verificados: cuentan como «sin
 # vía rápida», no como «prohibido». Detalle en docs/24_riesgo_regulatorio.md.
-VIA_RAPIDA_CCAA: dict[str, dict] = {
-    "Aragón": {"instrumento": "Plan o Proyecto de Interés General de Aragón (PIGA)",
-               "fuente": "https://www.aragon.es/-/lineas-temporales-piga-ampliacion-aws"},
-    "Comunidad de Madrid": {"instrumento": "Aceleradora de Inversiones (proyectos de especial interés)",
-                            "fuente": "https://www.comunidad.madrid/sites/default/files/doc/"
-                                      "guia_de_implantacion_de_centros_de_datos_web.pdf"},
-    "Castilla-La Mancha": {"instrumento": "Declaración de Interés Regional y Proyecto de Singular Interés (PSI)",
-                           "fuente": "https://castillalamancha.es/sites/default/files/documentos/pdf/"
-                                     "20241023/i._resumen_ejecutivo.pdf"},
-    "Extremadura": {"instrumento": "Proyecto Empresarial de Interés Autonómico (PREMIA, Ley 5/2022)",
-                    "fuente": "https://www.juntaex.es/w/premia"},
-    "Cantabria": {"instrumento": "Proyecto Empresarial Estratégico con PSIR",
-                  "fuente": "https://www.datacenterdynamics.com/es/noticias/cantabria-declara-el-campus-"
-                            "tecnol%C3%B3gico-de-datos-altamira-como-su-primer-proyecto-empresarial-estrat%C3%A9gico/"},
-}
+# La vía rápida autonómica sale del criterio A de la rúbrica regulatoria
+# (data/reference/regulacion_ccaa.csv): ver src/models/regulacion.via_rapida_ccaa.
 # Restricciones de agua vigentes o recientes que afectan a la industria [P].
 SEQUIA_CCAA: dict[str, dict] = {
     "Cataluña": {"medida": "Emergencia por sequía de 2024 con recortes industriales del 5 al 25 % "

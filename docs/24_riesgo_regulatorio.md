@@ -1,7 +1,7 @@
 # Riesgo regulatorio
 
 **Rama:** `arnau-riesgo-regulatorio` · **Código:** `src/models/regulacion.py`, criterio
-`regulacion` en `src/models/escenarios.py` (`REGLAS`), supuestos `VIA_RAPIDA_CCAA`,
+`regulacion` en `src/models/escenarios.py` (`REGLAS`), vía rápida de `data/reference/regulacion_ccaa.csv` (criterio A de la rúbrica),
 `SEQUIA_CCAA` y `RD_CPD` en `src/models/supuestos.py` · **Pruebas:** `tests/test_regulacion.py`
 
 ## Criterio «Regulación» del índice experto
@@ -13,18 +13,28 @@ de cada indicador y media de los indicadores con el mismo peso [C].
 |---|---|---|---|
 | `n_espacios_protegidos_10km` | menor | Gold (`dash_municipios`) | Ley 42/2007 de patrimonio natural; Ley 21/2013 de evaluación ambiental |
 | `nudo_cercano_en_concurso` | No | Gold (REE) | Nudos saturados que van a concurso de capacidad: art. 20 quater del RD 1183/2020 |
-| `via_rapida` | Sí | por comunidad, `VIA_RAPIDA_CCAA` [P] | Instrumentos autonómicos ya usados para CPD (tabla de abajo) |
+| `via_rapida` | Sí | por comunidad, criterio A de `regulacion_ccaa.csv` | Instrumentos autonómicos ya usados para CPD (tabla de abajo) |
 | `restriccion_sequia` | No | por comunidad, `SEQUIA_CCAA` [P] | Cataluña: emergencia por sequía de 2024 y DL 4/2024 |
+
+La vía rápida sigue el criterio A de la rúbrica regulatoria
+(`docs/viabilidad/rubrica_regulacion.md`): un instrumento autonómico de aceleración que una
+publicación oficial ya ha aplicado a un CPD. Sale de la columna `criterio_a_instrumento_aplicado`
+de `data/reference/regulacion_ccaa.csv` (`regulacion.via_rapida_ccaa`), el mismo dato que la
+puntuación regulatoria de la fórmula, así que no pueden contradecirse.
 
 | Comunidad | Vía rápida |
 |---|---|
-| Aragón | PIGA (Plan o Proyecto de Interés General de Aragón), usado por AWS |
-| Comunidad de Madrid | Aceleradora de Inversiones (proyectos de especial interés) |
-| Castilla-La Mancha | Declaración de Interés Regional y PSI (caso de Meta en Talavera) |
-| Extremadura | PREMIA (Ley 5/2022) |
-| Cantabria | Proyecto Empresarial Estratégico con PSIR (Campus de Datos Altamira) |
+| Andalucía | Interés estratégico (DL 4/2019): CPD de la extensión del PTA de Málaga |
+| Aragón | Interés autonómico / PIGA (DL 1/2008): campus de centros de datos |
+| Cantabria | Proyecto Empresarial Estratégico (Ley 2/2025): campus Altamira |
+| Comunidad de Madrid | Aceleradora de Inversiones (Decreto 15/2023): proyectos de CPD |
+| Comunidad Foral de Navarra | Inversión de interés foral (LF 15/2009): CPD del propio Gobierno |
+| Extremadura | PREMIA (Ley 5/2022): Data Riocaya |
+| Galicia | Proyecto Industrial Estratégico (DL 1/2015): CPD de Curtis |
 
-Las demás comunidades **no tienen datos verificados**. Cuentan como «sin vía rápida»,
+Castilla-La Mancha ya no cuenta: declaró de interés regional el campus de Meta como Proyecto
+de Singular Interés, pero esa declaración no da tramitación preferente. Las demás comunidades
+**no tienen datos verificados** y cuentan como «sin vía rápida»,
 lo que no significa que tramitar sea más difícil, solo que no consta un instrumento.
 
 El criterio solo está en el simulador. **La tabla común de resultados

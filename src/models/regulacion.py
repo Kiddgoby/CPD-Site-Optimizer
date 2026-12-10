@@ -8,16 +8,43 @@ que el RD aplicaría al proyecto simulado. Detalle en docs/24_riesgo_regulatorio
 """
 from __future__ import annotations
 
-from src.models.supuestos import RD_CPD, SEQUIA_CCAA, VIA_RAPIDA_CCAA
+import csv
+from functools import lru_cache
+from pathlib import Path
+
+from config.settings import DATA_DIR
+from src.models.supuestos import RD_CPD, SEQUIA_CCAA
+
+REGULACION_CSV = DATA_DIR / "reference" / "regulacion_ccaa.csv"
+RUBRICA = ("criterio_a_instrumento_aplicado", "criterio_b_incentivo_fiscal", "criterio_c_plazo_6_meses",
+           "criterio_d_restriccion_agua", "criterio_e_norma_propia")
+
+
+def puntuacion_rubrica(fila: dict) -> int:
+    """Puntuación 1-5 de docs/viabilidad/rubrica_regulacion.md: 3 + A + B + C + E − D."""
+    a, b, c, d, e = (int(fila[k]) for k in RUBRICA)
+    return max(1, min(5, 3 + a + b + c + e - d))
+
+
+@lru_cache(maxsize=None)
+def via_rapida_ccaa(ruta: Path = REGULACION_CSV) -> dict[str, dict]:
+    """Comunidades con vía rápida: las que cumplen el criterio A de la rúbrica (un instrumento
+    autonómico de aceleración ya aplicado a un CPD, con fuente oficial). Sale del mismo CSV que la
+    puntuación regulatoria, así que el simulador y la fórmula no pueden contradecirse."""
+    with open(ruta, encoding="utf-8") as fh:
+        filas = list(csv.DictReader(fh))
+    return {f["ccaa"]: {"instrumento": f["ley_agilizacion_proyectos"],
+                        "fuente": f["fuente_url"].split(" ; ")[0]}
+            for f in filas if int(f["criterio_a_instrumento_aplicado"]) == 1}
 
 
 def indicadores_ccaa(ccaa: str) -> dict:
     """Indicadores 0/1 de la comunidad para el criterio de regulación."""
-    return {"via_rapida": ccaa in VIA_RAPIDA_CCAA, "restriccion_sequia": ccaa in SEQUIA_CCAA}
+    return {"via_rapida": ccaa in via_rapida_ccaa(), "restriccion_sequia": ccaa in SEQUIA_CCAA}
 
 
 def contexto(ccaa: str) -> dict:
-    return {"via_rapida": VIA_RAPIDA_CCAA.get(ccaa), "sequia": SEQUIA_CCAA.get(ccaa)}
+    return {"via_rapida": via_rapida_ccaa().get(ccaa), "sequia": SEQUIA_CCAA.get(ccaa)}
 
 
 def _n(valor: float) -> str:
