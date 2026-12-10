@@ -294,11 +294,25 @@ function cabeceraViabilidad(fila) {
         ${veredicto ? `<span class="sello sello--${CLASE_VEREDICTO[veredicto]}">${escapar(veredicto)}</span>` : ""}
         <p>Nota global de viabilidad: mejor que el ${nota == null ? "–" : decimal(Math.min(nota, 99.9))} % de los municipios${
           puesto ? ` · <b>puesto ${mostrar(puesto)}</b> de ${mostrar(fila.total_viabilidad)} para tu proyecto` : ""}</p>
+        ${puntuacionBruta(fila)}
       </div>
     </div>
     ${v?.motivos?.length && veredicto !== "viable" ? `<ul class="veredicto__motivos">${v.motivos.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>` : ""}
     ${presupuestoCorto(fila)}
     ${v?.avisos?.length ? `<ul class="veredicto__avisos">${v.avisos.map((m) => `<li>${escapar(m)}</li>`).join("")}</ul>` : ""}`;
+}
+
+// Segunda cifra de la cabecera: la media ponderada de los 9 bloques sin pasar a percentil
+// (nota_bruta de src/models/viabilidad.py). No es una probabilidad ni un «% de viabilidad».
+// Si el municipio no la trae, no se pinta nada.
+export function puntuacionBruta(fila) {
+  const v = fila?.viabilidad;
+  const bruta = v ? v.nota_bruta : fila?.formula?.nota_bruta;
+  if (bruta == null || !Number.isFinite(Number(bruta))) return "";
+  return `<div class="veredicto__bruta">
+          <p>Puntuación según nuestro criterio: ${Math.round(bruta)}&nbsp;de&nbsp;100</p>
+          <p class="veredicto__bruta-nota">Media ponderada de las notas de los 9 bloques. Ningún municipio de España se acerca a 100 porque ninguno es el mejor en todo a la vez.</p>
+        </div>`;
 }
 
 // Si la inversión en este municipio pasa del presupuesto del usuario.

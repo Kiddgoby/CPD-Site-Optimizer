@@ -2,6 +2,10 @@
 // una lista de pares; «n» = cifra que se copia tal cual, «t» = trozo de texto que se traduce aparte.
 export const FRASES = new Map([
 [
+"Media ponderada de las notas de los 9 bloques. Ningún municipio de España se acerca a 100 porque ninguno es el mejor en todo a la vez.",
+"Weighted average of the scores of the 9 blocks. No municipality in Spain comes close to 100 because none is the best at everything at once."
+],
+[
 "Aceleradora de Inversiones (proyectos de especial interés)",
 "Investment Accelerator (projects of special interest)"
 ],
@@ -1017,6 +1021,7 @@ export const FRASES = new Map([
 
 // [expresión, plantilla en inglés con {1}, {2}…, tipos de cada hueco]
 export const PATRONES = [
+  [/^Puntuación\ según\ nuestro\ criterio:\ ([-−+]?\d[\d.,]*)\ de\ 100$/, "Score by our criteria: {1} out of 100", "n"],
   [/^Varias\ salas\ de\ datos,\ subestación\ propia\ y\ generadores\ de\ respaldo\.\ Suelen\ superar\ los\ ([-−+]?\d[\d.,]*)\ MW\.$/, "Several data halls, an on-site substation and backup generators. Usually above {1} MW.", "n"],
   [/^Pasillos\ fríos\ y\ calientes\ alternos\.\ Cada\ rack\ consume\ entre\ ([-−+]?\d[\d.,]*)\ y\ ([-−+]?\d[\d.,]*)\ kW\.$/, "Alternating hot and cold aisles. Each rack draws between {1} and {2} kW.", "nn"],
   [/^([-−+]?\d[\d.,]*)\ municipios\ pasan\ el\ filtro\ territorial\.$/, "{1} municipalities pass the territorial filter.", "n"],

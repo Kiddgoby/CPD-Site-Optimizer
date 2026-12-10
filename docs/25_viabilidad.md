@@ -44,6 +44,14 @@ vio en clase, y el modelo de ML entra como una parte más de la nota.
    bruta. Es un cambio del orden, no de la fórmula: no se han tocado pesos,
    umbrales ni veredictos, y el redondeo de la nota global sigue igual. Con el
    proyecto por defecto de la web, el primero pasa a ser Derio (Bizkaia).
+
+   **Las dos cifras de la ficha.** La ficha de cada municipio en la web enseña
+   dos números: la nota global, que es la posición relativa («mejor que el X %
+   de los municipios»), y debajo, más pequeña, la «puntuación según nuestro
+   criterio», que es la nota bruta redondeada a entero (media ponderada de los 9
+   bloques sin pasar a percentil). La bruta no es un «% de viabilidad» ni una
+   probabilidad, y ningún municipio se acerca a 100 porque ninguno es el mejor
+   en todo a la vez.
 3. **Economía.** El simulador calcula el VAN del proyecto concreto (inversión,
    suelo, electricidad, agua, personal, ingresos). Si es negativo incluso en el
    escenario optimista, el resultado es *no viable*. El escenario pesimista sale

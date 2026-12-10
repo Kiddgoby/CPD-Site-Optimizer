@@ -459,6 +459,8 @@ body[data-rail="mini"] .ajustes { flex-direction: column; margin-left: 0; }
 .veredicto__de { font-size: var(--t-s); color: var(--cota); font-weight: 600; }
 .veredicto__texto { display: grid; gap: 6px; justify-items: start; font-size: var(--t-s); color: var(--cota); }
 .veredicto__texto b { color: var(--tinta); font-weight: 650; }
+.veredicto__bruta { display: grid; gap: 2px; padding-top: 6px; border-top: 1px solid var(--linea); font-size: var(--t-xs); }
+.veredicto__bruta-nota { color: var(--cota); opacity: .85; }
 .veredicto .sello { font-size: var(--t-s); padding: 3px 12px; }
 .veredicto__motivos, .veredicto__avisos {
   list-style: none; margin: 10px 0 0; padding: 10px 14px; border-radius: 8px; font-size: var(--t-s); display: grid; gap: 4px;
